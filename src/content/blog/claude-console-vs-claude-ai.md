@@ -1,28 +1,29 @@
 ---
 title: "Claude Console vs Claude AI: how you pay and what you get"
-description: "Claude Console vs Claude AI: the Console is for API keys and per-token billing, a Claude plan is a monthly subscription. Accounts, costs and Claude Code."
+description: "Claude Console vs Claude AI: the Console is for API keys and per-token billing, a Claude plan is a subscription. Accounts, costs and Claude Code."
 h1: "Claude Console vs Claude AI: which account you need, and what each costs"
 mainKeyword: "claude console vs claude ai"
 kind: comparison
 published: 2026-12-05
 updated: 2026-12-05
 draft: true
+actions: false
 author: n-uf
 takeaways:
-  - "The Claude Console is Anthropic's developer platform for API keys and billing; Claude AI (claude.ai) is the chat product you pay for with a monthly plan. Anthropic's help pages call them separate products."
+  - "The Claude Console is Anthropic's developer platform for API keys and billing; Claude AI (claude.ai) is the chat product, with a free plan and paid subscriptions. Anthropic's help pages call them separate products."
   - "A Pro plan doesn't include API usage. Max, Ultra and Team include monthly API credits that you claim by linking a Console organization, and those credits don't cover Claude Code."
-  - "Console usage is paid per token from prepaid credits (or by invoice, by arrangement). New users get some free credits to test the API; the Console has no free monthly allowance."
-  - "One email can hold a Claude account and a Console account. Anthropic says the two operate independently, each with its own organization."
+  - "Console usage is paid per token, mostly from prepaid credits (or by invoice, by arrangement). New users get free credits to test the API, and Max, Ultra and Team add monthly API credits."
+  - "One email can hold a Claude account and a Console account. Anthropic says the two operate independently."
   - "Claude Code signs in with either. A plan counts against plan limits; a Console sign-in is billed per token. /status shows which one is active."
 faq:
   - q: "Is the Claude Console the same as claude.ai?"
-    a: "No. Anthropic's help pages call Claude paid plans and the Claude Console separate products. claude.ai is the chat product on web, desktop and mobile, paid by subscription. The Console is the developer platform for API keys, workspaces and billing, at platform.claude.com. Each has its own sign-in, settings and organization."
+    a: "No. Anthropic's help pages call Claude paid plans and the Claude Console separate products. claude.ai is the chat product on web, desktop and mobile, with a free plan and paid subscriptions. The Console is the developer platform for API keys, workspaces and billing, at platform.claude.com. The two accounts operate independently, even on one email."
   - q: "Does a Claude subscription include API access?"
-    a: "Pro doesn't. Max, Ultra and Team include monthly API credits: $100 on Max, $200 on Ultra, and $20 or $100 per Team seat, pooled up to $500. You claim them by linking a Console organization. They cover the API and the Agent SDK, not Claude Code, and they expire each billing cycle."
+    a: "Free, Pro and Enterprise plans don't. Max, Ultra and Team include monthly API credits: $100 on Max, $200 on Ultra, and $20 or $100 per Team seat, pooled up to $500. You claim them by linking a Console organization. They cover the API and the Agent SDK, not Claude Code, and they expire each billing cycle."
   - q: "Can I use one email for both a Console account and a Claude account?"
     a: "Yes. Anthropic's help center says you can hold a Claude account (Free, Pro, Max, Ultra, Team or Enterprise) and a Console account under the same email address, and that the two operate independently. Sign in to the Console with the email you use for Claude."
   - q: "Is the Claude Console free?"
-    a: "Mostly no. Anthropic's pricing page says new users receive free credits to test the API, and Max, Ultra and Team plans include monthly API credits. Beyond that you pay per token: most organizations buy prepaid credits, and some are invoiced monthly by arrangement with Anthropic's sales team."
+    a: "No, apart from some credits. Anthropic's pricing page says new users receive free credits to test the API, and Max, Ultra and Team plans include monthly API credits. Beyond that you pay per token: most organizations pay with prepaid credits, and some are invoiced monthly by arrangement with Anthropic's sales team."
   - q: "Should Claude Code use a plan or a Console account?"
     a: "A plan if you want usage included in a monthly price, with 5-hour and weekly limits shared with claude.ai. A Console sign-in if you want API billing, where Claude Code charges by token consumption. Anthropic's docs say /login switches between them, and /status shows the method in use."
 sources:
@@ -117,7 +118,7 @@ related:
   - /blog/claude-spend-limit/
 ---
 
-Claude Console vs Claude AI comes down to how you pay and what you use. Claude AI, the claude.ai chat product with its apps and Claude Code, is a monthly subscription: Free, Pro, Max, Ultra, Team or Enterprise. The Claude Console is Anthropic's developer platform, where you create API keys and pay per token. Anthropic's help pages call them separate products with separate billing. You can hold both on one email, and Claude Code can sign in with either.
+Claude Console vs Claude AI comes down to how you pay and what you use. Claude AI, the claude.ai chat product with its apps and Claude Code, is sold as plans: Free, Pro, Max, Ultra, Team or Enterprise, with the paid ones billed as a subscription. The Claude Console is Anthropic's developer platform, where you create API keys and pay per token. Anthropic's help pages call them separate products with separate billing. You can hold both on one email, and Claude Code can sign in with either.
 
 ## Claude Console vs Claude AI: what differs?
 
@@ -126,7 +127,7 @@ Anthropic's help pages, read on 28 November 2026, keep these apart.
 | | Claude AI (a plan) | Claude Console |
 |---|---|---|
 | Who it's for | Anyone using Claude in the apps, on the web or in Claude Code | Developers and organizations building on the API |
-| How you pay | A monthly subscription | Per token, from prepaid credits or by invoice |
+| How you pay | A subscription (or the Free plan) | Per token, from prepaid credits or by invoice |
 | What you get | Claude on web, desktop and mobile, within the plan's usage limits | API keys, workspaces, billing and usage reports |
 | Sign-in | claude.ai | platform.claude.com |
 | Organization | Team and Enterprise have one, with its own ID | Its own organization, with its own ID |
@@ -136,15 +137,15 @@ Anthropic's help pages, read on 28 November 2026, keep these apart.
 
 ## What is a Claude Console account?
 
-Anthropic's help center says the Claude Console is where you create API keys, add people to your team and set up billing. The address is platform.claude.com; the old console.anthropic.com forwards there, which we checked on 28 November 2026. Anthropic's docs call the wider product the Claude Platform, with the API, the SDKs and the Console. An account there belongs to an organization, and the organization holds the keys, the members, the workspaces and the money.
+Anthropic's help center says the Claude Console is where you create API keys, add people to your team and set up billing. The address is platform.claude.com; the old console.anthropic.com forwards there, which we checked on 28 November 2026. Anthropic's docs call the wider product the Claude Platform, with the API, the SDKs and the Console. An account there belongs to an organization, which holds the API keys, the members, the workspaces and the credit balance.
 
 A Claude account is different. It's the login you use for claude.ai, the Claude app and Claude Code on a plan. Anthropic's page on why API usage is billed separately says plans give you Claude on the web, desktop and mobile, with higher usage, while the Console is the developer platform with API keys and model access. To get both, you subscribe and separately set up Console access.
 
 ## How much does a Claude Console account cost?
 
-Creating the account costs nothing; using the API does. Billing is per token, with a price per million tokens for each model on Anthropic's pricing page, and it follows actual usage. Most organizations buy credits before they use the API. Anthropic's billing page says that with none left you can't call the API or use the playground until you add more. Auto-reload tops the balance up when it drops below a threshold you set. Purchased credits expire a year after purchase, and purchases aren't refundable. Organizations with an invoicing arrangement through Anthropic's sales team are billed monthly instead.
+You pay for what the API uses. Billing is per token, with a price per million tokens for each model on Anthropic's pricing page, and it follows actual usage. Most organizations pay with prepaid credits, bought before they use the API. Anthropic's help page on paying for the API says that with none left you can't call the API or use the playground until you add more. Auto-reload tops the balance up when it drops below a threshold you set. Purchased credits expire a year after purchase, and purchases aren't refundable. Organizations with an invoicing arrangement through Anthropic's sales team are billed monthly instead.
 
-Is it free? Not as a rule. Anthropic's pricing page says new users receive free credits to test the API, and some plans include monthly credits (below). There's no free monthly allowance like a plan's.
+Anthropic's pricing page says new users receive free credits to test the API, and some plans include monthly credits (below). Past those, you pay for every token.
 
 If a bill worries you, set a limit first. The Console has monthly spend caps and workspace limits, covered in [what the Claude spend limit caps](/blog/claude-spend-limit/).
 
@@ -154,15 +155,15 @@ A Pro plan doesn't. Anthropic's Pro page says it "does not include API usage thr
 
 These credits cover the API, the Agent SDK and the Console playground. They don't cover Claude Code or extra usage in the Claude apps, they expire at the end of each billing cycle, and they don't change your plan's limits.
 
+Two details from the same page are easy to miss. New subscribers can claim the credits after 7 days on an eligible plan, and on Team only the Primary Owner or an Owner can link the organization. Each plan links to one Console organization and you can't change the link yourself, so link the one you build in. Included credits are spent before any you bought, and if they're all you have, API requests stop until next month's arrive; nothing is charged to your Claude plan.
+
 Three things get called credits, so keep them apart:
 
 - **Console credits** are bought in the Console and pay for API usage.
 - **Monthly API credits** come with Max, Ultra and Team and land in the Console organization you linked.
 - **Usage credits** are on a plan: pay-as-you-go spending after a plan limit is full, set in Settings ▸ Usage. See [Claude usage credits](/blog/claude-usage-credits/).
 
-Neither one buys you more of the other. API usage is its own meter, and your plan's 5-hour and weekly limits are explained in [Claude usage limits](/blog/claude-usage-limits/). Anthropic's Usage Policy, effective 12 November 2026, lists creating multiple accounts to circumvent product guardrails among the things not to do, so choose by how you want to pay.
-
-The plan limits are the part cl_audit, our free Mac app, shows in your Dock. It's an independent tool, not affiliated with Anthropic.
+Credits on one side don't add to the other. API usage is its own meter, and your plan's 5-hour and weekly limits are explained in [Claude usage limits](/blog/claude-usage-limits/). Holding both accounts is allowed. Anthropic's Usage Policy, effective 12 November 2026, does list creating multiple accounts to circumvent product guardrails among the things not to do, so choose by how you want to pay, not as a way to get more usage.
 
 ## Can one email have a Claude account and a Console account?
 
@@ -172,17 +173,17 @@ Each has its own organization settings. In Claude, a Team or Enterprise plan's o
 
 ## Claude Console vs Claude AI vs Claude Code: which sign-in?
 
-Claude Code accepts either. Anthropic's authentication page lists the account types: a Pro, Max or Ultra login, Claude for Teams or Enterprise, Claude Console credentials, and cloud providers. The choice sets the meter.
+Claude Code accepts either. Anthropic's authentication page lists, among other options, a Pro, Max or Ultra login, Claude for Teams or Enterprise, Claude Console credentials and cloud providers. The choice sets the meter.
 
 - **Signed in with a plan:** Claude Code usage counts against your plan's limits, shared with claude.ai. Anthropic's Claude Code docs say Pro, Max and Ultra subscribers have usage included.
 - **Signed in with the Console:** Claude Code charges by API token consumption, billed to the Console organization. Anthropic's docs say the first time Claude Code creates an API key for a member, a workspace called "Claude Code" is created in the organization.
 
-To use the Console from the shell, `claude auth login --console` signs in "for API usage billing instead of a Claude subscription". Inside Claude Code, the `/login` prompt offers the same choice. On a keyless Console sign-in, Anthropic's docs say Claude Code signs you out of any claude.ai login stored on the machine, and `/logout` undoes it. They also say separate `CLAUDE_CONFIG_DIR` folders don't keep two keyless Console sign-ins apart, because Claude Code stores that kind of sign-in outside the folder.
+To use the Console from the shell, `claude auth login --console` signs in "for API usage billing instead of a Claude subscription". Inside Claude Code, the `/login` prompt offers the same choice. On a keyless Console sign-in, Anthropic's docs say Claude Code signs you out of any claude.ai login stored on the machine; `/logout` removes that Console sign-in, and `/login` signs you in to your plan again. They also say separate `CLAUDE_CONFIG_DIR` folders don't keep two keyless Console sign-ins apart, because Claude Code stores that kind of sign-in outside the folder.
 
 Going back is one command. Anthropic's help page says that if you're logged in through the Console, run `/login` to switch to your plan. It also warns that an `ANTHROPIC_API_KEY` in your environment makes Claude Code use API billing instead of the subscription, and to keep usage on the plan, avoid adding Console credentials during login. `/status` shows the method in use. The steps are in the guide to [switching account in Claude Code](/blog/claude-code-switch-account/).
 
-## Claude Console or Claude AI: which one do you need?
+## Which one do you need, Claude Console or Claude AI?
 
-Use a plan if you work in the Claude apps or Claude Code and want a fixed monthly price with limits that reset. Use the Console if you build on the API or want Claude Code billed per token. Many people hold both: a plan for daily work and a Console organization for something they build.
+Use a plan if you work in the Claude apps or Claude Code and want a fixed price with limits that reset. Use the Console if you build on the API or want Claude Code billed per token. You can hold both on one email: a plan for daily work and a Console organization for something you build.
 
-cl_audit reads 5-hour and weekly limits, so it belongs on the plan side: it works with Claude plans that have usage limits, signed in to Claude Code. A profile that uses an API key is billed per token and has no usage limits to show. For API spend, the Console has its own Cost page. If you're on a plan, a [Claude usage tracker](/) keeps those limits in your Dock.
+cl_audit, our free Mac app, sits on the plan side. It shows the 5-hour and weekly limits of Claude plans signed in to Claude Code. A profile that uses an API key is billed per token and has no usage limits to show; for API spend, use the Console's Cost page. cl_audit is an independent tool, not affiliated with Anthropic. If you're on a plan, our [Claude usage tracker for Mac](/) keeps those limits in your Dock.
