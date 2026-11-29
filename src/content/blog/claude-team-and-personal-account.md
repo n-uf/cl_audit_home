@@ -5,7 +5,7 @@ h1: "A Claude Team and personal account on one Mac"
 mainKeyword: "claude team and personal account"
 kind: how-to
 published: 2026-11-02
-updated: 2026-11-23
+updated: 2026-11-28
 author: n-uf
 takeaways:
   - "Anthropic's help pages treat a personal account and a Team account as separate accounts, with their own usage limits, billing, chats and projects (checked 20 November 2026)."
@@ -18,13 +18,28 @@ faq:
     a: "Yes. Anthropic's help pages say you can hold a personal account and a Team or Enterprise account on the same email address and switch between them from the account menu. Whether you may use a personal plan for work, or the other way round, is up to your employer's rules and Anthropic's terms."
   - q: "Do a Claude Team and a personal account share usage limits?"
     a: "No. Each account has its own limits. Anthropic says Team limits are per member and can't be transferred or shared between members, and a Pro plan has its own 5-hour and weekly limit. Work done under one account counts only against that account's limits, never against the other's."
-  - q: "Can you share a Claude account with someone else?"
-    a: "No. Anthropic's Consumer Terms say you may not share your account login or credentials with anyone else, or make your account available to anyone else. A Team seat is for one named individual, and its limits can't be shared between members. Two people who both want Claude each need their own plan, or seats on a Team plan."
-  - q: "Can you share a Claude subscription with family?"
-    a: "Not on a family plan. Anthropic's pricing page lists Free, Pro, Max, Ultra, Team and Enterprise, and no family or household plan. Each Pro, Max or Ultra plan is its own subscription. The nearest shared option is Team, priced per seat for groups of 2 to 150, and each seat is for one named individual."
+  - q: "Can you share a Claude account or subscription with someone else?"
+    a: "No. Anthropic's Consumer Terms say you may not share your account login or make your account available to anyone else, and its pricing page lists no family or household plan. Each Pro, Max or Ultra plan is its own subscription. The nearest shared option is Team, for groups of 2 to 150, with one named person per seat."
+  - q: "Where do I find my Claude organization ID?"
+    a: "On a Team or Enterprise plan, open Organization settings ▸ Organization in Claude and look at the bottom of the page; Enterprise members can also use Settings ▸ Account. In the Claude Console it's under Settings ▸ Organization. Anthropic's pages don't say whether a personal Pro or Max plan shows one."
   - q: "Does cl_audit show my whole team's usage?"
     a: "No. cl_audit shows the profiles on the Mac it runs on, each with its own account's limits; it has no team-wide view. Team Owners have Anthropic's Analytics instead, with members' activity and a spend report per person and per model. That report covers usage-credit spend, not usage inside each seat's allowance."
 sources:
+  - title: "Enforce network-level access control with Tenant Restrictions (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions"
+    checked: 2026-11-28
+    supports: "Where the Organization ID is: Enterprise members under Settings > Account, or Organization settings > Organization (scroll to the bottom); Console organization members under Settings > Organization; it is an organization UUID that admins put in the anthropic-allowed-org-ids header."
+    quote: "Navigate to Settings > Account and find Organization ID."
+  - title: "Authentication (Claude Code docs): Restrict login to your organization"
+    url: "https://code.claude.com/docs/en/authentication"
+    checked: 2026-11-28
+    supports: "forceLoginOrgUUID in managed settings takes the organization ID, shown in claude.ai admin settings for Claude for Teams or Enterprise organizations, and Claude Code reports an error for a claude.ai login to any other organization; a Console organization's ID is at platform.claude.com/settings/organization."
+    quote: "Set forceLoginOrgUUID to your organization ID"
+  - title: "Can I have a Claude account and a Console account? (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/8987223-can-i-have-a-claude-ai-account-and-a-console-account"
+    checked: 2026-11-28
+    supports: "A Claude account and a Console account can be held under one email address and operate independently; Max, Ultra and Team plans link a Console organization to claim monthly API credits."
+    quote: "These two accounts will operate independently."
   - title: "cl_audit CHANGELOG, 26.11.88 (one account in several profiles)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/CHANGELOG.md"
     checked: 2026-11-23
@@ -156,6 +171,14 @@ The two pages don't agree on the default. Joining by invite asks you; upgrading 
 Once you have both on one email, Anthropic's login page describes the switch: click your initials in the bottom left corner, pick the account, and look for the check mark on the active one. That page covers accounts tied to the same email. It doesn't describe switching between accounts on different addresses.
 
 In cl_audit, a **profile** is one Claude setup: a Claude Code folder with its sign-in and, if you want them, a Claude window and a Dock icon. A profile works on one claude.ai account at a time (it can keep others on standby); cl_audit tells accounts apart by account and organisation. A personal plan and a Team seat on the same email are two accounts, so each can get its own profile. Two profiles can also share one account, each with its own folder. The [cl_audit FAQ](/faq/) has more on profiles versus accounts.
+
+## Where do I find my Claude organization ID?
+
+On a Team or Enterprise plan, open **Organization settings ▸ Organization** in Claude and look at the bottom of the page. Anthropic's Tenant Restrictions help page also lists **Settings ▸ Account** for Enterprise members. In the Claude Console, the ID is under **Settings ▸ Organization**.
+
+What a Claude organization ID means: it's the organization's UUID, the identifier admins use where a rule has to name exactly one organization. Two places in Anthropic's pages do that. The `anthropic-allowed-org-ids` header in Tenant Restrictions lets a network allow only listed organizations. The `forceLoginOrgUUID` setting makes Claude Code refuse a claude.ai sign-in to any other organization.
+
+The Console is a separate place with its own organization and ID page. Anthropic says a Claude account and a Console account on one email operate independently. The pages we read don't say whether a personal Pro or Max plan shows an organization ID, so we don't claim it does. {{live:/blog/claude-console-vs-claude-ai/}}How the two differ is covered in [Claude Console vs Claude AI](/blog/claude-console-vs-claude-ai/).{{/live}}
 
 ## Can two people share one Claude account?
 
