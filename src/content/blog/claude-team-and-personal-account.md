@@ -1,6 +1,6 @@
 ---
 title: "Claude Team and personal account: can you share one?"
-description: "Claude Team and personal account on one Mac: what Anthropic keeps separate, whether you can share an account, and how to use both at once."
+description: "Claude Team and personal account on one Mac: what's separate, whether you can share one, where to find your organization ID and how to use both."
 h1: "A Claude Team and personal account on one Mac"
 mainKeyword: "claude team and personal account"
 kind: how-to
