@@ -64,6 +64,11 @@ sources:
     checked: 2026-11-23
     supports: "26.11.88 is the newest release at the time of checking; this article describes cl_audit as of that version. In it one account can be in several profiles, each with its own Claude Code folder; every profile on a shared account shows that account's numbers; New profile's Account pop-up lists the other profiles' accounts as choices; a sign-in that lands on another profile's account is taken, no longer refused."
     quote: "One account can now be in several profiles."
+  - title: "cl_audit CHANGELOG, 26.11.89 (New profile)"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/CHANGELOG.md"
+    checked: 2026-11-29
+    supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches, with Menu bar on to start."
+    quote: "It gains a **Menu bar** switch, on to start."
 related:
   - /use-cases/multiple-claude-accounts/
   - /blog/claude-max-vs-pro/
@@ -120,7 +125,7 @@ In cl_audit, a **profile** is one Claude setup: a Claude Code folder with its ow
 1. Open cl_audit and choose **＋ (New profile)** in Settings. Name it, for example "client".
 2. In the pop-up of the **Account** card, pick an account that's already signed in in a Claude Code folder no profile uses, or choose **Sign in to another account…**.
 3. For a new account, cl_audit makes a folder such as `~/.claude-client` and Terminal runs Claude Code's own sign-in for it. The address you type only fills in the form; the account the browser is signed in to at claude.ai decides, so switch it there first.
-4. Choose the two switches, **Usage in the Dock** and **Claude window**. With both off, the profile is "usage only": its limits still show on the dashboard and in alerts.
+4. In the **ON THIS MAC** card, choose the switches **Claude window**, **Dock icon** and **Menu bar** (on to start). With Claude window and Dock icon off, the profile is "usage only": its limits still show on the dashboard and in alerts.
 
 An account can be in more than one profile, each with its own Claude Code folder, and both show its numbers. The sign-in screens are Anthropic's, so cl_audit never sees the password. The [multiple Claude accounts](/use-cases/multiple-claude-accounts/) page has the whole setup, including the Claude window side.
 

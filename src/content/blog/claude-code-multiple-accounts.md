@@ -5,7 +5,7 @@ h1: "Claude Code multiple accounts with CLAUDE_CONFIG_DIR"
 mainKeyword: "claude code multiple accounts"
 kind: how-to
 published: 2026-11-02
-updated: 2026-11-23
+updated: 2026-11-29
 author: n-uf
 takeaways:
   - "Anthropic's docs give one way to stay signed in to several Claude Code accounts: a separate configuration directory per account, chosen with CLAUDE_CONFIG_DIR."
@@ -74,6 +74,11 @@ sources:
     checked: 2026-11-23
     supports: "26.11.22: account switching, import, export and Move to another Mac carry an Experimental warning (they can lose data, so use them for testing only); before account switching, import, restore, export or making the default profile runs, cl_audit asks you to confirm the risk of data loss."
     quote: "they can lose data, so use them for testing only"
+  - title: "cl_audit CHANGELOG, 26.11.89 (New profile)"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/CHANGELOG.md"
+    checked: 2026-11-29
+    supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches (Menu bar on to start); the steps are Sign in, Claude window, then the Dock icon; Sign in makes the Claude Code folder first and the Claude app may stay open; the Claude window step waits for the Claude app to close, with Quit, Check again and Continue anyway; the foot has Cancel and Create; until the profile has a name Sign in is off; the Account pop-up lists accounts in use, other profiles' standby accounts, accounts found on this Mac, then Sign in to another account."
+    quote: "The Claude app may stay open: it never writes that folder."
 related:
   - /use-cases/multiple-claude-accounts/
   - /use-cases/claude-code-usage-history/
@@ -167,9 +172,9 @@ A profile in cl_audit is one Claude setup: a Claude Code folder with its sign-in
 
 On a Mac with no profile, cl_audit first opens **Set up cl_audit** and makes the default profile on `~/.claude`. **New profile** takes you through each profile after it, on one page:
 
-1. The account. The pop-up in the **Account** card lists accounts already signed in to a Claude Code folder no profile uses yet, such as the `~/.claude-work` you made by hand. Picking one connects that folder as it is: its sign-in, settings and history stay. Other profiles' accounts are listed too: picking one signs in to it in the new profile's own folder. For a new account, choose **Sign in to another account…**: cl_audit makes the folder and opens Claude Code's own sign-in in Terminal with the address filled in. The address only fills in the sign-in; the account your browser is signed in to at claude.ai decides, so switch it there first.
-2. The two switches. **Claude window** gives the profile a Claude app window signed in to the same account (quit the Claude app first; this step is only for profiles with a Claude window). **Usage in the Dock** gives it a Dock icon with its usage. With both off, the profile is usage only: its limits show on the dashboard and in alerts, with nothing in the Dock.
-3. Sign in. Claude's own sign-in does the work, and cl_audit never sees the password. With a Claude window, you then sign that window in to the same account; its Code sidebar starts empty. Last, add the Dock icon or choose Start reading usage.
+1. The account. Name the profile first: until it has a name, Sign in is off. The pop-up in the **Account** card lists the accounts other profiles use, then their standby accounts, then accounts already signed in to a Claude Code folder no profile uses yet, such as the `~/.claude-work` you made by hand. Picking one of those connects that folder as it is: its sign-in, settings and history stay. Picking another profile's account signs in to it in the new profile's own folder. For a new account, choose **Sign in to another account…**, the last row: cl_audit makes the folder and opens Claude Code's own sign-in in Terminal with the address filled in. The address only fills in the sign-in; the account your browser is signed in to at claude.ai decides, so switch it there first.
+2. The switches, in the **ON THIS MAC** card. **Claude window** gives the profile a Claude app window signed in to the same account (its step waits for the Claude app to close; it is only for profiles with a Claude window). **Dock icon** gives it a Dock icon with its usage. **Menu bar** is on to start. With Claude window and Dock icon off, the profile is usage only: its limits show on the dashboard and in alerts, with nothing in the Dock.
+3. Sign in. Sign in makes the Claude Code folder first, and the Claude app may stay open. Claude's own sign-in does the work, and cl_audit never sees the password. With a Claude window, you then close the Claude app (the step has Quit, Check again and Continue anyway) and sign that window in to the same account; its Code sidebar starts empty. Last, add the Dock icon or choose Start reading usage. The foot of the page has Cancel and Create, and a sign-in can follow from Settings.
 
 An account another profile already has is taken: each profile keeps its own folder, and both show that account's numbers. cl_audit tells accounts apart by account plus organisation, checked by their ids. A personal plan and a Team seat on one email are two accounts, so they can be two profiles. A profile only shows the limits its own accounts already have.
 

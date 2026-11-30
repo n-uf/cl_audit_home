@@ -5,7 +5,7 @@ h1: "Multiple Claude accounts on one Mac"
 mainKeyword: "multiple claude accounts"
 kind: use-case
 published: 2026-11-02
-updated: 2026-11-28
+updated: 2026-11-29
 author: n-uf
 order: 1
 takeaways:
@@ -113,6 +113,11 @@ sources:
     checked: 2026-11-23
     supports: "26.11.76: the Dock draws each profile's usage itself, so a Dock icon has no running dot and no ⌘-Tab entry until you click it, and a click opens it as before; if the Dock can't draw it (Dock Tiles turned off under Login Items & Extensions in System Settings, say), the Dock icon app runs as before, about two minutes after cl_audit starts, until the Dock draws it again; after an update, or for a new profile, a Dock icon app may start once for about a minute so the Dock can use it."
     quote: "a Dock icon has no running dot and no ⌘-Tab entry until you click it"
+  - title: "cl_audit CHANGELOG, 26.11.89 (New profile)"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/CHANGELOG.md"
+    checked: 2026-11-29
+    supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches (Menu bar on to start); Sign in makes the Claude Code folder first and the Claude app may stay open; the Claude window step waits for the Claude app to close, with Quit, Check again and Continue anyway; until the profile has a name Sign in is off; the Account pop-up lists accounts in use, other profiles' standby accounts, accounts found on this Mac, then Sign in to another account."
+    quote: "The Claude app may stay open: it never writes that folder."
 related:
   - /
   - /use-cases/claude-usage-limit-alerts/
@@ -193,8 +198,8 @@ When the work ends, use **Remove profile**. It keeps the profile's Claude Code f
 You need a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile. The Claude app is only needed for Claude windows.
 
 1. **Install cl_audit.** Download the disk image, drag cl_audit onto Applications, then open cl_audit. cl_audit isn't signed with an Apple Developer ID yet, so macOS asks once: allow it in System Settings ▸ Privacy & Security with **Open Anyway**. On a Mac with no profile it opens **Set up cl_audit**: **Use** takes a `~/.claude` that's already signed in, or **Sign in** signs Claude Code in to it. That's your first account, the default profile, on the usual Claude app. The [install page](/install/) has the steps, and how to build it from source instead.
-2. **Add a profile for the next account.** Open Settings ▸ **＋ (New profile)**. The pop-up in its **Account** card lists accounts already signed in to an unused Claude Code folder on this Mac. Picking one connects that folder as it is: its sign-in, settings and history stay. Other profiles' accounts are listed too: picking one signs in to it in the new profile's own folder. For another account, choose **Sign in to another account…**. cl_audit makes a new folder, `~/.claude-<name>`, which can share instructions, agents, skills, commands or memory from another folder, and opens Claude Code's own sign-in in Terminal with the address filled in. The address only fills in the sign-in; the account your browser is signed in to at claude.ai decides, so switch it there first.
-3. **Choose what it includes.** Turn Claude window and Usage in the Dock on or off. If it gets a Claude window, quit the Claude app first, because while it's open it writes its own sign-in and settings. The page lists any open Claude windows and checks again every 2 seconds.
+2. **Add a profile for the next account.** Open Settings ▸ **＋ (New profile)**. Name it first: until it has a name, Sign in is off. The pop-up in its **Account** card lists the accounts other profiles use, then their standby accounts, then accounts already signed in to an unused Claude Code folder on this Mac. Picking one of those connects that folder as it is: its sign-in, settings and history stay. Picking another profile's account signs in to it in the new profile's own folder. For another account, choose **Sign in to another account…**, the last row. cl_audit makes a new folder, `~/.claude-<name>`, which can share instructions, agents, skills, commands or memory from another folder, and opens Claude Code's own sign-in in Terminal with the address filled in. The address only fills in the sign-in; the account your browser is signed in to at claude.ai decides, so switch it there first.
+3. **Choose what it includes.** Turn Claude window, Dock icon and Menu bar (on to start) on or off in the ON THIS MAC card. If it gets a Claude window, that step waits for the Claude app to close before it makes the window's folder, because while it's open it writes its own sign-in and settings. The page lists any open Claude windows and checks again every 2 seconds, with Quit, Check again and Continue anyway. Sign in makes the Claude Code folder first, with the Claude app still open.
 4. **Sign in, in two parts.** Claude Code first, then, if the profile has a Claude window, sign that window in to the same claude.ai account. Its Code sidebar starts empty. Last, add the Dock icon, or choose Start reading usage.
 
 You sign in on Anthropic's own screens, and cl_audit never sees the password. cl_audit tells accounts apart by their account and organisation ids.
