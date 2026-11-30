@@ -886,13 +886,15 @@ select.menu option { background: #2c2c2f; color: var(--text); }
 .menu-static { cursor: default; background-image: none; padding-right: 10px; font-family: var(--mono); font-size: 12px; }
 .folder-ctl { display: inline-flex; gap: 6px; align-items: center; }
 .folder-btn { display: inline-grid; place-items: center; width: 30px; height: 22px; border-radius: 3px; color: var(--legend); background: var(--alu); box-shadow: var(--key-up); }
-/* steppers: − and + keys around a small display */
+/* steppers (26.11.89, ValueStepper): one control, − and + keys round a display window as wide as the widest value the
+   row can show (--ch: its characters; the type is monospaced), so the keys stay put and rows handed the same set line
+   up. The same 6 px gap on both sides; the value at the display's start, in capitals, as every display window prints */
 .stepper { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .stepper button { width: 26px; height: 22px; padding: 0; border: 0; border-radius: 3px; cursor: pointer; font: 600 14px/1 var(--font); color: var(--legend); background: var(--alu); box-shadow: var(--key-up); transition: transform .06s, box-shadow .06s; }
 .stepper button:active { transform: translateY(1px); box-shadow: var(--key-down); }
-.stepper [data-value] { position: relative; min-width: 50px; height: 22px; padding: 0 8px; border-radius: 4px; display: inline-grid; place-items: center;
+.stepper .sv { position: relative; box-sizing: border-box; width: calc(var(--ch, 4) * (1ch + .14em) + 18px); height: 22px; padding: 0 9px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: flex-start; white-space: nowrap; overflow: hidden;
   background: linear-gradient(180deg, #030607, #0c1517); box-shadow: inset 0 1px 3px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.07);
-  font: 600 11px/1 var(--mono); letter-spacing: .06em; color: rgb(var(--glow)); text-shadow: 0 0 3px rgba(var(--glow), .75), 0 0 9px rgba(var(--glow), .35); font-variant-numeric: tabular-nums; }
+  font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--glow)); text-shadow: 0 0 3px rgba(var(--glow), .75), 0 0 9px rgba(var(--glow), .35); font-variant-numeric: tabular-nums; }
 .srow.off { opacity: .45; }
 .swatches { gap: 9px; align-items: center; }
 .swatches button { width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; box-shadow: inset 0 1px 1px rgba(255,255,255,.25), 0 0 0 1px rgba(0,0,0,.5); }
