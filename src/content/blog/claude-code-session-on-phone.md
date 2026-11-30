@@ -1,6 +1,6 @@
 ---
-title: "Move a Claude Code session to your phone with Remote Control"
-description: "Continue a Claude Code session from your phone: Remote Control for a local session, cloud sessions, who can use them, and what stays on your Mac."
+title: "Move Claude Code session to phone with Remote Control"
+description: "Move a Claude Code session to your phone with Remote Control: how to start it, who can use it, what stays on your Mac, and when a cloud session fits."
 h1: "How to move a Claude Code session to your phone"
 mainKeyword: "move claude code session to phone"
 kind: how-to
@@ -20,7 +20,7 @@ faq:
   - q: "Do I need a Claude subscription to use Remote Control?"
     a: "You need a claude.ai plan: Pro, Max, Ultra, Team or Enterprise. Anthropic's docs say API keys aren't supported, and neither are Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry or a custom ANTHROPIC_BASE_URL. On Team and Enterprise an Owner must switch the Remote Control toggle on in Claude Code admin settings."
   - q: "Does the session keep running if I close my laptop?"
-    a: "Only briefly. Anthropic's docs say the web and mobile interfaces are a window into the local session, so your computer has to stay on and the claude process has to keep running. If the laptop sleeps or the network drops, Claude Code reconnects when the machine is back online. If you close the terminal, the session goes offline until you bring it back."
+    a: "Not while the laptop sleeps. The phone is a window into the local session, so your computer has to stay on and the claude process has to keep running. If the laptop sleeps or the network drops, Claude Code reconnects when the machine is back online. If you close the terminal, the session goes offline until you bring it back."
   - q: "What's the difference between Remote Control and a cloud session?"
     a: "Where it runs. Remote Control runs on your machine, so your local files, MCP servers and settings stay available. A cloud session runs on Anthropic-managed infrastructure and keeps going after you close the laptop, but it works on a clone of your repository, not on your local checkout."
   - q: "Can I send an existing terminal session to the cloud?"
@@ -50,7 +50,7 @@ related:
   - /blog/claude-code-multiple-accounts/
 ---
 
-You can't move a running Claude Code session to your phone, but you can open it there. Remote Control turns the Claude app on iOS or Android into a window onto the session that keeps running on your Mac: you read what Claude is doing and send messages from the phone, and your files, tools and settings stay where they are. To start it, run `/remote-control` inside the session, then scan the QR code it shows.
+To move a Claude Code session to your phone, run `/remote-control` inside the session and scan the QR code it shows. Nothing actually moves. Remote Control turns the Claude app on iOS or Android into a window onto the session that keeps running on your Mac: you read what Claude is doing and send messages from the phone, and your files, tools and settings stay where they are.
 
 Everything about Claude Code below comes from Anthropic's docs and help pages, read on 30 November 2026 and listed at the end. We checked the commands and flags against Claude Code 2.1.326 on a Mac. We didn't test the phone side with Anthropic's apps, so that part is the docs' account. cl_audit is an independent tool, not affiliated with Anthropic.
 
