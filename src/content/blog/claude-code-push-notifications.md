@@ -78,7 +78,7 @@ They map to two settings keys, which you can also write by hand. Both accept a b
 
 Left unset, each one takes the value saved to your account, and for `agentPushNotifEnabled` that's `false` if none is saved. The settings page says the keys alone don't give you notifications: you still need the phone set up as above.
 
-One catch for servers. Sessions that run under a `claude remote-control` server follow the value saved to your account, not the key in your file. To change it, run `/config` in a Claude Code session in your terminal and flip the toggle. If it already shows the value you want, change it and change it back, so that Claude Code saves it to your account.
+One catch for servers, which the settings reference gives for **Push when Claude decides**. Sessions that run under a `claude remote-control` server follow the value saved to your account, not `agentPushNotifEnabled` in your file. To change it, run `/config` in a Claude Code session in your terminal and flip the toggle. If it already shows the value you want, change it and change it back, so that Claude Code saves it to your account.
 
 ## What triggers a push
 
@@ -114,7 +114,7 @@ If nothing arrives, go through these in order.
 5. **On Android, check battery optimization.** Aggressive optimization can delay delivery. Exempt the Claude app in the system settings.
 6. **Are you at the terminal?** If you're typing in the connected terminal, or the presence file exists, Claude Code skips the push on purpose.
 
-Is it the right account? The app has to be signed in to the account and organization that Claude Code uses. If you keep a personal plan and a work seat on one Mac, expect a push from the work profile in an app signed in to the work seat, not the personal account. [Claude Code with multiple accounts](/blog/claude-code-multiple-accounts/) explains how each Claude Code folder keeps its own sign-in.
+Check the account as well. The app has to be signed in to the account and organization that Claude Code uses. If you keep a personal plan and a work seat on one Mac, expect a push from the work profile in an app signed in to the work seat, not the personal account. [Claude Code with multiple accounts](/blog/claude-code-multiple-accounts/) explains how each Claude Code folder keeps its own sign-in.
 
 ## Android, iPhone and Apple Watch
 
