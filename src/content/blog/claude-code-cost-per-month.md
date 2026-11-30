@@ -20,11 +20,11 @@ faq:
   - q: "Is Claude Code free?"
     a: "Not on the Free plan: Anthropic's pricing page marks Claude Code \"No\" for Free and \"Yes\" for Pro, Max and Ultra, and its FAQ says it's included in all paid plans. The other route is to pay per token with a Claude Console account."
   - q: "Is Claude Code cheaper on a subscription or the API?"
-    a: "It depends on how much you use it, and Anthropic gives no rule. A plan has a fixed price and usage limits; the API has no limits of that kind and a price per token. Your own tokens, priced at list rates, show which is smaller. Claude Code's /usage and cl_audit's usage history both give such an estimate."
+    a: "It depends on how much you use it, and Anthropic gives no rule. A plan has a fixed price and 5-hour and weekly limits; the API charges per token instead. Price your own tokens at list rates and compare. /usage gives that estimate for one session, and cl_audit's usage history for a day, week or month."
   - q: "How much do Claude Code usage credits cost?"
     a: "Usage credits are billed at standard API rates, the same per-token prices as the API, and they appear as extra charges on your bill. You set a monthly spend limit. Credits purchased on or after 7 December 2026 expire 12 months after purchase, according to Anthropic's help page."
   - q: "How can I lower my Claude Code cost?"
-    a: "Keep context small, pick the model for the task, and clear or compact long sessions. Anthropic's costs page lists these, and /usage on a paid plan shows which behaviors account for 10% or more of your recent usage."
+    a: "Keep context small, pick the model for the task, and clear or compact long sessions; Anthropic's costs page lists these and more. On a paid plan, /usage also shows which behaviors account for 10% or more of your recent usage and suggests a change for each one."
 sources:
   - title: "Plans & pricing (claude.com)"
     url: "https://claude.com/pricing"
@@ -79,11 +79,11 @@ From the pricing page on 30 November 2026:
 | Max | $100 a month | 5x Pro usage every 5 hours and every week | Fable included up to half the weekly limit; $100 a month in API credits |
 | Ultra | $200 a month | 10x Pro usage every week; no 5-hour limit for verified accounts | $200 a month in API credits |
 
-Anthropic gives no message or token counts for any of this: its pages say how fast you reach a limit depends on the model, how long your chats are and how large your files are. The $100 and $200 in monthly API credits are for building on the Claude Platform. Anthropic's help page for the plans says they can't be used in Claude Code or the Claude apps, usage credits included.
+Anthropic gives no message or token counts for any of this: its pages say how fast you reach a limit depends on the model, how long your chats are and how large your files are. The $100 and $200 in monthly API credits are for building on the Claude Platform. Anthropic's help page on using Claude Code with these plans says they can't be used in Claude Code or the Claude apps, usage credits included.
 
 For teams, the page shows Standard seats at $20 per seat a month on an annual plan ($25 monthly) and Premium seats, with 5x the usage of Standard, at $100 ($125 monthly). Enterprise is $20 per seat a month plus usage billed at API rates, annual only. [Claude Max vs Pro](/blog/claude-max-vs-pro/) puts the two main personal plans side by side.
 
-Two questions come up often. For students, the pricing page lists an Education plan, sold to universities, with discounted rates for its members. It publishes no price and no individual student rate. For personal use, the plans above are the answer: the page shows no separate personal tier.
+For students, the pricing page lists an Education plan, sold to universities, with discounted rates for its members. It publishes no price and no individual student rate. For personal use, the plans above are the answer: the page shows no separate personal tier.
 
 ## What does Claude Code cost on the API?
 
@@ -104,7 +104,7 @@ Cache hits are the line that matters for Claude Code, because it re-sends your w
 
 This is the one real average Anthropic publishes. Its costs page says that across enterprise deployments the average cost is around $13 per developer per active day and $150 to $250 per developer per month, with costs below $30 per active day for 90% of users. To estimate your own team, it recommends starting with a small pilot group and using the tracking tools to set a baseline before a wider rollout.
 
-Read it as a spread, not a quote. The page's own first paragraph says costs vary widely, and an average over enterprise deployments says nothing about your codebase. It's also the API-style figure: a person on a Pro or Max plan isn't charged it.
+Read it as a spread, not a quote. The page's own first paragraph says costs vary widely, and an average over enterprise deployments says nothing about your codebase. On a Pro or Max plan you pay the plan price, not this.
 
 ## What usage credits add
 
@@ -129,12 +129,12 @@ If you want a month of your own tokens priced for you, cl_audit's usage history 
 
 ## How to lower Claude Code cost
 
-Anthropic's costs page has a long list. The ones that move the number most:
+Anthropic's costs page has a long list. Four from it:
 
 - **Keep context small.** Every request carries the whole conversation, so `/clear` between tasks and `/compact` when you need to continue. The page notes `/compact` is itself a large request on a big context.
 - **Choose the model for the task.** The table above is the reason: a Sonnet 5.5 token costs half an Opus 5.5 token on input and output.
 - **Check where usage goes.** On a paid plan, `/usage` lists what accounts for at least 10% of recent usage and recommends changes, and you can apply some of them with `f`.
-- **Watch idle costs.** Scheduled tasks, goal check-ins and subagents send requests of their own.
+- **Watch background requests.** Scheduled tasks and goal check-ins send your full context even while a session sits idle, and every subagent sends requests of its own.
 
 [How to save Claude usage](/blog/how-to-save-claude-usage/) has the same habits for plan limits, which is the other way to run out. And [Claude Code usage limits](/blog/claude-code-usage-limits/) explains what counts toward the limit when the question isn't price but how long a plan lasts.
 
