@@ -120,12 +120,12 @@
 .face-silver .seg-ind { background: var(--alu); box-shadow: var(--key-up); }
 
 /* display windows: lit white from behind like the meter window, dark printing, a bevelled edge */
-.face-silver :is(.disp, .plan, .stepper [data-value], .wn-t) {
+.face-silver :is(.disp, .plan, .stepper .sv, .wn-t) {
   color: rgb(var(--glow)); text-shadow: none;
   background: linear-gradient(180deg, #fbfcfc, #eef0f1);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), inset 0 2px 4px rgba(0,0,0,.14), inset 0 -2px 0 rgba(255,255,255,.9), 0 1px 0 rgba(255,255,255,.7);
 }
-.face-silver :is(.disp, .plan, .stepper [data-value], .wn-t)::after { display: none; }
+.face-silver :is(.disp, .plan, .stepper .sv, .wn-t)::after { display: none; }
 .face-silver :is(.disp, .plan, .wn-t) * { text-shadow: none !important; }
 .face-silver .plan small { color: rgba(28,30,32,.5); }
 .face-silver .plan.red, .face-silver .inuse.out { color: #b42318; }

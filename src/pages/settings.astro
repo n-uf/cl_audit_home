@@ -788,10 +788,12 @@ const jsonLd = [
         const DAYS = [0, 7, 14, 30, 60, 90, 180, 365], dir = +b.dataset.dir!;
         if (b.dataset.bkStep === "last") bkKeep.last = Math.max(1, Math.min(50, bkKeep.last + dir));
         else bkKeep.days = DAYS[Math.max(0, Math.min(DAYS.length - 1, DAYS.indexOf(bkKeep.days) + dir))];
-        $("[data-bk-value='last']")!.textContent = String(bkKeep.last);
-        $("[data-bk-value='days']")!.textContent = `${bkKeep.days} days`;
+        // the displays with their units (26.11.89, Dashboard.backupsWords / daysWords): "3 backups" ("1 backup"), "30 days"
+        $("[data-bk-value='last']")!.textContent = bkKeep.last === 1 ? "1 backup" : `${bkKeep.last} backups`;   // words: SEO (v26.11.89)
+        $("[data-bk-value='days']")!.textContent = bkKeep.days === 1 ? "1 day" : `${bkKeep.days} days`;   // words: SEO (v26.11.89)
         const n = bkKeep.last, d = bkKeep.days;
-        $("[data-bk-line]")!.textContent = `${n === 1 ? "The last backup" : `The last ${n}`} of each profile` + (d ? `, and any under ${d} days.` : ".");
+        // (the app's SRowLine, one form for every value)
+        $("[data-bk-line]")!.textContent = `The last ${n} of each profile, and any under ${d} days.`;   // words: SEO (v26.11.89)
         // the profiles' Sessions cards say the same numbers (SessionsCard.closingLine)
         $("[data-bk-n]")!.textContent = String(n); $("[data-bk-d]")!.textContent = String(d);
         return;
