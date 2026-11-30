@@ -227,6 +227,7 @@ code, kbd { font-family: var(--mono); }
 .inuse-note { margin: 1px 0 0; font-size: 11px; line-height: 1.3; color: var(--muted); opacity: .8;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .inuse-note[hidden] { display: none; }
+@media (max-width: 480px) { .inuse-note { -webkit-line-clamp: 4; } }   /* a phone's card is narrower than the app's 340 pt */
 .pn-pct.none, .pn-big.none { color: var(--muted); }
 /* the plan and, under it, the last refresh, in a small display window: one width for every card (the longest plan,
    "Enterprise", over the longest time, "13 days ago") and two lines always, so it never moves as the minutes tick */
