@@ -69,8 +69,8 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   const row = (n: string, p: number, minLeft: number) =>
     `<div class="mbm-row"><span>${n}</span><span class="mbm-bar"><i style="width:${Math.min(100, p)}%;background:${level(p)}"></i></span><b style="color:${level(p)}">${p}%</b>` +
     `<span class="mbm-when">${p >= 100 ? backWords(minLeft) : `in ${countdownWords(minLeft)}`}</span></div>`;   // words: SEO (the app's, TimeWords)
-  // (26.11.87, SwitchMenu: a row naming an account shows its short name; while addresses are hidden the blurred
-  // stand-in, and the address only while the row is highlighted (.arow))
+  // (DockMenuAccounts, 26.11.89: a row names its account by the address as it is; while addresses are hidden the
+  // blurred stand-in, and the address only while the pointer is on the row (.arow))
   const sw = (s: { email: string }) => `<button type="button" class="mbm-it arow" data-mbm="switch" data-to="${s.email}">${addressRowHTML(s.email)}</button>`;
   // the accounts (DockTileMenu.accounts): the account in use ticked, each standby account in the order a full limit offers
   // them (a click opens the Switch page with it picked), Sign in to another account…. In the split, the key: Claude Code's

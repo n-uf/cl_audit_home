@@ -297,13 +297,14 @@ code, kbd { font-family: var(--mono); }
 .addr { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hide-emails .addr:not(:hover) { text-overflow: clip; }   /* (a stand-in cut short is only clipped: no "…" after a blur) */
 .addr > * { white-space: nowrap; }
-/* an account's menu row (.arow: the menu bar menu's accounts, the card's Switch menu): its short name while shown;
-   hidden, the blurred stand-in, and the address only while the row is highlighted (SwitchMenu.accountItem, AddressMenuRow) */
-.as-stand, .as-real { display: none; }
-.hide-emails .arow .as-short { display: none; }
+/* an account's menu row (.arow: the menu bar menu's accounts, the card's Switch menu): the address as it is while shown;
+   hidden, the blurred stand-in, and the address only while the pointer is on the row, never from the arrow keys
+   (DockMenuAccounts, MenuRows, 26.11.89) */
+.as-stand { display: none; }
+.hide-emails .arow .as-real { display: none; }
 .hide-emails .arow .as-stand { display: inline; filter: blur(3.5px); }
-.hide-emails .arow:is(:hover, :focus-visible) .as-stand { display: none; }
-.hide-emails .arow:is(:hover, :focus-visible) .as-real { display: inline; }
+.hide-emails .arow:hover .as-stand { display: none; }
+.hide-emails .arow:hover .as-real { display: inline; }
 /* the words after a hidden address in an account row (" · Terminal", the "…" after "Sign Terminal in to"), 26.11.89
    MenuAccountRowView: the small font (11 pt against the menu's 13) in the quiet colour (secondary label; lit, the light
    text at 0.8); while shown the row is a native item's title, all one size */
@@ -2105,7 +2106,7 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
   .content :is(p, li, summary) { font-size: 16px; }
   .content p.t { font-size: 16px; }
   .settings :is(p, li), .dash :is(p, li) { font-size: 14px; }   /* the demo panels' own notes */
-  .content :is(td, th, figcaption, small, code, kbd, .sub, .note, .legal, .email, .email-m, .email-s, .as-short, .as-stand, .as-real, .trust-note, .fl-back, .sg-k1, .sg-k2, .tf-text code) { font-size: 14px; }
+  .content :is(td, th, figcaption, small, code, kbd, .sub, .note, .legal, .email, .email-m, .email-s, .as-stand, .as-real, .trust-note, .fl-back, .sg-k1, .sg-k2, .tf-text code) { font-size: 14px; }
   .content :is(.srow > span, .pn-name, .pn-row .pn-pct, .fl-row .pn-pct, .mh b, .gk-row > span, .gk-title, .gk-btn, .pchip-text, .stab, .start-box, .hist-mini b, .abox-t :is(.email, .email-m, .email-s), .fl-box .fl-back, .sha-list, b.pn-pct) { font-size: 14px; }
   .faq-list details p { font-size: 16px; }
   .menubar { font-size: 14px; }
