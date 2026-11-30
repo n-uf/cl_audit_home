@@ -74,7 +74,7 @@ const jsonLd = [
     const fitBackups = (well: HTMLElement) => {
       const bx = [...well.querySelectorAll<HTMLElement>(".bk")];
       const more = bx.length > SHOWN_BOXES;
-      well.classList.toggle("more", more);
+      well.classList.toggle("scrolls", more);
       well.style.height = "";
       if (!more || well.offsetParent === null) return;
       const gap = parseFloat(getComputedStyle(well).rowGap) || 0, pad = parseFloat(getComputedStyle(well).paddingTop) || 0;
