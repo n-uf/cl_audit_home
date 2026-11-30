@@ -22,7 +22,7 @@ faq:
   - q: "Why do I hit the Claude session limit on Pro so fast?"
     a: "What counts isn't a message total. Anthropic says usage depends on message length, file size, how long the conversation already is, tools such as search or code, the model and the effort level, and that Claude, Claude Code and Claude Desktop share one limit. Anthropic gives no token or message count for Pro."
   - q: "Does the Free plan have a Claude session limit?"
-    a: "Yes, a smaller one. Anthropic's pricing page says Free has limited usage every 5 hours and every week. Pro and the larger plans add more usage in the same windows, and verified Ultra accounts have no 5-hour limit."
+    a: "Yes, a smaller one. Anthropic's pricing page says Free has limited usage every 5 hours and every week, and gives no number for it. Pro and the larger plans add more usage in the same windows, and verified Ultra accounts have no 5-hour limit at all."
   - q: "Is the Claude Code session limit the same as in the Claude app?"
     a: "Yes, it's the same limit. Anthropic says Claude and Claude Code activity counts against the same limits. In Claude Code you see it as \"You've hit your session limit\" with a reset time, and /usage shows how much of it is used."
 sources:
@@ -60,7 +60,7 @@ related:
   - /use-cases/claude-usage-limit-alerts/
 ---
 
-The Claude session limit is the cap on how much you can use Claude within a five-hour period. The period starts when you send your first message, and your limit resets in full five hours later. Anthropic's help pages call it the session limit or the five-hour limit, and a paid plan has a second one on top: a weekly limit. This page defines the session limit, sets it against the weekly one and says where to see how much of it you've used.
+The Claude session limit is the cap on how much you can use Claude within a five-hour period. The period starts when you send your first message, and your limit resets in full five hours later. Anthropic's help pages call it the session limit or the five-hour limit, and a paid plan has a second one on top: a weekly limit.
 
 Everything about Claude below comes from Anthropic's help and docs pages, read on 30 November 2026 and listed at the end. Where those pages give no figure, we don't give one either. cl_audit is our tool, independent of Anthropic. For the overview of every limit and plan, [Claude usage limits explained](/blog/claude-usage-limits/) is the page to read; this one is the definition and the comparison.
 
@@ -93,7 +93,9 @@ They measure different stretches of time, and a paid plan has to stay inside bot
 | Applies to | All models | All models; Max and Ultra also have a separate weekly limit for Fable |
 | What you see in Claude Code | `You've hit your session limit · resets 3:45pm` | `You've hit your weekly limit · resets Mon 12:00am` |
 
-Two consequences follow from the table. A weekly limit doesn't care when you started; the help page says you receive your full weekly allowance each cycle, and you can see the next reset in Settings ▸ Usage. And the two count at the same time. Anthropic's error reference says usage counts against the session and weekly allowances together, so one burst of heavy activity, such as a large workflow fanout, can exhaust the weekly allowance before the session window resets.
+A weekly limit doesn't care when you started. The help page says you receive your full weekly allowance each cycle, and you can see the next reset in Settings ▸ Usage.
+
+The two also count at the same time. Anthropic's error reference says usage counts against the session and weekly allowances together, so one burst of heavy activity, such as a large workflow fanout, can exhaust the weekly allowance before the session window resets.
 
 On the Free plan, Anthropic's pricing card says "limited usage every 5 hours and every week". Pro adds more of the same, Max gives 5x Pro's usage every 5 hours and every week, and Ultra gives 10x Pro's weekly usage with no 5-hour limit for verified accounts. For the plans side by side, see [Claude Max vs Pro](/blog/claude-max-vs-pro/).
 
@@ -109,7 +111,7 @@ Because the limit isn't a number of messages. Anthropic gives no message or toke
 
 Claude, Claude Code and Claude Desktop all count against the same limit, so time in the terminal draws from the same five hours as chats. Anthropic lists the length of the current conversation as a factor, and the help page adds that automatic context management, which summarizes earlier messages in long conversations, consumes more of your limit. Content in projects is cached and counts less when reused, and the cache expires after a period of inactivity.
 
-So "even with Pro" has no fixed answer. Pro has more session usage than Free, and a long agentic coding session can use it quickly. The levers Anthropic names are the ones above: shorter conversations, a lighter model, a lower effort level, and fewer tools you don't need.
+So "even with Pro" has no fixed answer. Pro has more session usage than Free, and a long agentic coding session can use it quickly. The levers Anthropic's help pages name are a new conversation when a chat gets long, a lower effort level, and turning off tools you don't need.
 
 ## Is the Claude Code session limit the same?
 
