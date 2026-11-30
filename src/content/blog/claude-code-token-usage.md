@@ -50,7 +50,7 @@ sources:
   - title: "cl_audit source at v26.11.89, Sources/StatsView.swift (what the token total counts)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/Sources/StatsView.swift#L112"
     checked: 2026-11-30
-    supports: "The usage history's token total is labelled input + cache writes + output, with cache reads not counted."
+    supports: "The usage history's tokens chart is labelled input + cache writes + output, with cache reads not counted."
     quote: "input + cache writes + output · cache reads not counted"
 related:
   - /use-cases/claude-code-usage-history/
@@ -59,7 +59,7 @@ related:
   - /blog/claude-code-cost-tracker/
 ---
 
-For Claude Code token usage, type `/usage` and read the Session block: this session's tokens by model, with an estimated cost. That covers the session you're in. The count beside the spinner shows the turn in progress, `/context` shows how full the context window is, and a status line script can keep the numbers on screen. For totals by day and model you have to read the session files, which is what ccusage and cl_audit do. This page goes through each, then how to count the tokens in a prompt before you send it.
+For Claude Code token usage, type `/usage` and read the Session block: this session's tokens by model, with an estimated cost. That covers the session you're in. The count beside the spinner shows the turn in progress, `/context` shows how full the context window is, and a status line script can keep the numbers on screen. For totals by day and model you have to read the session files, which is what ccusage and cl_audit do. To count a prompt's tokens before you send it, Anthropic has a separate API endpoint.
 
 Everything about Claude Code below comes from Anthropic's docs, read on 30 November 2026 and listed at the end. cl_audit is our tool, independent of Anthropic.
 
@@ -120,7 +120,7 @@ The page's shortest example puts the percentage next to the model name:
 }
 ```
 
-Add it to `settings.json` and the line reads something like `[Sonnet 5.5] 8% context`. The fields hold the window's current state, not a running total for the session, and `current_usage` is empty until the first response and after `/compact` until the next call. Setup, more scripts and what the line can't do are in the [Claude Code status line](/blog/claude-code-status-line/) guide.
+Add it to `settings.json` and the line shows the model name in brackets, then the share of the context window in use. The fields hold the window's current state, not a running total for the session, and `current_usage` is empty until the first response and after `/compact` until the next call. Setup, more scripts and what the line can't do are in the [Claude Code status line](/blog/claude-code-status-line/) guide.
 
 ## Token usage per day and per model
 
@@ -130,7 +130,7 @@ None of the above looks back. `/usage` covers the session, and its plan breakdow
 
 **cl_audit** is a free [Claude usage tracker](/) for macOS. Its dashboard has a usage history for 24 h, 7 d or 30 d: tokens per day per profile and where they go by project, model and surface. The README says it's read from the session files Claude Code writes on the Mac, and takes only the time, model, token counts, project folder and surface of each reply, never message text. The **CSV** key saves the period: one row per day, profile and model, with the replies and each kind of token (input, output, 5-minute and 1-hour cache writes, cache reads). It only counts that Mac, so claude.ai chats, other computers and cloud sessions aren't in it, and a setting under Privacy turns the history off.
 
-Don't expect the totals to match. cl_audit's token total is labelled "input + cache writes + output · cache reads not counted", while `/usage` lists cache reads on a line of their own and ccusage's README says it tracks cache creation and cache read tokens separately. Pick one tool for a comparison over time. [Claude Code usage history by project and model](/use-cases/claude-code-usage-history/) shows what the charts look like, and the demo is in the [dashboard](/dashboard/).
+Don't expect the totals to match. cl_audit's tokens chart is labelled "input + cache writes + output · cache reads not counted", while `/usage` lists cache reads on a line of their own and ccusage's README says it tracks cache creation and cache read tokens separately. Pick one tool for a comparison over time. [Claude Code usage history by project and model](/use-cases/claude-code-usage-history/) shows what the charts look like, and the demo is in the [dashboard](/dashboard/).
 
 A team has another route. Anthropic's costs page says OpenTelemetry export is the option that streams per-user token and cost metrics into your own monitoring in near real time.
 
