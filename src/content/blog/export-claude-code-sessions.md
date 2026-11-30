@@ -212,11 +212,11 @@ You can't resume from it: it's rendered for a person to read, not the `.jsonl` f
 
 ## Export a Claude Code conversation to Markdown
 
-Claude Code has no Markdown export. `/export` writes plain text: Anthropic's Commands page says it exports the current conversation as plain text, and the sessions page says messages and tool outputs are rendered as readable text. Nothing in Anthropic's docs says the result is converted to Markdown, so a name ending in `.md` (as in `/export shop-checkout.md`) should give you a file with that name holding the same plain text, with no Markdown headings or code fences added for you. We didn't run `/export` for this article: it isn't available in print mode, only in an interactive session. Export one short session first and look at the file before you build anything on it.
+Claude Code has no Markdown export. Anthropic's Commands page says `/export` writes the current conversation as plain text, and the sessions page says messages and tool outputs come out rendered as readable text. Neither page mentions Markdown, and nothing says a name ending in `.md`, as in `/export shop-checkout.md`, changes the format. Expect the same plain text under that name, and look at one short export before you build anything on it.
 
-Per the Commands page, from Claude Code v2.1.327 a filename that already exists is refused, so pick a new name each time.
+From Claude Code v2.1.327, the Commands page says, `/export` refuses a filename that already exists, so pick a new name each time.
 
-For the structured data a script needs, Anthropic's docs point elsewhere, as in the table above: `claude -p --output-format json`, or the `transcript_path` a hook receives. The `.jsonl` files themselves are an internal format that changes between versions, so a converter that parses them directly can break on any release. If you find a tool that turns Claude Code sessions into Markdown, read its own README before you run it on your transcripts. Those files can hold secrets a tool read, as above.
+For data a script can turn into Markdown, Anthropic's docs point elsewhere, as in the table above: `claude -p --output-format json`, or the `transcript_path` a hook receives. The `.jsonl` files are an internal format that changes between versions, so a converter that parses them directly can break on any release. If you find a tool that turns Claude Code sessions into Markdown, read its own README before you run it on your transcripts: they can hold secrets a tool read, as above.
 
 ## Where Claude Code keeps sessions
 

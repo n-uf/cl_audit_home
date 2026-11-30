@@ -121,9 +121,9 @@ If your weekly limit seems to have reset early, check Settings ▸ Usage first. 
 
 ## Not the same: limit resets Anthropic hands out
 
-Search for "Claude reset" and you may find something else: a limit reset, which Anthropic's help page says is given occasionally to eligible plans. Using one, with the "Reset for free" button in Settings ▸ Usage, puts a five-hour, weekly or Fable limit back to full right away. It doesn't change your usual reset day and time, and the button isn't available in Claude Code in a terminal or IDE.
+Search for "Claude reset" and you may find something else: a limit reset, which Anthropic's help page says is given occasionally to eligible plans. Using one, with the "Reset for free" button in Settings ▸ Usage, refills your five-hour or weekly limit right away, or, for a Fable reset, gives back the weekly usage you spent on Fable models. The button isn't available in Claude Code in a terminal or IDE.
 
-It's a bonus, not a schedule. You can't count on one, and it doesn't change your normal Claude limit reset time. {{live:/blog/claude-limit-reset-for-free/}}What each kind restores, where the button is and who gets one are in [Claude limit reset for free](/blog/claude-limit-reset-for-free/).{{/live}}
+It's a bonus, not a schedule. You can't count on one, and it doesn't change your normal Claude limit reset time: your weekly limit still resets on its usual day and time. {{live:/blog/claude-limit-reset-for-free/}}What each kind restores, where the button is and who gets one are in [Claude limit reset for free](/blog/claude-limit-reset-for-free/).{{/live}}
 
 ## How to see your exact Claude limit reset time
 
