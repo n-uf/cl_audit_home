@@ -1,5 +1,5 @@
 ---
-title: "Claude limit reset: what \"Reset for free\" does, who gets it"
+title: "Claude limit reset for free: what it does, who gets it"
 description: "Claude limit reset for free: what the \"Reset for free\" button does, which limit it refills, when it expires, and what Claude Code offers instead."
 h1: "Claude limit reset for free: what the \"Reset for free\" button does"
 mainKeyword: "claude limit reset for free"
@@ -18,13 +18,13 @@ faq:
   - q: "What does \"Reset for free\" do in Claude?"
     a: "It uses a limit reset that Anthropic has given your plan. Depending on the reset shown, your five-hour limit or your weekly limit goes back to full right away, or, for a Fable limit reset, you get back the weekly usage you spent on Fable models. You confirm it in Settings ▸ Usage, and you can't undo it."
   - q: "Where is the Reset for free button?"
-    a: "In Claude on the web, Claude Desktop or Claude Mobile, go to Settings ▸ Usage and find the Limit resets section. The same button also appears on the message you see when you reach a limit."
-  - q: "Can I get a Claude limit reset on demand?"
-    a: "Anthropic's help page describes limit resets as given occasionally to eligible plans, and gives no way to ask for one or to make one appear. Resets have no cash value and can't be transferred. If you have one, Settings ▸ Usage shows it, and its expiry date if it has one."
+    a: "In Claude on the web, Claude Desktop or Claude Mobile, go to Settings ▸ Usage, find the Limit resets section and click Reset for free, then confirm. The same button also appears on the message you see when you reach a limit. It isn't in Claude Code in a terminal or IDE."
+  - q: "Can I get a Claude limit reset for free on demand?"
+    a: "No. Anthropic's help page describes limit resets as given occasionally to eligible plans, and gives no way to ask for one or to make one appear. The Fable 5.2 launch offer adds that its resets have no cash value and can't be transferred. If you have one, Settings ▸ Usage shows it, with any expiry date."
   - q: "Is there a limit reset button in Claude Code?"
     a: "Not today. Anthropic's help page says the Reset for free button isn't currently available in Claude Code in your terminal or IDE, so use Claude in a browser, the Desktop app or the mobile apps. Your limits are shared across your account, so what a reset restores also applies in Claude Code."
   - q: "Does a limit reset change when my weekly limit resets?"
-    a: "No. Anthropic says your weekly limits still reset on their usual day and time, and a reset doesn't raise your limits. It restores usage so you can keep working within your existing limits."
+    a: "No. Anthropic's help page says your weekly limits still reset on their usual day and time after you use one. Its Fable launch-offer page adds that a reset doesn't raise your limits either: it restores usage you've already spent, so you can keep working within the limits you have."
 sources:
   - title: "What is a limit reset? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset"
@@ -53,7 +53,7 @@ related:
   - /use-cases/claude-usage-limit-alerts/
 ---
 
-A Claude limit reset for free is not a setting and not a trick. "Reset for free" is the label on a button: when Anthropic has given your plan a limit reset, the button uses it, and the limit it was given for goes back to full. Anthropic's help page says limit resets are given occasionally to eligible plans, so having one depends on what Anthropic has offered you, and Settings ▸ Usage is where you'd see it.
+A Claude limit reset for free is a limit reset that Anthropic has given your plan, used with the "Reset for free" button in Settings ▸ Usage. Using it puts the limit it was given for back to full right away. Anthropic's help page says limit resets are given occasionally to eligible plans, so whether you have one depends on what Anthropic has offered you. It isn't a setting you can turn on.
 
 Everything below about Claude comes from Anthropic's help and docs pages, read on 30 November 2026 and listed at the end. Where those pages don't say something, such as which plans get the next reset, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
 
@@ -100,7 +100,7 @@ The help page doesn't list the plans. It says "eligible plans" and says an unuse
 - It was open to Pro, Max and Ultra plans, standard and premium seats on Team plans, and premium seats on legacy seat-based Enterprise plans. It wasn't open to the Free plan, standard seats on legacy seat-based Enterprise, self-serve Enterprise or usage-based Enterprise.
 - Resets went only to accounts with paid billing in place before 9 November 2026 at 10:00 am PT, and for Team and Enterprise to organizations with billing in place by then and seat holders who had joined before it.
 - On Max, Ultra and premium seats the number of Fable resets depended on how long the account had been a paid subscriber: one for under six months, two for six to twelve months, three beyond that.
-- Those resets expire on 8 March 2027 at 11:59 pm PT. Pro plans and standard Team seats got one Fable reset that expired on 16 November 2026.
+- Those resets expire on 8 March 2027 at 11:59 pm PT. Pro plans and standard Team seats got one Fable reset that expired on 16 November 2026 at 11:59 pm PT.
 - Resets have no cash value, can't be transferred, and may be removed for fraud, abuse or breaking Anthropic's terms.
 
 That's the offer as the page describes it, not a rule for every future reset. Anthropic's help page says only that they're given occasionally. The expiry date for yours, if it has one, is next to it in Settings ▸ Usage.
@@ -120,11 +120,11 @@ Your usage limits are shared across your Claude account, and the help page says 
 
 What Claude Code does offer when a claude.ai usage limit stops it is `/rate-limit-options`. Anthropic's Commands page describes it as ways to keep working: wait and continue automatically when the limit resets, add usage credits, or upgrade your plan. Automatic continue is on by default in interactive sessions signed in with a subscription, from Claude Code v2.1.234. While it waits, the bottom of the session shows when the limit resets and when Claude will continue.
 
-The docs list what makes a waiting session continue early: adding usage credits with `/usage-credits`, signing back in after `/upgrade`, or switching models with `/model`. A reset you used elsewhere isn't in that list, and the pages we read don't say whether a waiting session notices one on its own. If you use a reset while a session waits, check the session before you count on it.
+The docs list what makes a waiting session continue early: adding usage credits with `/usage-credits`, signing back in after `/upgrade`, or switching models with `/model`. They add that it doesn't check after an upgrade or purchase you make in a browser on your own. A reset isn't mentioned either way, so if you use one while a session waits, check the session before you count on it.
 
 ## What to do when you hit a limit and have no reset
 
-A limit reset is a bonus, not a plan. As a Claude limit reset for free, in the sense people search for it, it comes down to the button above, and Anthropic's pages describe nothing else by that name. The options Anthropic's pages describe are the ordinary ones: wait for the reset time in the message, add usage credits if you want to carry on at API rates, or move to a bigger plan. [What to do when your Claude usage limit is reached](/blog/claude-usage-limit-reached/) goes through them. The limit message shows when your normal reset is, in Claude Code as well as in the apps.
+A limit reset is a bonus, not a plan. The button above is the only thing Anthropic's pages describe by the name "Reset for free". Without a reset, the options they describe are the ordinary ones: wait for the reset time in the message, add usage credits if you want to carry on at API rates, or move to a bigger plan. [What to do when your Claude usage limit is reached](/blog/claude-usage-limit-reached/) goes through them. The limit message shows when your normal reset is, in Claude Code as well as in the apps.
 
 ## See the restored limit in the Dock
 
