@@ -12,16 +12,19 @@ type Acc = (typeof accounts)[number];
 // (Not here: the split by hand, which keeps its numbers since the two-names sketch: data/split.ts and the row's Split key.
 // Gone: "Another profile's account" and its signed-out twin; since cl_audit 8b67a4e an account may be in use in several
 // profiles, so there is no clash, only Settings' amber shared note.)
-export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching";
+export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held";
 export type CardState = {
   label: string;                 // the demo row's key
-  tone: "red" | "amber";         // the plan badge takes it
+  tone: "red" | "amber" | "";    // the plan badge takes it ("": its usual colour)
   out?: boolean;                 // signed out or expired: the account line gets a red lamp and a red address
   lampOff?: boolean;             // the sign-in can't be read, or is on another account: the green lamp goes off
                                  // (26.11.41, ProfileDisplay.lamp)
   heading: (a: Acc) => string;
   sentence: (a: Acc) => string;
   keys: KeysSpec;
+  /** No notice: the limits keep their place with no numbers ("–"), the plan badge "–" over "reading…", and this one
+   *  muted line under the account line (the card's row.line, Launcher.swift; ResolvedAccount.line) */
+  line?: string;
 };
 
 /** The demo's profile whose card the "Demo: other states" row changes. */
@@ -82,6 +85,17 @@ export const cardStates: Record<CardStateKey, CardState> = {
     heading: () => `Switching to ${OTHER}: one step left`,   // words: SEO
     sentence: () => `Sign the Claude app in to ${OTHER} to finish.`,   // words: SEO
     keys: usualKeys,   // no Sign in: cl_audit can't sign the app in
+  },
+  // 26.11.89 (cl_kit's one account rule): the numbers are Terminal's account's, but its seat isn't known yet (a running
+  // claude names its organisation by name, the reading by id alone), so they are held back until a read brings the name;
+  // never shown as another account's. No notice and no key of its own: the lamp stays lit, the line says it
+  held: {
+    label: "Held back",   // (the demo row's key: a label of the site's, after the app's line)
+    tone: "",
+    heading: () => "",
+    sentence: () => "",
+    keys: usualKeys,
+    line: "Numbers held back. Terminal's account isn't fully known yet.",   // words: SEO (v26.11.89, AccountResolver.seatUnknownWords)
   },
 };
 

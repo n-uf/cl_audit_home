@@ -223,6 +223,11 @@ code, kbd { font-family: var(--mono); }
 .inuse { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 12.5px; }
 .inuse i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: rgb(var(--led-on)); box-shadow: 0 0 5px rgba(var(--led-on), .8); }
 .inuse .email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the one line under it (Launcher.swift: 10.5 pt against the address's 12, the muted colour at 0.8, two lines at most) */
+.inuse-note { margin: 1px 0 0; font-size: 11px; line-height: 1.3; color: var(--muted); opacity: .8;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.inuse-note[hidden] { display: none; }
+.pn-pct.none, .pn-big.none { color: var(--muted); }
 /* the plan and, under it, the last refresh, in a small display window: one width for every card (the longest plan,
    "Enterprise", over the longest time, "13 days ago") and two lines always, so it never moves as the minutes tick */
 .plan { margin-left: auto; align-self: flex-start; position: relative; overflow: hidden; flex: none; width: 92px; box-sizing: border-box; padding: 4px 8px; border-radius: 4px;
