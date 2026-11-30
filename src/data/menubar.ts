@@ -78,7 +78,9 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // demo's split is one the profile doesn't list, so it has no row of its own.
   const accountRows =
     `<div class="mbm-it cur arow"><span class="ck">✓</span><span>${addressRowHTML(a.email)}</span></div>` +
-    (o.split ? `<button type="button" class="mbm-it arow lined" data-mbm="signin"><span>${SPLIT_WORDS.terminalKey} to</span><span class="ad">${addressRowHTML(a.email)}</span><span>…</span></button>` : "") +   // words: SEO (v26.11.88, DockMenu.swift)
+    // (26.11.89, MenuRows' MenuAccountRowView: while addresses are hidden the words after the address, its tag, are a step
+    // smaller and quieter: .arow-tag; shown, a native item's title, all one size)
+    (o.split ? `<button type="button" class="mbm-it arow lined" data-mbm="signin"><span>${SPLIT_WORDS.terminalKey} to</span><span class="ad">${addressRowHTML(a.email)}</span><span class="arow-tag">…</span></button>` : "") +   // words: SEO (v26.11.88, DockMenuAccounts.swift)
     offerOrder(standby[id]).map(sw).join("") +
     `<button type="button" class="mbm-it" data-mbm="addaccount">Sign in to another account…</button><hr>`;   // words: SEO (v26.11.88)
   const full = a.five >= 100;

@@ -298,6 +298,12 @@ code, kbd { font-family: var(--mono); }
 .hide-emails .arow .as-stand { display: inline; filter: blur(3.5px); }
 .hide-emails .arow:is(:hover, :focus-visible) .as-stand { display: none; }
 .hide-emails .arow:is(:hover, :focus-visible) .as-real { display: inline; }
+/* the words after a hidden address in an account row (" · Terminal", the "…" after "Sign Terminal in to"), 26.11.89
+   MenuAccountRowView: the small font (11 pt against the menu's 13) in the quiet colour (secondary label; lit, the light
+   text at 0.8); while shown the row is a native item's title, all one size */
+.hide-emails .arow .arow-tag { font-size: calc(11em / 13); color: rgba(255,255,255,.55); }
+.hide-emails.face-silver .mb-menu .arow .arow-tag { color: rgba(0,0,0,.5); }
+.hide-emails .arow:is(:hover, :focus-visible) .arow-tag { color: rgba(255,255,255,.8) !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(352px, 1fr)); gap: 12px; }   /* wide enough for both switches in one row */
 .dash .history { margin-top: 10px; }
