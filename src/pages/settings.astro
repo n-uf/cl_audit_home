@@ -65,7 +65,22 @@ const jsonLd = [
       // (the name built when it's shown, as 26.11.87 does: "hidden address" while Show emails is off)
       ...(standby[id].length ? [[`Before switch to ${shortText(offerOrder(standby[id])[0].email)} · 5 Nov 18:40`, "17 sessions · 2 tasks · sidebar · transcripts · 5.5 GB, sharing space with the originals"]] : []),
       ["Manual · 2 Nov 09:12", "15 sessions · 2 tasks · sidebar · 40 MB"],
+      ["Manual · 1 Nov 17:30", "15 sessions · 2 tasks · sidebar · 39 MB"],
+      ["Manual · 31 Oct 10:05", "14 sessions · 2 tasks · sidebar · 38 MB"],
     ];
+    // 26.11.89 (SessionsCard.backupsScroller): the boxes in an inset well that shows at most three of them and scrolls for
+    // the rest, so the card keeps its size; with fewer it is as tall as they are
+    const SHOWN_BOXES = 3;
+    const fitBackups = (well: HTMLElement) => {
+      const bx = [...well.querySelectorAll<HTMLElement>(".bk")];
+      const more = bx.length > SHOWN_BOXES;
+      well.classList.toggle("more", more);
+      well.style.height = "";
+      if (!more || well.offsetParent === null) return;
+      const gap = parseFloat(getComputedStyle(well).rowGap) || 0, pad = parseFloat(getComputedStyle(well).paddingTop) || 0;
+      const h = bx.slice(0, SHOWN_BOXES).reduce((s, x) => s + x.offsetHeight, 0) + gap * (SHOWN_BOXES - 1);
+      well.style.height = `${h + 2 * pad}px`;
+    };
     const showPage = () => {
       // the Switch page (only the demo's "work" has accounts to switch to); its tile's display goes when it closes
       const swOpen = !general && page === "switch";
@@ -86,8 +101,11 @@ const jsonLd = [
       root.querySelectorAll<HTMLElement>("[data-bk-name]").forEach((e) => (e.textContent = bkName));
       const h = pages.querySelector<HTMLElement>("[data-rs-head]");
       if (h) h.innerHTML = `${rs === "done" ? `${n} restored` : `${rs === "run" ? "Restoring" : "Restore"} ${n}`} from “${bkName}”`;
-      root.querySelector<HTMLElement>("[data-bk-list]")!.innerHTML = backupsOf(acc).map(([t, d]) =>
+      const well = root.querySelector<HTMLElement>("[data-bk-list]")!;
+      well.innerHTML = backupsOf(acc).map(([t, d]) =>
         `<div class="bk"><b>${t}</b><small>${d}</small><span class="bk-keys"><button type="button" class="key k" data-bk-restore="${t}">Restore</button><button type="button" class="pill small more-btn" data-bk-more aria-label="More">⋯</button></span></div>`).join("");
+      fitBackups(well);
+      if (!(window as any).__clBkFit) { (window as any).__clBkFit = true; window.addEventListener("resize", () => { const x = document.querySelector<HTMLElement>("[data-bk-list]"); if (x) fitBackups(x); }); }
       if (sess) (window as any).scrollTo?.({ top: 0 });
     };
     const openPage = (p: string) => { page = p; clearTimeout(rsTimer); show(); };
