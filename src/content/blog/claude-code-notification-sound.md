@@ -13,16 +13,16 @@ takeaways:
   - "The Notification hook fires when Claude needs permission (after about six seconds) or has been idle for about 60 seconds, and only if you appear to be away from the terminal. A Stop hook fires after every finished reply instead."
   - "Without a hook, preferredNotifChannel set to terminal_bell rings the terminal's bell. In Apple Terminal you also have to turn on Audible bell in the profile's Advanced settings, or the bell is silent."
   - "A hook can't say which session is calling. With several sessions open, a different sound per project, or a desktop notification, tells them apart."
-  - "cl_audit's alerts are for usage limits only. At 26.11.89 it doesn't play a sound or alert when Claude Code finishes."
+  - "cl_audit's alerts are for usage limits only. At version 26.11.89 it doesn't play a sound or alert you when Claude Code finishes."
 faq:
   - q: "How do I make Claude Code play a sound when it finishes?"
     a: "Add a Stop hook that runs afplay, for example afplay /System/Library/Sounds/Glass.aiff, to ~/.claude/settings.json. A Stop hook runs each time the main agent finishes responding. Anthropic's own sound example uses the Notification event instead, which fires only when Claude needs you and you seem to be away."
   - q: "Why doesn't my Claude Code notification sound play?"
-    a: "First run the afplay command by hand in Terminal. If you hear nothing, it's the Mac's volume or output device. If it plays, check that the hook shows up under /hooks and that the settings file is valid JSON. Then remember the Notification event fires only after about six seconds on a permission prompt or about 60 seconds idle, and only when you appear to be away from the terminal."
+    a: "Run the afplay command by hand in Terminal first. Silence there means the Mac's volume or output device. If it plays, check that /hooks lists the hook and the settings file is valid JSON. Then wait: Notification fires about six seconds into a permission prompt or a minute after Claude goes idle, and only when you seem away."
   - q: "Does Claude Code have a built-in notification sound?"
     a: "Not as a setting. By default it sends a desktop notification in Ghostty, Kitty and iTerm2, a silent bell in Apple Terminal when its Audible bell is off, and nothing in other terminals. Set preferredNotifChannel to terminal_bell to ring the bell character in any terminal, and turn on Audible bell in Apple Terminal to hear it."
   - q: "Can I use a different sound for permission prompts and for finished work?"
-    a: "Yes. The Notification hook takes a matcher, so one entry can match permission_prompt and another idle_prompt, each with its own afplay command. Anthropic's hooks reference shows this pattern with two scripts. Pick the sound files from /System/Library/Sounds."
+    a: "Yes. The Notification hook takes a matcher, so one entry can match permission_prompt and another idle_prompt, each with its own afplay command. Anthropic's hooks reference shows this pattern with two scripts. Pick two sounds from /System/Library/Sounds that you can tell apart, such as Sosumi for a question and Glass for idle."
   - q: "Does the notification sound work in VS Code and the Claude app?"
     a: "A hook runs in any terminal, including the VS Code integrated terminal, which gets no desktop notification of its own. Anthropic's docs say sessions hosted by the Claude Desktop app or the VS Code extension time permission_prompt differently: about six seconds after the request, even while you type."
 sources:
@@ -107,7 +107,7 @@ For a sound after every finished reply, use `Stop`. It has no matcher, because t
 }
 ```
 
-We ran this layout in a real session, with a command that writes a file in place of the sound, and the file appeared after the reply. By default a hook blocks Claude until it finishes, and `afplay` takes a couple of seconds to play Glass on this Mac, so `async` is worth having on this event. `Stop` doesn't run when you interrupt Claude yourself, and API errors fire a separate `StopFailure` event instead.
+We ran this layout in a real session, with a command that writes a file in place of the sound, and the file appeared after the reply. By default a hook blocks Claude until it finishes, and Glass plays for about 1.6 seconds, so `async` is worth having on this event. `Stop` doesn't run when you interrupt Claude yourself, and API errors fire a separate `StopFailure` event instead.
 
 If you want both, with one sound for a question and another for a finished reply, keep two `Notification` entries with matchers. Anthropic's reference shows the shape with two scripts:
 
@@ -136,7 +136,7 @@ The two paths are ours. The structure, a `matcher` and a list of hooks per entry
 
 Basso, Blow, Bottle, Frog, Funk, Glass, Hero, Morse, Ping, Pop, Purr, Sosumi, Submarine and Tink, each as an `.aiff` file.
 
-Play one with the same command, `afplay /System/Library/Sounds/Ping.aiff`, until you find one you can tell apart from your usual alerts. `afplay -v 0.5 file` plays at half volume, and `-t 1` stops after one second.
+Play one with the same command, `afplay /System/Library/Sounds/Ping.aiff`, until you find one you can tell apart from your usual alerts. `afplay -h` lists the options: `-v 0.5` plays it quieter, and `-t 1` stops it after one second.
 
 A sound only says that Claude wants you, not which session. With three terminals open, a different sound per project is the cheap fix. The hook's JSON on standard input includes the session's working directory, so a small script can pick a sound by it. A desktop notification with the project name says more. {{live:/blog/claude-code-notification-when-done/}}[A Claude Code notification when it's done](/blog/claude-code-notification-when-done/) covers that route, with the `osascript` command Anthropic gives.{{/live}}
 
@@ -182,6 +182,6 @@ For anything stubborn, start Claude Code with `claude --debug`: Anthropic's hook
 
 Everything above fires when Claude Code finishes or asks for permission. None of it knows about [Claude Code usage limits](/blog/claude-code-usage-limits/): a full 5-hour window (what the [Claude usage limits](/blog/claude-usage-limits/) are, and [when each one resets](/blog/claude-limit-reset-time/)) doesn't fire a Notification hook, and `idle_prompt` stays silent while Claude waits for a limit to reset.
 
-cl_audit, our free [Claude usage tracker](/) for macOS, covers that side. Its background agent sends a macOS notification when a profile's limit reaches the level you set, when it's full, with the time it's back, and again when it resets ("Claude Work is back"). The settings are described on the page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/). At version 26.11.89 these alerts are about limits only: cl_audit doesn't tell you when a Claude Code run finishes, and we haven't found a documented setting there for a sound.
+cl_audit, our free [Claude usage tracker](/) for macOS, covers that side. Its background agent sends a macOS notification when a profile's limit reaches the level you set, when it's full, with the time it's back, and again when it resets ("Claude Work is back"). The settings are described on the page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/). At version 26.11.89 these alerts are about limits only: cl_audit doesn't tell you when a Claude Code run finishes, and its README describes no sound setting.
 
 For a Claude Code status row that shows the same limits in the terminal, see [the Claude Code status line](/blog/claude-code-status-line/). {{live:/blog/claude-code-push-notifications/}}And if you're away from the Mac altogether, [Claude Code push notifications](/blog/claude-code-push-notifications/) reach your phone.{{/live}}
