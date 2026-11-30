@@ -388,7 +388,6 @@ code, kbd { font-family: var(--mono); }
 .srow.end { justify-content: flex-end; }
 .field { color: var(--text); }
 .menu { padding: 3px 10px; font-size: 12.5px; white-space: nowrap; }
-.stepper { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 /* an on/off switch: a small key with an LED */
 .mswitch, .cswitch {
   position: relative; display: inline-grid; place-items: center; flex: none; width: 28px; height: 20px; padding: 0; border: 0; border-radius: 3px; cursor: pointer;
