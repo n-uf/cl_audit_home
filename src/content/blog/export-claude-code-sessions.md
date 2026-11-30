@@ -28,7 +28,7 @@ faq:
 sources:
   - title: "Claude Code docs: Manage sessions (export and locate session data)"
     url: "https://code.claude.com/docs/en/sessions#export-and-locate-session-data"
-    checked: 2026-11-08
+    checked: 2026-11-30
     supports: "What /export does: copies the current conversation to the clipboard or saves a plain-text file with messages and tool outputs rendered as readable text; a filename skips the menu. /export gives a rendered transcript for a person to read; scripts use claude -p --output-format json, or the transcript_path hooks and status line commands receive."
     quote: "save it as a plain-text file"
   - title: "Claude Code docs: Manage sessions (where transcripts are stored)"
@@ -43,7 +43,7 @@ sources:
     quote: "a hand-copied duplicate makes Claude Code report not-found"
   - title: "Claude Code docs: Commands (/export, /cd)"
     url: "https://code.claude.com/docs/en/commands"
-    checked: 2026-11-08
+    checked: 2026-11-30
     supports: "/export [filename] exports the current conversation as plain text, to the given file or through a clipboard-or-file dialog; /cd moves the session to a new working directory, keeping the conversation."
     quote: "Export the current conversation as plain text."
   - title: "Claude Code docs: CLI reference (--resume, --continue, --teleport)"
@@ -209,6 +209,14 @@ Run `/export` in the session. Anthropic's docs say it opens a menu where you cop
 It exports the conversation you're in. For an older one, open it with `claude --resume` first.
 
 You can't resume from it: it's rendered for a person to read, not the `.jsonl` file that `claude --resume` loads. Tool outputs are in there, and the docs say a `.env` file that a tool read, or a credential that a command printed, ends up in the transcript.
+
+## Export a Claude Code conversation to Markdown
+
+Claude Code has no Markdown export. `/export` writes plain text: Anthropic's Commands page says it exports the current conversation as plain text, and the sessions page says messages and tool outputs are rendered as readable text. Nothing in Anthropic's docs says the result is converted to Markdown, so a name ending in `.md` (as in `/export shop-checkout.md`) should give you a file with that name holding the same plain text, with no Markdown headings or code fences added for you. We didn't run `/export` for this article: it isn't available in print mode, only in an interactive session. Export one short session first and look at the file before you build anything on it.
+
+Per the Commands page, from Claude Code v2.1.327 a filename that already exists is refused, so pick a new name each time.
+
+For the structured data a script needs, Anthropic's docs point elsewhere, as in the table above: `claude -p --output-format json`, or the `transcript_path` a hook receives. The `.jsonl` files themselves are an internal format that changes between versions, so a converter that parses them directly can break on any release. If you find a tool that turns Claude Code sessions into Markdown, read its own README before you run it on your transcripts. Those files can hold secrets a tool read, as above.
 
 ## Where Claude Code keeps sessions
 

@@ -5,7 +5,7 @@ h1: "Claude usage credits explained: when they start and what they cost"
 mainKeyword: "claude usage credits"
 kind: what-is
 published: 2026-11-10
-updated: 2026-11-23
+updated: 2026-11-30
 draft: false
 author: n-uf
 takeaways:
@@ -17,8 +17,8 @@ takeaways:
 faq:
   - q: "What are Claude usage credits?"
     a: "A pay-as-you-go option on Pro, Max, Ultra, Team and seat-based Enterprise plans. With them on, a full plan limit doesn't stop you: your requests switch to usage credits, billed at standard API rates apart from your subscription. That goes on until you reach your monthly spend limit, or your balance runs out with auto-reload off."
-  - q: "Is Claude extra usage the same as usage credits?"
-    a: "Yes. Anthropic's Claude Code commands page lists /usage-credits as \"Previously /extra-usage\", and its docs still link to the help article at an address ending in extra-usage-for-paid-claude-plans, which opens \"Manage usage credits for paid Claude plans\". Anthropic's pages now say usage credits."
+  - q: "Where can I see my Claude usage credits balance and extra usage history?"
+    a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your credit balance, this month's spend and your monthly spend limit, and Anthropic's help page says the same page lets you review past consumption; /usage-credits opens it. \"Extra usage\" is the older name for usage credits. With auto-reload off, spending stops when the balance runs out, and Anthropic's pages describe no negative balance."
   - q: "How much do Claude usage credits cost?"
     a: "There's no price per credit or per message. Usage is billed at standard API rates, which Anthropic's API pricing page lists per million tokens for each model, so the cost depends on the model and how much text goes through. Settings ▸ Usage shows your month-to-date spend, and so does /usage in Claude Code while credits are on."
   - q: "Why does Claude say usage credits are required for this model?"
@@ -28,7 +28,7 @@ faq:
 sources:
   - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
-    checked: 2026-11-20
+    checked: 2026-11-30
   - title: "Manage usage credits for Team and seat-based Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
     checked: 2026-11-20
@@ -55,7 +55,7 @@ sources:
     checked: 2026-11-05
   - title: "Manage costs effectively: add usage credits to your subscription (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
-    checked: 2026-11-05
+    checked: 2026-11-30
   - title: "Commands (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/commands"
     checked: 2026-11-05
