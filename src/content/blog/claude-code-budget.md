@@ -18,7 +18,7 @@ faq:
   - q: "Can I set a budget for Claude Code?"
     a: "Yes, but where depends on how you pay. For a single non-interactive run, use claude -p with --max-budget-usd. For usage credits on Pro, Max and Ultra, set a monthly spend limit in Settings ▸ Usage. Team and Enterprise admins set spend limits in Organization settings ▸ Usage, and API organizations set workspace spend limits in the Claude Console."
   - q: "What does --max-budget-usd do in Claude Code?"
-    a: "It stops a print-mode run once its estimated spend on API calls reaches the amount you give, as in claude -p --max-budget-usd 5.00 \"query\". Subagent spend counts toward it. The check uses Claude Code's own cost estimate, which can differ from your bill, and a run can pass the cap by up to the cost of the response that crosses it."
+    a: "It stops a print-mode run once its estimated spend on API calls reaches the amount you give, as in claude -p --max-budget-usd 5.00 \"query\". Subagent spend counts. The check uses Claude Code's own cost estimate, which can differ from your bill, and a run can pass the cap by the cost of the response that crosses it."
   - q: "What does \"Exceeded USD budget\" mean in Claude Code?"
     a: "A print-mode run reached its --max-budget-usd cap, and Claude Code stopped. On Claude Code 2.1.326 a cap of 0.0001 printed Error: Exceeded USD budget (0.0001) and exited with code 1. In the Agent SDK the same stop is a result with the subtype error_max_budget_usd. Raise the cap or split the task."
   - q: "Is there a budget limit in interactive Claude Code?"
@@ -97,7 +97,7 @@ Claude Code stops the run once its estimated spend on API calls reaches the amou
 - **Resumed sessions start from zero.** When you return with `--continue` or `--resume`, totals restored from earlier runs don't count toward the cap, and in the Agent SDK a `/clear` starts the budget over.
 - **The 1.1× rate counts.** For a response billed at the data residency rate, Claude Code multiplies the list price by 1.1 in the session cost, and the multiplied figure counts toward the cap.
 
-We tried it with a cap of `0.0001` on Claude Code 2.1.326. The run printed `Error: Exceeded USD budget (0.0001)` and exited with code 1. That's what the "claude code budget has been exceeded" search is looking at: the run stopped on purpose, because of the cap you set, not because of a limit on your account. In the Agent SDK the same stop is a result with the subtype `error_max_budget_usd`, and the SDK option is `max_budget_usd` in Python or `maxBudgetUsd` in TypeScript.
+We tried it with a cap of `0.0001` on Claude Code 2.1.326. The run printed `Error: Exceeded USD budget (0.0001)` and exited with code 1. So when Claude Code says a budget has been exceeded, this is usually it: the run stopped on purpose, because of the cap you set, not because of a limit on your account. In the Agent SDK the same stop is a result with the subtype `error_max_budget_usd`, and the SDK option is `max_budget_usd` in Python or `maxBudgetUsd` in TypeScript.
 
 An interactive session has no such flag. Anthropic marks `--max-budget-usd` as print mode only.
 
@@ -115,7 +115,7 @@ Anthropic's tip is to start with a conservative cap and adjust it once you've se
 
 In `/usage`, a usage-credits row appears once credits are on. It shows this month's spend against your limit, or `Unlimited` and no spend figure when you've set none. When you reach the limit with credits left, Claude Code offers to raise or remove it without leaving the CLI.
 
-A spend limit can be passed slightly, because Anthropic checks it before a request and counts the tokens after. [The Claude spend limit](/blog/claude-spend-limit/) explains each message and who can change it, and [how usage credits work](/blog/claude-usage-credits/) covers when they start.
+A spend limit can be passed slightly. Anthropic's Team help page explains why: the limit is checked before a request and the tokens are counted after it, so one request can go over and the next ones are blocked. [The Claude spend limit](/blog/claude-spend-limit/) explains each message and who can change it, and [how usage credits work](/blog/claude-usage-credits/) covers when they start.
 
 ## Set a budget for a team
 
@@ -133,7 +133,7 @@ API organizations manage Claude Code spend through workspaces. Anthropic's works
 
 Claude Code gets a workspace of its own. When a member first signs in with a Console account, Anthropic creates a **Claude Code** workspace and adds the member. Its page says it's the only workspace that supports per-user monthly spend limits. A spend limit on the default workspace might not count or stop some usage there, including Claude Code or Claude Desktop use by a member who signs in with a Console account and uses the default workspace. The organization's own limit still applies to all of it.
 
-Above that, each of the Start, Build and Scale tiers has a monthly spend cap, and you can set a lower limit of your own. When usage reaches a limit you set, requests return HTTP 400 and say when access resumes.
+Above that, each of the Start, Build and Scale tiers has a monthly spend cap, and you can set a lower limit of your own. When usage reaches a limit you set, requests return HTTP 400 and say when access resumes. The Claude Code workspace's limits are checked separately, and Claude Code requests over them can get a 429 with a `retry-after` header instead.
 
 On Bedrock, Google Cloud's Agent Platform or Foundry, none of this applies. Claude Code is billed to your cloud account, and Anthropic's page says spend controls live in your cloud provider's billing console.
 
