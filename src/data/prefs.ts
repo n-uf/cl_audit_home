@@ -175,10 +175,12 @@ export const defaultColor = (id: AccountId) => colors[defaults[id].color];
 export function fillCardLimits(p = loadPrefs()) {
   const design = loadCardStyle();
   document.querySelectorAll<HTMLElement>("[data-card-limits]").forEach((el) => {
-    const id = el.dataset.cardLimits as AccountId, split = isSplit(id), key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}`;
+    // data-none: the card's numbers are held back (cardState.ts, the "Held back" state): the limits with no numbers
+    const id = el.dataset.cardLimits as AccountId, split = isSplit(id), none = el.hasAttribute("data-none");
+    const key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}`;
     if (el.dataset.design === key) return;
     el.dataset.design = key;
-    el.innerHTML = split ? limitsHTML("sample", design, false) : limitsHTML(id, design, false) + creditsHTML(id);
+    el.innerHTML = split ? limitsHTML("sample", design, false) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false) + creditsHTML(id);
   });
 }
 

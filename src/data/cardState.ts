@@ -141,11 +141,16 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   if ((card.dataset.cardStateKey ?? "") === key) return;
   card.dataset.cardStateKey = key;
   const st = key && key !== "split" ? cardStates[key] : undefined, full = !split && !!fullLimit(a.id);
+  // a state with a line (Held back) has no notice: its limits stay, with no numbers, and the line goes under the account
+  const notice = st && !st.line ? st : undefined, held = !!st?.line;
   const msg = card.querySelector<HTMLElement>("[data-card-msg]")!;
-  msg.hidden = !st;
-  msg.className = `msgslot${st ? ` ${st.tone}` : ""}`;
-  msg.innerHTML = st ? stateSlotHTML(a, st) : "";
-  card.querySelector(".usage-slot")?.classList.toggle("msg", !!st);
+  msg.hidden = !notice;
+  msg.className = `msgslot${notice ? ` ${notice.tone}` : ""}`;
+  msg.innerHTML = notice ? stateSlotHTML(a, notice) : "";
+  card.querySelector(".usage-slot")?.classList.toggle("msg", !!notice);
+  card.querySelector("[data-card-limits]")?.toggleAttribute("data-none", held);
+  const note = card.querySelector<HTMLElement>("[data-inuse-note]");
+  if (note) { note.hidden = !held; note.textContent = st?.line ?? ""; }
   // the split by hand (sketch 97ebf0a): Terminal's numbers (fillCardLimits), its account on the account line, the amber
   // line under the numbers (a link to Settings ▸ Accounts) and the window key amber, then Terminal and ⋯
   card.querySelector("[data-split-line]")?.remove();
@@ -157,7 +162,10 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   plan?.classList.toggle("red", st ? st.tone === "red" : full);
   plan?.classList.toggle("amber", st?.tone === "amber");
   const planName = plan?.querySelector<HTMLElement>("[data-plan]");
-  if (planName) planName.textContent = split ? TERMINAL.plan : planName.dataset.plan!;
+  // held back: no plan and no read time to show (the badge's "–" over "reading…", PlanBadge with neither)
+  if (planName) planName.textContent = held ? "–" : split ? TERMINAL.plan : planName.dataset.plan!;
+  const planAge = plan?.querySelector<HTMLElement>("small");
+  if (planAge) { planAge.dataset.age ??= planAge.textContent ?? ""; planAge.textContent = held ? "reading…" : planAge.dataset.age; }   // words: SEO (the app's, CardAgo.words)
   card.querySelector(".inuse")?.classList.toggle("split", split);
   card.querySelector(".inuse")?.classList.toggle("out", !!st?.out);
   card.querySelector(".inuse")?.classList.toggle("unlit", !!st?.lampOff);

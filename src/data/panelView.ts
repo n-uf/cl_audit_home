@@ -12,7 +12,9 @@ const level = (p: number) => (p >= 95 ? "#eb445b" : p >= 80 ? "#ef4444" : p >= 5
 const dayWords = (min: number) => { const d = Math.round(min / 1440); return d === 1 ? "1 day" : `${d} days`; };
 const short = (min: number) => (min >= 1440 ? dayWords(min) : min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
 
-type L = { name: string; title: string; p: number; left: number; elapsed: number };
+// `none`: no number to show (the numbers held back): "–" in the secondary colour, an empty meter, no reset words, no pace
+// chip or marker (PanelDesigns.swift with a nil percent and no reset)
+type L = { name: string; title: string; p: number; left: number; elapsed: number; none?: boolean };
 /** Whether a profile's Fable row shows: its plan has Fable's own weekly limit and Profile ▸ Fable's limit is on (the
  *  switch is in this browser's prefs; prefs.ts publishes it on window, as panelView can't import prefs). */
 export function fableShown(id: AccountId) {
@@ -37,45 +39,47 @@ export function creditsHTML(id: AccountId) {
   return a.credits == null ? "" : `<div class="credits-line"><span class="disp"><span class="a">Using usage credits</span> <em>· $${a.credits.toFixed(2)} spent</em></span></div>`;
 }
 
-const pct = (l: L, size: number) => `<b class="pn-pct" style="color:${level(l.p)};font-size:${size}px">${l.p}%</b>`;
+const pct = (l: L, size: number) => l.none
+  ? `<b class="pn-pct none" style="font-size:${size}px">–</b>`
+  : `<b class="pn-pct" style="color:${level(l.p)};font-size:${size}px">${l.p}%</b>`;
 const bar = (l: L, h: number, glow = true, marker?: number) => `
-  <div class="pn-bar" style="height:${h}px"><i style="width:${l.p}%;background:${level(l.p)};${glow ? `box-shadow:0 0 8px ${level(l.p)}` : ""}"></i>${marker != null ? `<b class="pn-mark" style="left:${marker}%"></b>` : ""}</div>`;
-const resets = (l: L, large: boolean) => `<div class="pn-sub">${large ? "Resets" : "resets"} in ${short(l.left)}</div>`;
+  <div class="pn-bar" style="height:${h}px"><i style="width:${l.none ? 0 : l.p}%;background:${level(l.p)};${glow && !l.none ? `box-shadow:0 0 8px ${level(l.p)}` : ""}"></i>${marker != null && !l.none ? `<b class="pn-mark" style="left:${marker}%"></b>` : ""}</div>`;
+const resets = (l: L, large: boolean) => `<div class="pn-sub">${l.none ? "&nbsp;" : `${large ? "Resets" : "resets"} in ${short(l.left)}`}</div>`;
 
 function glow(l: L, large: boolean) {
   return `<div class="pn-lim"><div class="pn-row"><span class="pn-name${large ? "" : " sm"}">${large ? l.title : l.name}</span>${pct(l, large ? 15 : 13)}</div>${bar(l, large ? 9 : 7)}${resets(l, large)}</div>`;
 }
 function ring(l: L, large: boolean) {
-  const d = large ? 96 : 66, w = large ? 10 : 7, r = (d - w) / 2, c = 2 * Math.PI * r;
+  const d = large ? 96 : 66, w = large ? 10 : 7, r = (d - w) / 2, c = 2 * Math.PI * r, p = l.none ? 0 : l.p;
   return `<div class="pn-ring"><svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}">
     <circle cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${w}"/>
-    <circle cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="${level(l.p)}" stroke-width="${w}" stroke-linecap="round"
-      stroke-dasharray="${(c * l.p) / 100} ${c}" transform="rotate(-90 ${d / 2} ${d / 2})" style="filter:drop-shadow(0 0 4px ${level(l.p)}80)"/>
-    <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" fill="#fff" font-size="${large ? 21 : 15}" font-weight="700">${l.p}%</text>
+    <circle cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="${level(p)}" stroke-width="${w}" stroke-linecap="round"
+      stroke-dasharray="${(c * p) / 100} ${c}" transform="rotate(-90 ${d / 2} ${d / 2})" style="filter:drop-shadow(0 0 4px ${level(p)}80)"/>
+    <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" fill="#fff" font-size="${large ? 21 : 15}" font-weight="700">${l.none ? "–" : `${l.p}%`}</text>
   </svg><b class="pn-ring-name">${l.name}</b>${resets(l, large)}</div>`;
 }
 function number(l: L, large: boolean) {
   return `<div class="pn-num"><span class="pn-sub strong">${l.name}</span>
-    <div class="pn-big" style="color:${level(l.p)}"><b style="font-size:${large ? 42 : 30}px">${l.p}</b><span style="font-size:${large ? 20 : 15}px">%</span></div>
+    <div class="pn-big${l.none ? " none" : ""}" style="${l.none ? "" : `color:${level(l.p)}`}"><b style="font-size:${large ? 42 : 30}px">${l.none ? "–" : l.p}</b><span style="font-size:${large ? 20 : 15}px">%</span></div>
     ${bar(l, 4, false)}${resets(l, large)}</div>`;
 }
 /** How many of the 12 segments light: the nearest, but anything above 0 % lights the first one (app build 238). */
 export const segLit = (p: number) => (p > 0 ? Math.max(1, Math.round((p / 100) * 12)) : 0);
 function segments(l: L, large: boolean) {
-  const lit = segLit(l.p);
+  const lit = l.none ? 0 : segLit(l.p);
   const segs = Array.from({ length: 12 }, (_, i) => {
     const zone = ((i + 1) / 12) * 100, c = zone >= 95 ? "#eb445b" : zone > 80 ? "#ef4444" : zone > 50 ? "#f59e0b" : "#22c55e";
     return i < lit ? `<i style="background:${c};box-shadow:0 0 5px ${c}80"></i>` : "<i></i>";
   }).join("");
-  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span><span class="pn-sub">· in ${short(l.left)}</span><span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>
+  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${l.none ? "" : `<span class="pn-sub">· in ${short(l.left)}</span>`}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>
     <div class="pn-segs" style="height:${large ? 11 : 9}px">${segs}</div></div>`;
 }
 function pace(l: L, large: boolean) {
   const d = l.p - l.elapsed;
   const [text, cls] = d > 10 ? ["ahead of pace", "red"] : d < -10 ? ["room to spare", "green"] : ["on pace", "gray"];
-  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span><span class="pn-chip ${cls}">${text}</span><span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>
+  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${l.none ? "" : `<span class="pn-chip ${cls}">${text}</span>`}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>
     <div style="padding:4px 0">${bar(l, large ? 10 : 8, true, l.elapsed)}</div>
-    <div class="pn-sub small">resets in ${short(l.left)} · ${l.elapsed}% of the window gone</div></div>`;
+    ${l.none ? "" : `<div class="pn-sub small">resets in ${short(l.left)} · ${l.elapsed}% of the window gone</div>`}</div>`;
 }
 
 /** The app's sample figures for the General settings preview: 34 % of the 5-hour limit, 61 % of the week. */
@@ -84,8 +88,15 @@ const sample: L[] = [
   { name: "Week", title: "Week", p: 61, left: 3 * 1440, elapsed: 57 },
 ];
 
-/** The limits part of a panel in one design (`"sample"`: the app's sample figures, for the card style preview). */
-export function limitsHTML(id: AccountId | "sample", design: Design, large: boolean) {
+/** The limits part of a panel in one design (`"sample"`: the app's sample figures, for the card style preview; `none`:
+ *  the profile's limits with no numbers, as while they are held back). */
+export function limitsHTML(id: AccountId | "sample", design: Design, large: boolean, none = false) {
+  if (none && id !== "sample") {
+    const ls = limits(id).map((l) => ({ ...l, none: true }));
+    const draw = { glow, rings: ring, numbers: number, segments, pace }[design];
+    const cls = design === "rings" ? "pn-limits rings" : design === "numbers" ? "pn-limits numbers" : "pn-limits";
+    return `<div class="${cls}${large ? " large" : ""}${ls.length > 2 ? " three" : ""}">${ls.map((l) => draw(l, large)).join("")}</div>`;
+  }
   if (id !== "sample" && fullLimit(id)) return fullHTML(id, design);
   const ls = id === "sample" ? sample : limits(id);
   const draw = { glow, rings: ring, numbers: number, segments, pace }[design];
