@@ -534,15 +534,15 @@ const jsonLd = [
 
     // Fill every control from the selected profile's settings.
     const show = () => {
-      // each profile tile's second line (AccountTile.sub): "usage only"; else its folder, with more than one account the one
-      // in use by its short name ("~/.claude-work · team-1", "hidden address" while Show emails is off), and
-      // " · own window" for a profile on its own Claude window
+      // each profile tile's second line (AccountTile.subtitle): its folder, with more than one account the one in use by its
+      // short name ("~/.claude-work · team-1", "hidden address" while Show emails is off), then " · usage only" for a
+      // usage-only profile (26.11.89: its folder shows again) and " · own window" for a profile on its own Claude window
       for (const x of accounts) {
         const sub = $(`[data-tile-sub="${x.id}"]`);
         if (!sub) continue;
         const own = prefs[x.id].win && x.dir !== "~/.claude" ? " · own window" : "";   // words: SEO (the app's, DesktopMode.ownMark)
-        sub.innerHTML = !prefs[x.id].showInDock && !prefs[x.id].win ? "usage only"   // words: SEO (the app's)
-          : x.dir + (standby[x.id].length ? ` · ${shortHTML(x.email)}` : "") + own;
+        const mode = !prefs[x.id].showInDock && !prefs[x.id].win ? " · usage only" : "";   // words: SEO (v26.11.89)
+        sub.innerHTML = x.dir + (standby[x.id].length ? ` · ${shortHTML(x.email)}` : "") + mode + own;
       }
       if (!changing && !flash) statusIdle();
       $$<HTMLElement>("[data-select-acc]").forEach((t) => t.classList.toggle("sel", general ? t.dataset.selectAcc === "general" : t.dataset.selectAcc === acc));
