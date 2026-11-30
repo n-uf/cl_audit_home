@@ -24,7 +24,7 @@ faq:
   - q: "How fresh is the data from the Claude usage API?"
     a: "The Usage and Cost Analytics API says data typically refreshes within 4 hours of the usage and can take up to 24 hours. Every response carries a data_refreshed_at time, and values can be revised until about 7 days after the month ends. The Claude Code Analytics API says up to a 1-hour delay."
   - q: "What is the rate limit on the Claude usage API?"
-    a: "For the Analytics APIs, Anthropic says rate limits apply to the organization rather than to each key, with a default of 60 requests per minute across all endpoints in that API. The Messages API has its own limits by usage tier, measured in requests, input tokens and output tokens per minute."
+    a: "For the Claude Enterprise Analytics API, Anthropic says the limit applies to the organization rather than each key, 60 requests per minute by default across its endpoints, and the Usage and Cost Analytics API points to the same rule. The Messages API has its own limits by usage tier."
 sources:
   - title: "Usage and Cost Analytics API (Claude API Docs)"
     url: "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api"
@@ -134,19 +134,19 @@ It's free for Console organizations. Data typically appears within an hour of th
 
 ## What about a Pro or Max plan?
 
-This is the part people usually search for, and the pages we read are silent on an API for it. The Admin APIs above are for organizations with a Console or Enterprise key. A person on Pro, Max or Ultra gets the numbers three ways:
+The pages we read describe no API for it. The Admin APIs above are for organizations with a Console or Enterprise key. A person on Pro, Max or Ultra gets the numbers three ways:
 
 1. **Settings ▸ Usage** on claude.ai, which shows **Current session** and your next weekly reset.
-2. **`/usage` in Claude Code**, with plan usage bars and a breakdown of what counts against them. Anthropic's costs page notes that the figures are approximate and computed from local session history on the machine.
+2. **`/usage` in Claude Code**, with plan usage bars and a breakdown of what counts against them. Anthropic's costs page notes that the breakdown's figures are approximate and computed from local session history on the machine.
 3. **A status line script.** Claude Code passes `rate_limits.five_hour` and `rate_limits.seven_day` (with `used_percentage` and `resets_at`) to the script on Pro, Max and Ultra, after the first API response in a session. Either window can be absent. The [Claude Code status line](/blog/claude-code-status-line/) guide has a working script.
 
 A scripted run can also return its own usage: Anthropic says `claude -p` with `--output-format json` captures the result, session ID, usage and cost of that run.
 
-On a Mac, [how to check Claude usage](/blog/check-claude-usage-mac/) goes through the official places first. cl_audit is one more: a free [Claude usage tracker](/) for macOS that reads each profile's 5-hour and weekly limits from Anthropic with that profile's Claude Code sign-in, and shows them in the Dock and on a dashboard. It's an app, not an API. Its README says plainly that the source it reads may change, and that Claude's own Settings ▸ Usage page and `/usage` are the figures to rely on. For token totals by day, project and model it reads Claude Code's session files on your Mac instead ([Claude Code usage history](/use-cases/claude-code-usage-history/) shows the charts); [cl_audit vs ccusage](/blog/ccusage-alternative/) compares that with the terminal tool.
+On a Mac, [how to check Claude usage](/blog/check-claude-usage-mac/) goes through the official places first. cl_audit is one more: a free [Claude usage tracker](/) for macOS that shows each profile's 5-hour and weekly limits in the Dock and on a dashboard, using that profile's Claude Code sign-in. It's an app, not an API. For token totals by day, project and model it reads Claude Code's session files on your Mac instead ([Claude Code usage history](/use-cases/claude-code-usage-history/) shows the charts); [cl_audit vs ccusage](/blog/ccusage-alternative/) compares that with the terminal tool.
 
 ## Claude usage API: 429 and rate limits
 
-Three different 429s sit under this heading, and the fix for each is different.
+Three different things show up under this name, and each has its own fix.
 
 **A rate limit on the Messages API.** Anthropic's rate-limits page says limits are set by usage tier at the organization level, measured in requests, input tokens and output tokens per minute for each model class, and enforced with a token bucket. Exceed one and you get a 429 describing which limit. When there's a `retry-after` header, wait that many seconds. A sharp jump in usage can also cause 429s, because of ramp limits. The `anthropic-ratelimit-*` response headers show the limit, what remains and when it resets. The Console's Usage page charts rate-limit headroom, and the Rate Limits API reads the same limits from code.
 
@@ -154,7 +154,7 @@ Three different 429s sit under this heading, and the fix for each is different.
 
 **"Rate limited until" in `/usage`.** This one isn't your work being limited. Anthropic's costs page says that a message such as `rate limited until 3:14am` in `/usage` means Claude Code can't fetch your plan limits again until then, not that your work with Claude is limited. Until then `/usage` can show the last usage bars it loaded within the past 60 minutes. Press `r` after the time shown.
 
-As for the analytics endpoints themselves, Anthropic's Analytics APIs page says rate limits apply to the organization rather than each key, with a default of 60 requests per minute across all endpoints in that API, adjustable through your account team. Since the data refreshes every few hours, polling faster won't show more.
+The reporting APIs have limits of their own. Anthropic's Analytics APIs page says the Claude Enterprise Analytics API is limited per organization rather than per key, with a default of 60 requests per minute across its endpoints, adjustable through your account team. The Usage and Cost Analytics page points to that same organization-level limit.
 
 ## Which one do you need?
 
