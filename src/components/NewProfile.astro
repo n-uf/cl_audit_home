@@ -44,7 +44,7 @@ import { colors } from "../data/prefs";
 <script>
   import { accounts, standby } from "../data/demo";
   import { emailHTML, emailText } from "../data/emails";
-  import { chevronHTML } from "../data/chevron";
+  import { repo } from "../data/site";   // (the how-to link: the repo's address, opened as ExtLink does)
 
   // the sample Mac: the demo's three profiles (home on ~/.claude, so a new profile gets its own window) and one account
   // found in a folder no profile uses
@@ -191,7 +191,7 @@ import { colors } from "../data/prefs";
               `<div class="np-keys">${key("quit", "Quit the desktop app", "amber")}${key("check", "Check again")}${key("anyway", "Continue anyway")}</div>`;   // words: SEO (v26.11.89)
           } else { m = "now"; x2 = `<div class="np-keys">${key("setup", "Set up the Claude window", "go")}</div>`; }   // words: SEO (v26.11.89)
         } else {
-          const side = `<div class="np-sub np-small">Its Code sidebar starts empty: Code sessions stay in the window they were made in (<a href="https://github.com/n-uf/cl_audit#moving-a-profile-to-another-account" target="_blank" rel="noopener">how-to<span class="sr-only"> (opens in a new tab)</span></a>).</div>`;   // words: SEO (v26.11.89)
+          const side = `<div class="np-sub np-small">Its Code sidebar starts empty: Code sessions stay in the window they were made in (<a href="${repo}#moving-a-profile-to-another-account" target="_blank" rel="noopener">how-to<span class="sr-only"> (opens in a new tab)</span></a>).</div>`;   // words: SEO (v26.11.89)
           if (s.winSigned) { m = "done"; x2 = `<div class="np-sub np-ok">Signed in to the same account</div>${side}`; }   // words: SEO (v26.11.89)
           else { m = "now"; x2 = `<div class="np-sub">Sign in to it as ${esc(emailText(s.signedIn))}: the window has its own sign-in</div><div class="np-keys">${key("openwin", "Open Claude window", "go")}</div>${side}`; }   // words: SEO (v26.11.89)
         }
