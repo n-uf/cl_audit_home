@@ -276,14 +276,23 @@ import { colors } from "../data/prefs";
       if (b.matches("[data-np-cancel]")) { s = fresh(); menuOpen = ""; draw(); return; }
       if (b.matches("[data-np-create]") && !b.hasAttribute("disabled")) { location.href = "/settings/"; return; }
     });
-    // a found account needs the name first: once it's there, it connects (NewAccount.connectPicked)
-    root.addEventListener("change", (e) => { if ((e.target as HTMLElement).matches("[data-np-name]") && s.src === "existing" && !unnamed() && !s.signedIn) { s.signedIn = FOUND.email; draw(); } });
-    // (by the event's path: the click's own target may be gone, redrawn by the handler above)
-    document.addEventListener("click", (e) => { if (menuOpen && root.isConnected && !e.composedPath().includes(root)) { menuOpen = ""; draw(); } });
-    // Show emails changed (or the face): the plain words ("hidden address") follow
-    new MutationObserver(() => { if (root.isConnected) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    // what the page-wide listeners below reach: this visit's page only
+    active = {
+      root,
+      close: () => { if (menuOpen) { menuOpen = ""; draw(); } },
+      redraw: draw,
+    };
     draw();
   }
+
+  // Page-wide, registered once (the router keeps this module across visits): a click outside the page or Esc closes its
+  // pop-up, and Show emails (or the face) changing redraws its plain words ("hidden address")
+  let active: { root: HTMLElement; close: () => void; redraw: () => void } | null = null;
+  const live = () => (active && active.root.isConnected ? active : null);
+  // (by the event's path: the click's own target may be gone, redrawn by the page's own handler)
+  document.addEventListener("click", (e) => { const a = live(); if (a && !e.composedPath().includes(a.root)) a.close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") live()?.close(); });
+  new MutationObserver(() => live()?.redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("astro:page-load", init);
 </script>
 
