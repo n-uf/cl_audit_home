@@ -1,5 +1,5 @@
 ---
-title: "Claude Code usage in the status line: 5-hour and weekly"
+title: "Claude Code usage statusline: 5-hour and weekly limits"
 description: "A Claude Code usage statusline for 5-hour and weekly limits: the rate_limits fields, a short jq script with a reset countdown, and why they go missing."
 h1: "A Claude Code usage statusline: your 5-hour and weekly limits under the prompt"
 mainKeyword: "claude code usage statusline"
@@ -16,7 +16,7 @@ takeaways:
   - "cl_audit shows every profile's 5-hour and weekly limits in the Dock, with no terminal open. It doesn't put anything in your status line."
 faq:
   - q: "How do I show my usage in the Claude Code status line?"
-    a: "Run /statusline and ask for it, for example /statusline show my 5-hour and weekly usage. Or add a statusLine entry of type command to ~/.claude/settings.json that runs a script reading rate_limits.five_hour.used_percentage and rate_limits.seven_day.used_percentage from the JSON on stdin."
+    a: "Run /statusline and ask for it, for example /statusline show my 5-hour and weekly usage. Or add a statusLine entry of type command to ~/.claude/settings.json that runs a script reading rate_limits.five_hour.used_percentage and rate_limits.seven_day.used_percentage from the JSON on stdin. It needs a Pro, Max or Ultra sign-in."
   - q: "Why does my Claude Code status line show no usage limits?"
     a: "The rate_limits object appears only for claude.ai Pro, Max and Ultra subscribers, or behind a Claude apps gateway that sets a spend limit, and only after the first API response in the session. Each window can also be missing on its own, and Claude Code drops a window once its resets_at time passes. An API key sign-in never gets it."
   - q: "How do I show the time until my limit resets?"
@@ -117,7 +117,7 @@ The docs also give the same script in Python and Node.js, if you'd rather not de
 
 ## Show the time left until the reset
 
-A percentage is half the story. The other half is when it clears, and `resets_at` has the answer in epoch seconds. This script prints the time left in the form cl_audit uses in the Dock, such as "1h 42m":
+A percentage doesn't say when the limit clears. `resets_at` does, in epoch seconds. This script prints the time left in the form cl_audit uses in the Dock, such as "1h 42m":
 
 ```bash
 #!/bin/bash
@@ -168,7 +168,7 @@ jq -r '
 
 On the docs' sample it prints `Opus | 5h 23% | 7d 41% | ctx 8% | $0.01`.
 
-Two notes from Anthropic's page on those extra fields. `context_window.used_percentage` is counted from input tokens only, and it can be `null` early in a session, which is why the script has `// 0`. And `cost.total_cost_usd` is worked out on your machine from token counts at list price, so it can differ from your bill; for Pro, Max and Ultra subscribers the costs page says the session cost figure isn't relevant for billing. It goes back to zero when `/clear` starts a new session.
+Two notes from Anthropic's page on those extra fields. `context_window.used_percentage` is counted from input tokens only, and it can be `null` early in a session, which is why the script has `// 0`. And `cost.total_cost_usd` is worked out on your machine from token counts at list price, so it can differ from your bill. The costs page says the session cost that `/usage` shows, the same estimate, isn't relevant for billing on Pro, Max and Ultra, where usage is included in the subscription. It goes back to zero when `/clear` starts a new session.
 
 ## Why the limits are missing
 
