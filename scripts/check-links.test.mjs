@@ -53,3 +53,14 @@ test("relative-to-root links still work: a built one passes, a missing one fails
   assert.equal(r.status, 1);
   assert.match(r.stderr, /\/links\/ -> \/missing\//);
 });
+
+test("the share images named by og:image and twitter:image must be built files", () => {
+  const meta = (name, url) => `<meta property="${name}" content="${url}">`;
+  const d = dist(meta("og:image", "https://cl-audit.n-uf.com/og/x.png") + meta("twitter:image", "https://cl-audit.n-uf.com/og/x.png"));
+  const r = check(d);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /\/links\/ -> image \/og\/x\.png/);
+  mkdirSync(join(d, "og"), { recursive: true });
+  writeFileSync(join(d, "og", "x.png"), "");
+  assert.equal(check(d).status, 0);
+});
