@@ -4,14 +4,14 @@ export const site = "https://cl-audit.n-uf.com";
 
 // The current cl_audit release. Update on each cl_audit release (version from the app's VERSION file,
 // date from its CHANGELOG.md); the footer, the Install page and the structured data read these.
-export const version = "26.11.88";
-export const released = "2026-11-23";
-export const build = "1581";   // the release's build number (About shows "26.11.88 · build 1581")
+export const version = "26.11.89";
+export const released = "2026-11-29";
+export const build = "1658";   // the release's build number (About shows "26.11.89 · build 1658")
 /** SHA-256 of this release's cl_audit.dmg and cl_audit.zip (GitHub's asset digests; the hub's release note gives the
  *  same). Every release ships both: the same app with the same code signature. */
 export const sha256 = {
-  dmg: "9864fda927262ef3a154d925bf75fd5df3d1226bedd0d2cb31a8043b657fb174",
-  zip: "e05cca174104fb8bc6d2675c57c8d920fe9de4cb640540e7d4b2d5f34d7d6e5e",
+  dmg: "cf42d8c96335deccf31efc4a4f45066deab38682a32aa89f4c12166eee19b8cb",
+  zip: "4b087df76f6172a0346633c7cae9c46d9bd5e1f0b0d3414e0b0f2fc5d56553e0",
 };
 export const changelog = `${repo}/blob/main/CHANGELOG.md`;
 /** The release stage the site shows next to the version (Overview display and At a glance, Install). Set to ""
