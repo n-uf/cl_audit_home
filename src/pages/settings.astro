@@ -355,6 +355,7 @@ const jsonLd = [
       rows.hidden = !on;
       rows.innerHTML = on ? splitRowsHTML() : "";
       $("[data-abox-inuse]")!.hidden = on;
+      paintPick();   // (the split boxes are new: their clear-the-selection marks, while a standby account is selected)
       // the shared note: one amber line after any other (the demo's Shared account key); never in the split, whose
       // account in use is in the zone
       // the last switch's line (AccountSettings.linkedWords): only while the account it left is on standby here, within
