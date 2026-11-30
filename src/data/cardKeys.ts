@@ -29,8 +29,9 @@ export const fullKeys: KeysSpec = { keys: ["show"], more: ["terminal"], switchMe
 function switchMenuHTML(a: Acc) {
   const list = offerOrder(standby[a.id]);
   const sb = list.map((s) =>
-    // (26.11.87, SwitchMenu: a standby row by its short name; hidden, the blurred stand-in, its address while highlighted;
-    // no words after it: SwitchAccountMenu.accountItem's row has no tag, 26.11.89 MenuAccountRow(address:inUse:))
+    // (SwitchAccountMenu.accountItem, 26.11.89: a standby row by its address as it is while shown; hidden, the blurred
+    // stand-in, and its address only while the pointer is on the row; no words after it: MenuAccountRow(address:inUse:)
+    // has no tag)
     `<button type="button" role="menuitem" class="ni arow" data-card-switch="${a.id}" data-to="${s.email}"><span class="ck"></span><span class="nl">${addressRowHTML(s.email)}</span><span class="nd"></span></button>`).join("");
   const title = list.length ? `Switch ${a.name} to another account` : `Sign in to another account for ${a.name}`;   // words: SEO
   return `<span class="offer2 under"><button type="button" class="disp xs trustlike sw-acc orangek" data-switch-menu aria-haspopup="menu" aria-expanded="false" title="${title}">Switch&nbsp;account&nbsp;${chevronHTML}</button>` +
