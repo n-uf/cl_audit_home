@@ -394,6 +394,13 @@ const jsonLd = [
       $$<HTMLElement>("[data-standby-boxes] .abox").forEach((x) => x.classList.toggle("sel", !!picked && x.dataset.pick === picked));
       $("[data-abox-inuse]")!.classList.toggle("rest", !!picked);
       $("[data-pick-hint]")!.hidden = !boxes().length || !!picked;
+      // 26.11.89 (StandbyPick): while a standby account is selected, a click on the account in use (its box, or either of
+      // the split's two) clears the selection; with nothing selected the box takes no click
+      $$<HTMLElement>("[data-abox-inuse], [data-split-rows] .split-box").forEach((x) => {
+        x.classList.toggle("clears", !!picked);
+        if (picked) { x.title = "Click to clear the selection"; x.setAttribute("aria-description", "Clear selection"); }   // words: SEO (v26.11.89)
+        else { x.removeAttribute("title"); x.removeAttribute("aria-description"); }
+      });
     };
     // Folders from before (Leftovers.swift): the per-account folders 26.11.16 and earlier made for this profile's accounts.
     // Each is listed with Move to Trash… (it asks first, says what is in it and names the folder's Keychain item) and
@@ -748,6 +755,13 @@ const jsonLd = [
       if (pick("[data-shared-key]")) { if (sharedOn.has(acc)) sharedOn.delete(acc); else sharedOn.add(acc); paintSplit(); return; }
       if ((b = pick("[data-pick]")) && b.dataset.pick && !pick("button")) {
         picked = picked === b.dataset.pick ? "" : b.dataset.pick;
+        paintPick();
+        return;
+      }
+      // the account in use's box (or a split box) while a standby is selected: the click clears it (its pop-up and keys
+      // keep their own)
+      if (picked && pick("[data-abox-inuse], [data-split-rows] .split-box") && !pick("button, [role=menu]")) {
+        picked = "";
         paintPick();
         return;
       }
