@@ -11,14 +11,14 @@ author: n-uf
 takeaways:
   - "Add a Notification hook with an osascript command to ~/.claude/settings.json and macOS shows a banner when Claude Code is waiting for you. Anthropic's hooks guide has the exact JSON."
   - "A Claude Code notification when done is not instant: the idle_prompt type fires about 60 seconds after Claude finished, and only if you haven't typed since. A Stop hook fires after every finished reply."
-  - "If the banner never appears, the usual cause is that Script Editor, which osascript uses, has no notification permission. Run the one-line test, then switch it on in System Settings ▸ Notifications."
+  - "If the banner never appears, check Script Editor first: osascript sends its notifications through it, and without notification permission the command fails silently. Run the one-line test, then switch it on in System Settings ▸ Notifications."
   - "Ghostty, Kitty and iTerm2 get a desktop notification without any hook. In Apple Terminal, set preferredNotifChannel to terminal_bell and turn on Audible bell."
   - "cl_audit's alerts today are about limits (a level, full, back), not about Claude Code finishing a task."
 faq:
   - q: "How do I get a notification when Claude Code is done?"
-    a: "Add a Notification hook that runs an osascript display notification command, as in Anthropic's hooks guide, to ~/.claude/settings.json. For a banner after every finished reply, use a Stop hook with the same command. Type /hooks to confirm Claude Code loaded it."
+    a: "Add the Notification hook from Anthropic's hooks guide to ~/.claude/settings.json: it runs an osascript display notification command. For a banner after every finished reply, move the same command to a Stop hook; that variant is ours, not in the guide. Type /hooks to check it loaded."
   - q: "Why doesn't my Claude Code notification show up on a Mac?"
-    a: "osascript sends notifications through Script Editor, and if Script Editor has no notification permission the command fails silently. Run osascript -e 'display notification \"test\"' once, then turn on Allow Notifications for Script Editor in System Settings ▸ Notifications."
+    a: "Check Script Editor's notification permission first. osascript sends notifications through it, and without that permission the command fails silently. Run osascript -e 'display notification \"test\"' once, turn on Allow Notifications for Script Editor in System Settings ▸ Notifications, then run it again."
   - q: "What is the difference between idle_prompt and permission_prompt?"
     a: "permission_prompt fires when Claude needs you to approve a tool use and the prompt has waited about six seconds. idle_prompt fires when Claude finished responding about 60 seconds ago and you haven't typed since. An empty matcher fires on every notification type."
   - q: "Does Claude Code notify me without a hook?"
@@ -54,9 +54,9 @@ related:
   - /use-cases/multiple-claude-accounts/
 ---
 
-To get a Claude Code notification when done or waiting, add a `Notification` hook to `~/.claude/settings.json` that runs `osascript` with a `display notification` command. macOS then shows a banner when Claude Code needs your attention, and you can leave the terminal. One catch: "done" and "waiting" are not the same event, so which hook you pick changes when the banner arrives. This page has the JSON, the difference between the events, and the checks for when nothing shows up.
+To get a Claude Code notification when done or waiting, add a `Notification` hook to `~/.claude/settings.json` that runs `osascript` with a `display notification` command. macOS then shows a banner when Claude Code needs your attention, and you can leave the terminal. One catch: "done" and "waiting" are not the same event, so the hook you pick decides when the banner arrives.
 
-Everything below about Claude Code comes from Anthropic's docs, read on 30 November 2026 and listed at the end. The commands are Anthropic's own, and the macOS ones were run once on a Mac before we printed them. cl_audit is our tool. It's independent and not affiliated with Anthropic.
+Everything below about Claude Code comes from Anthropic's docs, read on 30 November 2026 and listed at the end. The `Notification` hook is Anthropic's own example. The `Stop` hook further down is our adaptation of it, and we say so where it appears. We ran both commands once on a Mac before printing them. cl_audit is our tool. It's independent and not affiliated with Anthropic.
 
 ## How do you get a Claude Code notification when done?
 
@@ -82,9 +82,9 @@ Anthropic's hooks guide has a section called "Get notified when Claude needs inp
 
 If the file already has a `hooks` key, don't replace it. Add `Notification` next to the events that are there, because every event name is a key inside the one `hooks` object. If the file doesn't exist, create it.
 
-To check the hook is loaded, type `/hooks` at the Claude Code prompt. It shows a list, and the new hook should appear under `Notification`. Then try it the way the guide suggests: press Shift+Tab until the status bar shows manual mode, ask Claude to do something that needs permission, and switch to another window. A banner should come within seconds.
+To check the hook is loaded, type `/hooks` at the Claude Code prompt. It shows a list, and the new hook should appear under `Notification`. Then try it the way the guide suggests: press Shift+Tab until the status bar shows manual mode, ask Claude to do something that needs permission, and switch to another window. A banner should appear.
 
-The empty `matcher` means every notification type fires the hook. That's fine to start with. The next section says why you may want to narrow it.
+The empty `matcher` means every notification type fires the hook. That's fine to start with.
 
 ## Which event is "done" and which is "waiting"?
 
@@ -96,13 +96,15 @@ Claude Code has no event called "done". It has several that come close, and they
 | Claude finished and you haven't come back | `Notification` with matcher `idle_prompt` | Claude finished responding about 60 seconds ago and you haven't typed since |
 | Claude finished a reply, every time | `Stop` | The main agent has finished responding; not on an interrupt |
 
-Three details from the same page decide which one feels right.
+The timing is what tells them apart.
 
-`idle_prompt` is the "done and waiting" signal, and it's slow. It fires only when you appear to be away, about a minute after Claude stopped. It also stays quiet while a background agent, such as a background subagent, is still running. If you want a ping the moment a reply ends, it won't give you one.
+`idle_prompt` is the "done and waiting" signal, and it's slow. It fires only when you appear to be away, about a minute after Claude stopped, and stays quiet while a background agent, such as a background subagent, is still running. It won't ping you the moment a reply ends.
 
 `permission_prompt` has the same away-from-keyboard rule in a terminal: it fires once you haven't typed for about six seconds, and each keystroke pushes it back. To run something the instant Claude asks for permission, Anthropic points to the `PermissionRequest` event instead.
 
-`Stop` is the one that gives you a Claude Code notification when done, at once. It fires every time Claude finishes responding, not only at the end of a task, so a long back-and-forth gives you a banner after each reply. The `Stop` event takes no matcher. The same `osascript` command works with it:
+`Stop` is the one that gives you a Claude Code notification when done, at once. It fires every time Claude finishes responding, not only at the end of a task, so a long back-and-forth gives you a banner after each reply.
+
+Anthropic's docs have no ready-made `Stop` notification. The block below is our adaptation of their `Notification` example: the same `osascript` command, moved to the `Stop` event, with the text changed to "Claude Code finished" and the `matcher` line dropped, because the hooks reference says `Stop` has no matcher support.
 
 ```json
 {
@@ -121,15 +123,15 @@ Three details from the same page decide which one feels right.
 }
 ```
 
-That block is Anthropic's notification command moved to the `Stop` event and with new text; the hooks reference says `Stop` has no matcher support. If you want both "needs permission" and "finished", put the two events side by side under `hooks`.
+If you want both "needs permission" and "finished", put the two events side by side under `hooks`.
 
 To get only the waiting-for-you pings, set the matcher instead of leaving it empty. Anthropic's reference shows a configuration with one matcher for `permission_prompt` and a different one for `idle_prompt`, each running its own command.
 
 ## Why no notification appears
 
-The most common reason is on the macOS side. Anthropic's guide explains it in an accordion under the macOS block: `osascript` routes notifications through the built-in Script Editor app. If Script Editor has no notification permission, the command fails silently, and macOS doesn't prompt you to grant it.
+Start on the macOS side. Anthropic's guide covers it in a note under the macOS block: `osascript` routes notifications through the built-in Script Editor app. If Script Editor has no notification permission, the command fails silently, and macOS doesn't ask you to grant it.
 
-The fix, in the guide's words and order:
+The guide's fix:
 
 1. Run `osascript -e 'display notification "test"'` once in Terminal. Nothing appears yet.
 2. Open System Settings ▸ Notifications and find **Script Editor** in the list.
@@ -141,10 +143,7 @@ If that works and Claude Code's banner still doesn't, check these in turn:
 - **The hook failed without telling you.** The hooks guide says a command hook on an event such as `Notification` shows no error notice when it fails. Run the exact command from your settings file in Terminal and read what it prints.
 - **It's the wrong moment.** With `idle_prompt` or `permission_prompt`, the timers above apply. In a terminal, typing holds both back.
 - **The JSON has a typo.** One missing comma stops the whole file loading. `/hooks` is the quickest check: if the hook isn't listed, Claude Code didn't read it.
-- **A Focus mode is on.** That's macOS rather than Claude Code, but a banner held back by Focus looks the same as a hook that never ran.
 - **Hooks are switched off.** The settings reference has a `disableAllHooks` key that turns off hooks, a custom status line and a custom `@` file suggestion command at once.
-
-For the opposite case, a hook that fires but runs elsewhere than you expect, see the section on several profiles below.
 
 ## Terminal alerts without a hook
 
