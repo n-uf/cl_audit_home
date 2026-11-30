@@ -22,7 +22,7 @@ faq:
   - q: "What does \"You've hit your monthly spend limit\" mean in Claude Code?"
     a: "Your usage credits reached the monthly spend limit you set, so a request that a plan limit would have sent to credits was refused. Raise the limit in Settings ▸ Usage. If the message also names a reset time for your plan's window, you can wait for that instead."
   - q: "Where do I see how much of my Claude spend limit I've used?"
-    a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your credit balance, this month's spend and your monthly spend limit, and /usage-credits in Claude Code opens it. The limit is monthly: Anthropic's Team help page says a member who reaches theirs has credits paused until the end of the month. Anthropic's pages describe no negative balance; with auto-reload off, spending stops when the balance runs out."
+    a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your credit balance, this month's spend and your monthly spend limit; /usage-credits in Claude Code opens it, and /usage shows the month's spend. The limit is monthly: Anthropic's Team help page says a member who reaches theirs has credits paused until the month ends."
   - q: "Is there a spend limit on the Claude API?"
     a: "Yes. The Start, Build and Scale tiers each carry a monthly cap: $500 USD on Start, $1,000 on Build and $200,000 on Scale, while Custom organizations have none. You can set your own lower limit under Spend limits in the Claude Console, and a limit you set returns an HTTP 400 error when it's reached."
 sources:
@@ -59,7 +59,7 @@ related:
   - /
 ---
 
-A Claude spend limit is a monthly cap on money, not on messages. On a paid plan it caps the usage credits that pay for requests after a plan limit is full. For an organization it can be set for everyone, a seat tier or one member, and in the Claude Console it caps API usage. Which one stopped you is in the message: the plain "You've hit your monthly spend limit" is your own cap on Pro, Max or Ultra, and the others are set by an admin, a gateway operator or your API usage tier.
+A Claude spend limit is a monthly cap on money, not on messages. On a paid plan it caps the usage credits that pay for requests after a plan limit is full. For an organization it can be set for everyone, a seat tier or one member, and in the Claude Console it caps API usage. Which one stopped you is in the message: the plain "You've hit your monthly spend limit" is your own cap on Pro, Max or Ultra, and the others are set by an admin, whoever runs your gateway, or your API usage tier.
 
 Everything about Claude below comes from Anthropic's help and docs pages, read on 16 November 2026 and listed at the end. Where those pages give no figure, we don't give one either. cl_audit is an independent tool, not affiliated with Anthropic.
 
@@ -74,7 +74,7 @@ Claude Code and the API word each limit differently. Anthropic's error reference
 | "You've hit your org's monthly spend limit" | The organization-wide cap | An Owner, in Organization settings ▸ Usage |
 | "You've hit your team's shared budget" | A pooled budget an admin gave a group you're in | An admin, in Organization settings ▸ Usage |
 | "You've hit your channel's monthly spend limit" | The budget of one Slack channel | An org owner or the channel's manager, in the channel's Claude settings |
-| "spend limit reached", in lower case, through a Claude apps gateway | A cap your gateway's operator set | The gateway's operator |
+| "spend limit reached", in lower case, through a Claude apps gateway | A cap set by whoever runs your gateway | The gateway's admin |
 | "You have reached your specified API usage limits" (HTTP 400) | A limit you set in the Claude Console | Spend limits in the Console |
 | "…crossed its monthly API usage threshold" (HTTP 429) | The API tier's own monthly cap | A higher tier, or a request for a higher limit |
 

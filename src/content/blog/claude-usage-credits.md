@@ -18,7 +18,7 @@ faq:
   - q: "What are Claude usage credits?"
     a: "A pay-as-you-go option on Pro, Max, Ultra, Team and seat-based Enterprise plans. With them on, a full plan limit doesn't stop you: your requests switch to usage credits, billed at standard API rates apart from your subscription. That goes on until you reach your monthly spend limit, or your balance runs out with auto-reload off."
   - q: "Where can I see my Claude usage credits balance and extra usage history?"
-    a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your credit balance, this month's spend and your monthly spend limit, and Anthropic's help page says the same page lets you review past consumption; /usage-credits opens it. \"Extra usage\" is the older name for usage credits. With auto-reload off, spending stops when the balance runs out, and Anthropic's pages describe no negative balance."
+    a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your current balance, this month's spend and your monthly spend limit; /usage-credits opens it. Anthropic's help page also lists a usage history for past consumption. It doesn't mention a negative balance: with auto-reload off, credit use stops when the balance runs out."
   - q: "How much do Claude usage credits cost?"
     a: "There's no price per credit or per message. Usage is billed at standard API rates, which Anthropic's API pricing page lists per million tokens for each model, so the cost depends on the model and how much text goes through. Settings ▸ Usage shows your month-to-date spend, and so does /usage in Claude Code while credits are on."
   - q: "Why does Claude say usage credits are required for this model?"
@@ -31,7 +31,7 @@ sources:
     checked: 2026-11-30
   - title: "Manage usage credits for Team and seat-based Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
-    checked: 2026-11-20
+    checked: 2026-11-30
   - title: "View usage analytics for Team and Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans"
     checked: 2026-11-20
@@ -91,7 +91,7 @@ related:
 
 Claude usage credits are a pay-as-you-go balance on a paid Claude plan. When you use up a limit your plan includes, or pick a model your plan only pays for through credits, your requests are billed to that balance at standard API rates instead of being refused. The charges come apart from your subscription. On Pro, Max and Ultra you turn credits on in Settings ▸ Usage, or with `/usage-credits` in Claude Code, and you can cap them with a monthly spend limit. On Team and Enterprise an Owner turns them on.
 
-Everything about Claude below comes from Anthropic's help and docs pages, read on 5 November 2026 and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything about Claude below comes from Anthropic's help and docs pages, read on 5 November 2026 (buying, expiry and the Team steps again on 30 November) and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Is Claude extra usage the same as usage credits?
 
@@ -122,18 +122,20 @@ Those rates are per million tokens and differ by model. On Anthropic's API prici
 
 So a long conversation, a large attachment or a Fable request costs more than a short Sonnet exchange. Anthropic's own tips for keeping the bill down: use Haiku or the latest Sonnet for most tasks, use up your plan's included usage first, start a new chat for a new topic, keep reference documents in project knowledge instead of uploading them again, and begin with a conservative spend cap.
 
-On Pro, Max and Ultra you pay in advance with **Add funds**, and auto-reload can top the balance up when it falls below a threshold you set. In most places credits don't expire. In some, Japan for one, they expire six months after purchase starting 10 September 2026; you get an email seven days before, and the Usage page shows the dates.
+On Pro, Max and Ultra you pay in advance with **Buy usage credits**, and auto-reload can top the balance up when it falls below a threshold you set.
+
+Credits bought on or after 7 December 2026 expire. Anthropic's help page, checked on 30 November 2026, says they generally expire 12 months after the purchase date, whether they came from a one-time purchase, a usage bundle or auto-reload, and unused ones are then removed from your balance. Credits bought before 7 December 2026 don't expire. Expiry can differ in some countries, under Anthropic's Consumer Credit Terms. The expiration date is shown before you confirm a purchase and on the Usage page in Settings, and Anthropic emails you before purchased credits expire. On Team and seat-based Enterprise plans, the Team help page says purchased credits expire 12 months after purchase.
 
 ## How to turn usage credits on and off
 
 On Pro, Max and Ultra, Anthropic's help page gives these steps:
 
 1. Open Settings ▸ Usage in Claude and find the Usage credits section.
-2. Click **Enable**, and add a payment method if you haven't.
+2. Click the toggle to turn them on, and set up a payment method if you haven't.
 3. Click **Adjust limit** to set a monthly spend limit, or **Set to unlimited**.
-4. Click **Add funds**, enter an amount and click **Purchase**. Turn on auto-reload here if you want it.
+4. Click **Buy usage credits**, choose an amount and click **Continue**. The expiration date for the purchase is shown before you confirm. Turn on auto-reload if you want it.
 
-If you subscribed through the Claude mobile app, you can only enable and buy credits in Claude on the web, after adding a payment method there.
+If you subscribed through the Claude mobile app, you can buy usage credits and set a spend limit in the app where in-app purchases are available. Auto-reload is only on the web.
 
 To switch them off, go back to Settings ▸ Usage. You can disable them at any time, and then you have only your plan's included usage. The same page shows your balance, this month's spend and past use, kept apart from the included limits.
 
@@ -147,7 +149,7 @@ When a limit stops Claude Code, `/rate-limit-options` offers adding usage credit
 
 ## Claude Team usage credits: who turns them on
 
-On Team, credits are the organization's decision. An Owner or Primary Owner opens Organization settings ▸ Usage, clicks **Enable**, pays for credits, can set auto-reload, sets a monthly spend limit for the whole organization and picks which members, or everyone, can use them. Anthropic's Team page says this works for members on all seat types.
+On Team, credits are the organization's decision. An Owner or Primary Owner opens Organization settings ▸ Usage, switches on **Turn on usage credits**, pays for credits, can set auto-reload, sets a monthly spend limit for the whole organization and picks which members, or everyone, can use them. Anthropic's Team page says this works for members on all seat types.
 
 Seat-based Enterprise differs in two ways. Credits are billed at the end of each month for what was used, not prepaid. And spend limits can be set for the organization, by seat tier (Standard or Premium), or per member. Usage-based Enterprise plans are billed at API rates from the first token, so usage credits don't apply to them.
 

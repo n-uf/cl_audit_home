@@ -82,7 +82,7 @@ You can click through all of it on the [demo dashboard](/dashboard/), which runs
 
 ## Export the history to CSV
 
-The CSV file has one row per day, profile and model, with the replies, each kind of token (input, output, 5-minute and 1-hour cache writes, cache reads) and the cost estimate. Rows can also be split by project, by folder name only. If you were looking for a way to export Claude Code usage, this is it: the CSV key saves the period you picked as a file.
+The CSV file has one row per day, profile and model, with the replies, each kind of token (input, output, 5-minute and 1-hour cache writes, cache reads) and the cost estimate. Rows can also be split by project, by folder name only. That's also the way to export Claude Code usage: the **CSV** key saves the period you picked as a file.
 
 The estimate prices cache writes and cache reads apart. The prices are built into cl_audit, dated, and updated with its releases.
 
