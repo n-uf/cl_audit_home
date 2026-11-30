@@ -1799,6 +1799,8 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 /* picking an account: the picked one's row lights in mint across the panel, a lit bar at its left, a mint lamp */
 .acc-pick { display: grid; gap: 12px; min-width: 0; }
 .acc-pick .abox { cursor: pointer; position: relative; }
+/* the account in use's box (and the split's two) while a standby account is selected: a click clears it (26.11.89) */
+.abox.clears { cursor: pointer; }
 .card:has(.acc-pick) { z-index: 0; }
 .acc-pick .abox.sel { background: #141518 !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.75), inset 0 0 0 1px rgba(127,249,234,.22) !important; }
 .acc-pick .abox.sel::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px;
