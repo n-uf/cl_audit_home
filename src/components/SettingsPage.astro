@@ -47,7 +47,7 @@ const sw = (key: string, label: string, on = true) => `<span class="ctl-pair"><b
         <span class="tile-text"><span class="tile-name"><i class="pled" style={`--c:${x.color}`} aria-hidden="true"></i><b data-acc-name={x.id}>{x.name}</b></span><span class="sub" data-tile-sub={x.id}>{x.dir}</span></span>
       </button>
     ))}
-    <a class="tile tile-plus" href="/install/" title="New profile (see Install)" aria-label="New profile">+</a>
+    <a class="tile tile-plus" href="/install/#new-profile" title="New profile (see Install)" aria-label="New profile">+</a>
     <!-- the strip's ⓘ after "+" (ProfileOrderInfo); whether everything is saved is the window's top strip's display
          (SettingsStatus), above the window's content: settings.astro puts it in the fascia's slot -->
     <!-- words: SEO (the app's, ProfileOrder.swift) -->
