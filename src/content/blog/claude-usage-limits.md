@@ -78,7 +78,7 @@ related:
 
 Claude usage limits cap how much you can use Claude in a given stretch of time. A paid plan has two: a session limit, the "5-hour limit", that resets five hours after your first message, and a weekly limit that resets once a week at a time fixed for your account. Anthropic's help page also says claude.ai, Claude Code and Claude Desktop draw on the same limit, so a long coding session and a long chat spend from one budget.
 
-Everything below about Claude comes from Anthropic's own help and docs pages as of November 2026, listed at the end. Where those pages give no figure, we don't give one either.
+Everything below about Claude comes from Anthropic's own help and docs pages as of November 2026, listed at the end. Where those pages give no figure, we don't give one either. {{live:/blog/claude-session-limit/}}The first of the two limits has an article of its own: what [the Claude session limit](/blog/claude-session-limit/) is, and how it differs from the weekly one.{{/live}}
 
 ## What are Claude's usage limits?
 

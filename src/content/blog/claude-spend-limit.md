@@ -21,23 +21,23 @@ faq:
     a: "On Pro, Max and Ultra, open Settings ▸ Usage, find the Usage credits section and click Adjust limit, or run /usage-credits in Claude Code. On Team and Enterprise, an Owner changes it in Organization settings ▸ Usage. For the API, use Spend limits in the Claude Console."
   - q: "What does \"You've hit your monthly spend limit\" mean in Claude Code?"
     a: "Your usage credits reached the monthly spend limit you set, so a request that a plan limit would have sent to credits was refused. Raise the limit in Settings ▸ Usage. If the message also names a reset time for your plan's window, you can wait for that instead."
-  - q: "Does the Claude spend limit reset every month?"
-    a: "Yes, it's monthly. For usage credits, Anthropic's Team help page says a member who reaches their limit has their credits paused until the end of the month. On the API, hitting your tier's cap pauses usage until 00:00 UTC on the first day of the next month, unless you ask for a higher limit sooner."
+  - q: "Where do I see how much of my Claude spend limit I've used?"
+    a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your credit balance, this month's spend and your monthly spend limit, and /usage-credits in Claude Code opens it. The limit is monthly: Anthropic's Team help page says a member who reaches theirs has credits paused until the end of the month. Anthropic's pages describe no negative balance; with auto-reload off, spending stops when the balance runs out."
   - q: "Is there a spend limit on the Claude API?"
     a: "Yes. The Start, Build and Scale tiers each carry a monthly cap: $500 USD on Start, $1,000 on Build and $200,000 on Scale, while Custom organizations have none. You can set your own lower limit under Spend limits in the Claude Console, and a limit you set returns an HTTP 400 error when it's reached."
 sources:
   - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
-    checked: 2026-11-16
+    checked: 2026-11-30
   - title: "Manage usage credits for Team and seat-based Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
-    checked: 2026-11-16
+    checked: 2026-11-30
   - title: "Error reference, You've hit your monthly spend limit (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/errors"
     checked: 2026-11-16
   - title: "Manage costs effectively, usage credits and spend (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
-    checked: 2026-11-16
+    checked: 2026-11-30
   - title: "Rate limits, Spend limits (Claude API Docs)"
     url: "https://platform.claude.com/docs/en/api/rate-limits"
     checked: 2026-11-16
