@@ -307,6 +307,15 @@ import { colors } from "../data/prefs";
   .np .np-stack { flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 0; }
   .np .np-line { margin: -2px 0 6px; font-size: 11.5px; white-space: pre-line; }
   .np .np-line.np-caution { color: #ffb24a; }
+  .np .np-line.np-danger { color: #ff8a80; }
+  .np-pre { white-space: pre-line; }
+  .np-key:disabled { opacity: .5; cursor: default; }
+  /* a narrow page: the pop-ups open under their row, as wide as the card, so none is cut by the page's edge */
+  @media (max-width: 520px) {
+    .np .np-row { position: relative; }
+    .np .np-pop { position: static; }
+    .np-menu { left: 0; right: 0; min-width: 0; max-width: none; }
+  }
   .np .np-line[hidden], .np [hidden] { display: none !important; }
   .np-field { text-align: left !important; width: min(220px, 100%) !important; }
   .np-swatches { display: flex; flex-wrap: wrap; }
