@@ -80,6 +80,11 @@ sources:
     checked: 2026-11-28
     supports: "26.11.88 (23 November 2026) is the newest release at the time of writing; this article describes cl_audit as of that version."
     quote: "## 26.11.88 — 2026-11-23"
+  - title: "cl_audit README at v26.11.89 (n-uf): In the menu bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
+    checked: 2026-11-29
+    supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile."
+    quote: "off for the first profile and the default profile"
 related:
   - /blog/claude-usage-limits/
   - /blog/check-claude-usage-mac/
@@ -187,7 +192,7 @@ From Claude Code v2.1.305, when the footer shows a hint such as `f to fix 2 of 3
 
 Habits work better when you can see the numbers move. Anthropic's own views, Settings > Usage and `/usage`, show them when you open them, and Claude Code warns you as you near a limit.
 
-cl_audit is our tool: a free, source-available Mac app that reads each profile's 5-hour and weekly limits from Anthropic, with that profile's Claude Code sign-in. A profile is one Claude setup in cl_audit. It shows the numbers on a Dock icon, in a dashboard and in a "Claude usage" widget (macOS 14 or later), and each profile can also have its own icon in the menu bar, off by default. The page on a [Claude usage menu bar icon](/use-cases/claude-usage-menu-bar-mac/) has the styles.
+cl_audit is our tool: a free, source-available Mac app that reads each profile's 5-hour and weekly limits from Anthropic, with that profile's Claude Code sign-in. A profile is one Claude setup in cl_audit. It shows the numbers on a Dock icon, in a dashboard and in a "Claude usage" widget (macOS 14 or later), and each profile can also have its own icon in the menu bar, off for the first profile and on for each one you add. The page on a [Claude usage menu bar icon](/use-cases/claude-usage-menu-bar-mac/) has the styles.
 
 The alerts tell you before a limit runs out. In a profile's settings, Alerts sends a Mac notification when a limit reaches a level you set, once per limit and reset. At 100% it says when the limit is back (for example "5-hour limit full · Back at 15:28, in 1h 42m"), and Notify when back, on by default, sends another when it resets. While a limit is full, the Dock icon turns into a countdown.
 The usage history shows where tokens go. It reads the session files Claude Code writes on your Mac and charts tokens per day by project, model and surface, over 24 hours, 7 days or 30 days. If one project or one model takes most of the week, that's the place to apply the habits above. Usage from claude.ai chats and other computers isn't in it, nothing is uploaded, and the cost estimate at API list prices is not your bill.

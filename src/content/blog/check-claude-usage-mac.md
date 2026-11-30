@@ -5,7 +5,7 @@ h1: "How to check Claude usage on a Mac"
 mainKeyword: "how to check claude usage"
 kind: how-to
 published: 2026-11-02
-updated: 2026-11-23
+updated: 2026-11-29
 author: n-uf
 takeaways:
   - "On a Pro, Max, Ultra, Team or seat-based Enterprise plan, Settings > Usage shows the weekly limits and, except on a verified Ultra account, the current 5-hour session, with reset times."
@@ -67,6 +67,11 @@ sources:
     checked: 2026-11-23
     supports: "26.11.22: account switching, import, export and Move to another Mac carry an Experimental warning (they can lose data, so use them for testing only); before account switching, import, restore, export or making the default profile runs, cl_audit asks you to confirm the risk of data loss."
     quote: "they can lose data, so use them for testing only"
+  - title: "cl_audit README at v26.11.89 (n-uf): In the menu bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
+    checked: 2026-11-29
+    supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile."
+    quote: "off for the first profile and the default profile"
 related:
   - /use-cases/claude-code-usage-history/
   - /blog/best-claude-usage-trackers-mac/
@@ -185,7 +190,7 @@ It needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in 
 
 ### Is there a widget for tracking Claude usage on macOS?
 
-From cl_audit, yes. "Claude usage" appears in the macOS widget gallery (macOS 14 or later) and shows every profile's 5-hour and weekly limits, in three sizes. Its look is set in Settings ▸ General ▸ Widget. cl_audit itself is still mainly a Dock app, with Dock icons, one small app per profile, plus a dashboard window for the full picture. Each profile can also have its own menu bar icon, off by default (profile settings ▸ Menu bar). For other menu bar numbers, look at the best-trackers article. The [FAQ](/faq/) covers what else cl_audit does and doesn't do.
+From cl_audit, yes. "Claude usage" appears in the macOS widget gallery (macOS 14 or later) and shows every profile's 5-hour and weekly limits, in three sizes. Its look is set in Settings ▸ General ▸ Widget. cl_audit itself is still mainly a Dock app, with Dock icons, one small app per profile, plus a dashboard window for the full picture. Each profile can also have its own menu bar icon, off for the first profile and on for each one you add (profile settings ▸ Menu bar). For other menu bar numbers, look at the best-trackers article. The [FAQ](/faq/) covers what else cl_audit does and doesn't do.
 
 ### Usage history
 

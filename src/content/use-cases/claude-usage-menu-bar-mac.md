@@ -1,21 +1,21 @@
 ---
 title: "Claude usage menu bar icons for Mac | cl_audit"
-description: "Claude usage in the Mac menu bar: cl_audit can give each profile its own icon, style and colour. It's off by default; the Dock icons stay the main way."
+description: "Claude usage in the Mac menu bar: cl_audit gives each profile its own icon, style and colour, on for each profile you add. The Dock stays the main way."
 h1: "A Claude usage menu bar icon for each profile"
 mainKeyword: "claude usage menu bar"
 kind: use-case
 published: 2026-11-05
-updated: 2026-11-23
+updated: 2026-11-29
 author: n-uf
 order: 5
 takeaways:
-  - "cl_audit can give each Claude profile its own icon in the Mac menu bar. It's off by default: you switch it on per profile in profile settings ▸ Menu bar."
+  - "cl_audit can give each Claude profile its own icon in the Mac menu bar. It's off for your first profile and on for each one you add; you switch it per profile in profile settings ▸ Menu bar."
   - "Each icon has six styles (two bars, bars + number, ring, ring + number, number, two numbers) and four colour choices: levels, System, Accent or the profile's colour."
   - "A click opens the profile's own menu: its limits and reset times, Claude window ›, Quick chat (which opens cl_quick), Refresh now, Dashboard, Profile settings… and Hide from the menu bar."
   - "cl_audit's background agent draws the icons, so they work with or without Dock icons. The Dock icons are still the main way cl_audit shows usage."
 faq:
   - q: "Can I see my Claude usage in the Mac menu bar?"
-    a: "Yes, with cl_audit. Switch on In the menu bar in a profile's settings and that profile gets its own icon with its 5-hour and weekly limits. It's off by default, because cl_audit mainly shows usage in the Dock."
+    a: "Yes, with cl_audit. Switch on In the menu bar in a profile's settings and that profile gets its own icon with its 5-hour and weekly limits. It's off for your first profile, because cl_audit mainly shows usage in the Dock, and on for each profile you add with New profile."
   - q: "Does each Claude account get its own menu bar icon?"
     a: "Each profile does. Two profiles on the same account each have their own icon, with the same numbers. A profile with several accounts still has one icon, showing the account in use. Style, colours and label are set per profile, and a short label such as WORK or MAIN before an icon tells them apart."
   - q: "Do I need the Dock icons to use the menu bar icons?"
@@ -120,6 +120,11 @@ sources:
     checked: 2026-11-23
     supports: "26.11.76: the Dock draws each profile's usage itself, so a Dock icon has no running dot and no ⌘-Tab entry until you click it; if the Dock can't draw it (Dock Tiles turned off under Login Items & Extensions in System Settings, say), the Dock icon app runs as before, about two minutes after cl_audit starts, until the Dock draws it again; after an update, or for a new profile, a Dock icon app may start once for about a minute so the Dock can use it."
     quote: "the Dock now draws each profile's usage itself"
+  - title: "cl_audit README at v26.11.89 (n-uf): In the menu bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
+    checked: 2026-11-29
+    supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile; New profile's ON THIS MAC card has a Menu bar switch, on to start."
+    quote: "off for the first profile and the default profile"
 related:
   - /
   - /use-cases/multiple-claude-accounts/
@@ -127,9 +132,9 @@ related:
   - /settings/
 ---
 
-cl_audit can show your Claude usage in the Mac menu bar: one icon per profile, each with its own style and colour, showing that profile's 5-hour and weekly limits. The icons are off by default. You switch one on in a profile's settings, under Menu bar, and the Dock icons stay the main way cl_audit shows usage. cl_audit is an independent tool, not affiliated with Anthropic.
+cl_audit can show your Claude usage in the Mac menu bar: one icon per profile, each with its own style and colour, showing that profile's 5-hour and weekly limits. Your first profile starts without one; each profile you add with New profile starts with one. You switch it in a profile's settings, under Menu bar, and the Dock icons stay the main way cl_audit shows usage. cl_audit is an independent tool, not affiliated with Anthropic.
 
-If your Dock is full, or you'd rather glance up than down, the menu bar is there. If you like the Dock icons, leave it off.
+If your Dock is full, or you'd rather glance up than down, the menu bar is there. If you like the Dock icons, you can do without it.
 
 ## What each icon shows
 
@@ -146,6 +151,8 @@ There's no separate icon for Claude Code. Anthropic's Claude Code help page says
 3. On the Menu bar card, switch on **In the menu bar**.
 
 The switch pulses until the agent has put the icon up. Switched off, the card folds back to that one row and says "no icon". The agent reads the profile's usage either way.
+
+A profile you add with New profile has it on already: its **Menu bar** switch, in the ON THIS MAC card, is on to start.
 
 ![The Menu bar card in cl_audit's demo settings](/img/guides/menubar-settings.webp "The Menu bar card for one profile in the site's demo: style and colour tiles, the label, When full, and the preview strip. Sample data.")
 
