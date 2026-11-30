@@ -31,10 +31,11 @@ export const shortText = (email: string) => (hidingNow() ? HIDDEN : shortOf(emai
 /** A short name for innerHTML, following the setting live: the part before the @, or "hidden address". */
 export const shortHTML = (email: string) => `<span class="email">${shortOf(email)}</span><span class="email-m">${HIDDEN}</span>`;
 
-/** A Switch account menu row's name (SwitchMenu.accountItem): its short name while shown; while hidden the blurred
- *  stand-in, and its address only while the row (the element with class "arow") is highlighted. */
+/** An account menu row's address (DockMenuAccounts, MenuRows): the address as it is while shown; while hidden the blurred
+ *  stand-in, and the address only while the pointer is on the row (the element with class "arow"; moving to it with the
+ *  arrow keys doesn't show it, 26.11.89). */
 export const addressRowHTML = (email: string) =>
-  `<span class="as-short">${shortOf(email)}</span><span class="as-stand" aria-hidden="true">${STAND_IN}</span><span class="as-real">${email}</span>`;
+  `<span class="as-real">${email}</span><span class="as-stand" aria-hidden="true">${STAND_IN}</span>`;
 
 /** A text for innerHTML (escaped first) in which every address is written with emailHTML, so a sentence that names an
  *  account reads "hidden address" in its place while Show emails is off. */
