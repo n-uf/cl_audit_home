@@ -150,7 +150,12 @@ function fullHTML(id: AccountId, design: Design) {
  *  spends usage credits, that line. A standby account is never read, so the card shows none. */
 export function cardLimitsHTML(id: AccountId, design: Design) {
   const a = accounts.find((x) => x.id === id)!;
-  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="5-hour limit ${a.five}% used, week ${a.week}% used">${limitsHTML(id, design, false)}${creditsHTML(id)}</div>`;
+  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false)}${creditsHTML(id)}</div>`;
+}
+/** What the card's limits say to a screen reader: their numbers, or (held back: `none`) that they show none. */
+export function cardLimitsLabel(id: AccountId, none = false) {
+  const a = accounts.find((x) => x.id === id)!;
+  return none ? "5-hour limit and week: no numbers" : `5-hour limit ${a.five}% used, week ${a.week}% used`;
 }
 
 /** The compact panel a plain click on a Dock icon shows for a few seconds (Details.swift CompactView): the profile's light

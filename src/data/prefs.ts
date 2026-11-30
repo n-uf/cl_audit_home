@@ -3,7 +3,7 @@
 // Claude open dot, how long a Dock click shows the usage before opening Claude, and what a profile includes
 // (Usage in the Dock, Claude window).
 import { accounts, rgbOf, type AccountId } from "./demo";
-import { limitsHTML, backWords, creditsHTML, type Design } from "./panelView";
+import { limitsHTML, backWords, creditsHTML, cardLimitsLabel, type Design } from "./panelView";
 import { isSplit } from "./split";
 import manifest from "./icon-manifest.json";   // written by scripts/render-icons.sh
 
@@ -181,6 +181,7 @@ export function fillCardLimits(p = loadPrefs()) {
     if (el.dataset.design === key) return;
     el.dataset.design = key;
     el.innerHTML = split ? limitsHTML("sample", design, false) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false) + creditsHTML(id);
+    if (!split) el.setAttribute("aria-label", cardLimitsLabel(id, none));   // (what the card shows: its numbers, or none)
   });
 }
 

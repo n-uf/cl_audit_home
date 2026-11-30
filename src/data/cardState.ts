@@ -162,7 +162,8 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   plan?.classList.toggle("red", st ? st.tone === "red" : full);
   plan?.classList.toggle("amber", st?.tone === "amber");
   const planName = plan?.querySelector<HTMLElement>("[data-plan]");
-  // held back: no plan and no read time to show (the badge's "–" over "reading…", PlanBadge with neither)
+  // held back: no plan and no read time to show (the badge's "–" over "reading…", PlanBadge with neither: a seat not known
+  // is a stale reading, Headline.otherReading, so StatusRecord.shown drops the plan and updatedAt, CardAgo.words(nil))
   if (planName) planName.textContent = held ? "–" : split ? TERMINAL.plan : planName.dataset.plan!;
   const planAge = plan?.querySelector<HTMLElement>("small");
   if (planAge) { planAge.dataset.age ??= planAge.textContent ?? ""; planAge.textContent = held ? "reading…" : planAge.dataset.age; }   // words: SEO (the app's, CardAgo.words)
