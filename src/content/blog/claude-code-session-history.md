@@ -18,11 +18,11 @@ faq:
   - q: "Where is Claude Code session history stored?"
     a: "In ~/.claude/projects/<project>/<session-id>.jsonl, one file per session. <project> is your working directory path with every character other than letters and digits replaced by a dash, so /Users/you/my-project becomes -Users-you-my-project. If you set CLAUDE_CONFIG_DIR, the same layout lives under that folder instead."
   - q: "How do I search Claude Code session history?"
-    a: "Open the picker with /resume and type to filter sessions by their label. To search the text of conversations, use grep -l -F with a phrase over ~/.claude/projects/*/*.jsonl; the matching file's name is the session ID. Then run claude --resume with that ID."
+    a: "Open the picker with /resume and type to filter the list of sessions. To search the text of conversations, use grep -l -F with a phrase over ~/.claude/projects/*/*.jsonl; the matching file's name is the session ID. Then run claude --resume with that ID."
   - q: "How long does Claude Code keep session history?"
-    a: "30 days by default. The cleanupPeriodDays setting in settings.json controls it: a whole number, minimum 1, and 0 is rejected. Claude Code deletes older transcripts in the background after a session starts and shows no message."
+    a: "30 days by default. The cleanupPeriodDays setting in settings.json controls it: a whole number, minimum 1, and 0 is rejected, so use a large number such as 3650 to keep more. Claude Code deletes older transcripts in the background after a session starts and shows no message."
   - q: "Why did my Claude Code session history disappear?"
-    a: "The usual causes are the retention sweep (the session is older than cleanupPeriodDays), a different project directory, or a different Claude Code folder, such as another CLAUDE_CONFIG_DIR. Press Ctrl+A in the picker to list every project in the folder you're in."
+    a: "Check three things: whether the session is older than cleanupPeriodDays, in which case Claude Code deleted it; whether you're in a different project directory; and whether you're using a different Claude Code folder, such as another CLAUDE_CONFIG_DIR. Press Ctrl+A in the picker to list sessions from every project."
   - q: "Is there a command to view a past Claude Code session?"
     a: "/resume opens it, and Space in the picker previews it. /export saves the current conversation as plain text, either to the clipboard or to a file. The .jsonl files are for scripts, but Anthropic says their format is internal and changes between versions."
 sources:
@@ -62,7 +62,7 @@ related:
 
 Claude Code session history lives in plain files on your Mac: one JSONL transcript per session, at `~/.claude/projects/<project>/<session-id>.jsonl`. You reopen a session with `/resume` or `claude --resume`, which opens a picker you can filter by typing. Anthropic's docs describe that as filtering the list of sessions, not searching every message, so for a phrase deep in a conversation you search the files yourself. And unless you change a setting, Claude Code deletes terminal sessions after 30 days.
 
-This page covers where the history is, how to list and search it, how long it stays and how to read a past session. Everything about Claude Code comes from Anthropic's docs, read on 30 November 2026 and listed at the end. cl_audit is our tool, independent of Anthropic, and the last section says what it does and doesn't do with sessions.
+Everything about Claude Code below comes from Anthropic's docs, read on 30 November 2026 and listed at the end. cl_audit is our tool, independent of Anthropic, and the last section says what it does and doesn't do with sessions.
 
 ## Where is Claude Code session history stored?
 
@@ -103,9 +103,9 @@ Some sessions never appear. Sessions whose first prompt was a `/loop` command ar
 
 ## How do you search Claude Code session history?
 
-There are three levels, from the most convenient to the most thorough.
+Three ways, from quickest to most thorough.
 
-**The picker.** Press `/`, or any printable character other than Space, `j` or `k`, and the list filters. It matches the row's label, so a session you named is easy to find and one with a vague first prompt isn't. Paste a GitHub, GitLab or Bitbucket pull request URL and it finds the session that created it.
+**The picker.** Press `/`, or any printable character other than Space, `j` or `k`, and the list filters. Anthropic's page calls this filtering sessions; it doesn't say the filter reads every message, which is one more reason to name sessions. Paste a GitHub, GitLab or Bitbucket pull request URL and it finds the session that created it.
 
 **Inside one session.** In fullscreen rendering, press `Ctrl+O` for transcript mode, then `/` to search; `n` and `N` jump between matches. Outside fullscreen your terminal's own search can't see the conversation, because it lives in the alternate screen buffer. Press `[` in transcript mode and Claude Code writes the whole conversation into your scrollback, where `Cmd+F` works. `Ctrl+R` is different: it searches the prompts you've typed, and in fullscreen `Ctrl+S` cycles its scope through this session, this project and all projects.
 
@@ -118,10 +118,10 @@ grep -l -F "stripe webhook" ~/.claude/projects/*/*.jsonl
 Each match is a path whose last part is the session ID, minus `.jsonl`. Sort by date with `ls -t ~/.claude/projects/*/*.jsonl | head`, or narrow to one project's folder. Then resume it:
 
 ```bash
-claude --resume 00893aaf-19fa-41d2-8238-13269b9b3ca0
+claude --resume <session-id>
 ```
 
-(That ID is the placeholder from Anthropic's hooks reference.) A few cautions. Text sits inside JSON, so quotes and newlines are escaped: search a word or a short phrase without punctuation, not a whole sentence. The files also hold tool output and the system prompt Claude Code sent, so a common word matches a lot. Transcripts can also be large, so a search across all projects may take a moment.
+A few cautions. Text sits inside JSON, so quotes and newlines are escaped: search a word or a short phrase without punctuation, not a whole sentence. The files also hold tool output and the system prompt Claude Code sent, so a common word matches a lot.
 
 ## How long does Claude Code session history stay?
 
@@ -129,7 +129,7 @@ Anthropic's docs give one number: 30 days. The `cleanupPeriodDays` setting in `s
 
 The sweep runs in the background after a session starts and shows no message. The settings page says plainly that a session you haven't used for longer than the retention period no longer appears in `/resume`. The same cutoff covers subagent transcripts, large tool results and file-history snapshots for that session. Our article on [what Claude Code deletes, and when](/blog/back-up-claude-code-sessions/) walks through the list.
 
-If your Claude Code session history seems to have disappeared, these are the causes worth checking, roughly by how often they explain it:
+If your Claude Code session history seems to have disappeared, check these:
 
 1. **It's older than `cleanupPeriodDays`.** The file is gone. Nothing in the docs describes a way to bring it back, so copy sessions out before they age out.
 2. **You're in a different directory.** The picker is per project by default. Press `Ctrl+A` for every project, or resume by ID.
@@ -146,13 +146,13 @@ Four ways, depending on what you want out of it.
 - **Resume it.** `/resume`, pick it, and the conversation loads with its messages, tool calls and results. If it was compacted, it opens at a "Conversation compacted" row and Claude carries on from the last summary.
 - **Preview it.** `Space` in the picker shows the content without resuming.
 - **Export it.** `/export` opens a menu to copy the current conversation to the clipboard or save it as a plain-text file, and `/export notes.txt` writes straight to a file. From v2.1.327 the file can't already exist. `/export` works on the session you're in, so resume the old one first. {{live:/blog/export-claude-code-sessions/}}For moving whole sessions between Macs, which is another job, see [how to export Claude Code sessions](/blog/export-claude-code-sessions/).{{/live}}
-- **Ask it.** For a script, Anthropic's example sends a prompt into an existing session and reads the reply: `claude -p --resume <session-id> --output-format json "summarize what we changed" | jq -r '.result'`. It's a real request, so it uses your plan like any other.
+- **Ask it.** For a script, Anthropic's example sends a prompt into an existing session and reads the reply: `claude -p --resume <session-id> --output-format json "summarize what we changed" | jq -r '.result'`. It sends a real prompt to the model, not a lookup.
 
 ## Desktop and VS Code keep their own lists
 
 The picker above is the terminal's. Anthropic's sessions page says the desktop app, claude.ai/code and the VS Code extension each keep their own session list, and the desktop app can also resume a CLI session.
 
-In the desktop app, you group, sort and find sessions from an icon in the sidebar's session list; archived ones are under **View all**, then the **Archived** tab. In VS Code, the **Session history** button at the top of the Claude Code panel lets you search by keyword or browse by time. Neither list shows the other's sessions, apart from the desktop app's ability to resume a CLI session.
+In the desktop app, you group, sort and find sessions from an icon in the sidebar's session list; archived ones are under **View all**, then the **Archived** tab. In VS Code, the **Session history** button at the top of the Claude Code panel lets you search by keyword or browse by time.
 
 ## What cl_audit does with session history
 
