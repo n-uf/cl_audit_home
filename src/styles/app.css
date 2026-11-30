@@ -1866,7 +1866,12 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 .ap-note { font-size: 11px; color: var(--muted); }
 /* the profile's Sessions card: backups, export, import (and the pages they open, like the Switch page) */
 .bk-list { display: grid; gap: 6px; min-width: 0; }
-.bk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.24); box-shadow: var(--well); }
+/* 26.11.89 (SessionsCard.backupsScroller): the boxes sit in an inset well (padding 5, radius 9) that shows at most three
+   and scrolls for the rest (settings.astro sets its height from the first three); each box a light tint of the text */
+.bk-well { display: grid; gap: 8px; align-content: start; padding: 5px; border-radius: 9px; background: rgba(0,0,0,.24); box-shadow: var(--well); min-width: 0; }
+.bk-well.more { overflow-y: auto; overscroll-behavior: contain; padding-right: 12px; }
+.bk-well:empty { display: none; }
+.bk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--text) 5%, transparent); }
 .bk b { font-size: 12.5px; font-weight: 600; min-width: 0; }
 .bk small { grid-column: 1; font-size: 11px; color: var(--muted); }
 .bk .bk-keys { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; align-items: center; }
