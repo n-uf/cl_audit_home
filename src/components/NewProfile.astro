@@ -1,0 +1,338 @@
+---
+// Settings ▸ ＋ New profile, as cl_audit 26.11.89 lays it out in one column (NewAccount.swift `one`): the Profile card
+// (Name, Colour), ON THIS MAC (Claude window, Dock icon and Menu bar switches, all on to start), Account (the Account
+// pop-up, Folder, Share from, Shared), then the steps (1 Sign in, 2 Claude window, 3 the Dock icon) and the foot: Cancel,
+// what comes next, Create. The steps speak in progress colours, never the profile's: the current step green, a done one
+// green with a check, one to come grey, one waiting on the Claude app amber. It works in the demo with sample accounts
+// (data/demo.ts) and signs nothing in: Sign in, a found account, Quit the desktop app or Continue anyway and Open Claude
+// window move the page on as the app does; Cancel starts it over. The script below draws it from one state.
+// Every word on it is the app's (NewAccount.swift at v26.11.89).
+import { colors } from "../data/prefs";
+---
+<div class="np" data-np>
+  <!-- the window strip's display while New profile is selected (Settings.swift: "New profile · not added yet") -->
+  <div class="np-top"><span class="disp xs"><span class="g">New profile</span> <em>· not added yet</em></span></div><!-- words: SEO (v26.11.89) -->
+  <div class="np-cards">
+    <div class="card np-card"><h4>Profile</h4>
+      <label class="srow np-row"><span>Name</span><input class="field np-field" data-np-name placeholder="e.g. personal" maxlength="20" autocomplete="off" /></label><!-- words: SEO (v26.11.89) -->
+      <div class="srow np-row np-stack"><span>Colour</span><span class="swatches np-swatches" data-np-swatches>{Object.entries(colors).map(([k, hex]) => <button type="button" data-np-color={k} class:list={{ on: k === "purple" }} style={`background:${hex}`} aria-label={k} title={k} />)}</span></div>
+    </div>
+    <div class="card np-card"><h4>On this Mac</h4><!-- words: SEO (v26.11.89) -->
+      <div class="srow np-row"><span>Claude window</span><span class="ctl-pair"><button type="button" class="mswitch on" role="switch" aria-checked="true" aria-label="Claude window" data-np-sw="win"></button><span class="sw-t" data-np-swt="win"></span></span></div>
+      <p class="g-note sub np-line" data-np-winline></p>
+      <div class="srow np-row"><span>Dock icon</span><span class="ctl-pair"><button type="button" class="mswitch on" role="switch" aria-checked="true" aria-label="Dock icon" data-np-sw="dock"></button><span class="sw-t" data-np-swt="dock"></span></span></div>
+      <div class="srow np-row"><span>Menu bar</span><span class="ctl-pair"><button type="button" class="mswitch on" role="switch" aria-checked="true" aria-label="Menu bar" data-np-sw="mb"></button><span class="sw-t" data-np-swt="mb"></span></span></div>
+      <p class="g-note sub np-line" data-np-mbline></p>
+    </div>
+    <div class="card np-card"><h4>Account</h4>
+      <div class="srow np-row"><span>Account</span><span class="np-ctl" data-np-account></span></div>
+      <p class="g-note sub np-line" data-np-accline></p>
+      <div class="srow np-row"><span>Folder</span><span class="np-ctl np-pop"><button type="button" class="menu mono np-well" data-np-folder aria-haspopup="menu" aria-expanded="false"></button><span class="np-menu" data-np-menu="folder" role="menu" hidden></span></span></div>
+      <p class="g-note sub np-line" data-np-locked></p>
+      <div data-np-share>
+        <div class="srow np-row"><span>Share from</span><span class="np-ctl"><span class="menu mono np-well np-static">~/.claude</span></span></div>
+        <div class="srow np-row np-stack"><span>Shared</span><span class="np-chips" data-np-chips></span></div>
+      </div>
+    </div>
+    <!-- the steps, in their own panel -->
+    <div class="card np-steps" data-np-steps></div>
+  </div>
+  <!-- one column: the next action pinned at the foot, with what comes next -->
+  <div class="np-bar"><button type="button" class="np-cancel" data-np-cancel>Cancel</button><span class="np-hint" data-np-hint></span><button type="button" class="pill small np-create" data-np-create>Create</button></div><!-- words: SEO (v26.11.89) -->
+</div>
+
+<script>
+  import { accounts, standby } from "../data/demo";
+  import { emailHTML, emailText } from "../data/emails";
+  import { chevronHTML } from "../data/chevron";
+
+  // the sample Mac: the demo's three profiles (home on ~/.claude, so a new profile gets its own window) and one account
+  // found in a folder no profile uses
+  const FOUND = { email: "spare@example.com", path: "~/.claude-spare" };
+  const SIGNED = "new@example.com";   // who the browser signs in when no address is typed (sample)
+  const ITEMS = ["instructions", "agents", "skills", "commands", "memory & history"];   // words: SEO (v26.11.89, SharedItem.title)
+  type St = {
+    name: string; color: string; win: boolean; dock: boolean; mb: boolean; share: Set<string>;
+    src: "new" | "existing"; dir: string;   // the folder: a new ~/.claude-<id>, or the found one connected as it is
+    asking: boolean; email: string;          // Sign in to another account…: the address row, and the address typed or picked
+    signedIn: string;                        // who Claude Code in the folder is signed in to ("" = none yet)
+    appOpen: boolean;                        // the Claude desktop app is open (the sample Mac's is)
+    winFolder: boolean;                      // the window's folder is made (after Quit the desktop app or Continue anyway)
+    winSigned: boolean;                      // the window is signed in to the same account
+  };
+  const fresh = (): St => ({ name: "", color: "purple", win: true, dock: true, mb: true, share: new Set(ITEMS.slice(0, 4)),
+    src: "new", dir: "", asking: false, email: "", signedIn: "", appOpen: true, winFolder: false, winSigned: false });
+
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const hiding = () => document.documentElement.classList.contains("hide-emails");
+  // Store.newID: the name in lower case, every run of other characters one "-"; nothing left: "account"
+  const idOf = (n: string) => n.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").split("-").filter(Boolean).join("-") || "account";
+
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-np]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    let s = fresh();
+    let menuOpen = "";
+
+    const unnamed = () => !s.name.trim();
+    const newDir = () => `~/.claude-${idOf(s.name.trim())}`;
+    const configDir = () => (s.src === "existing" ? s.dir : newDir());
+    const made = () => !!s.signedIn;                       // Sign in made the folder (or connected the found one)
+    const locked = () => made() && s.src === "new";         // something this setup made: Name and Folder fixed
+    const windowDue = () => s.win && made() && !s.winFolder;
+    const held = () => windowDue() && s.appOpen;
+    const current = () => (!made() ? 1 : s.win && !s.winSigned ? 2 : 3);
+    // another profile's account (in use or standing by): its amber note (FolderRules.sharedNote)
+    const sharedNote = (email: string) => {
+      const e = email.trim().toLowerCase();
+      const inUse = accounts.filter((a) => a.email === e);
+      if (inUse.length) return `This account is also in use in “${inUse[0].name}”.\n${inUse.length === 1 ? "Both profiles show the same numbers." : "All of these profiles show the same numbers."}`;   // words: SEO (v26.11.89, Folders.swift)
+      const sb = accounts.filter((a) => standby[a.id].some((x) => x.email === e));
+      return sb.length ? `This account also stands by in “${sb[0].name}”.` : "";   // words: SEO (v26.11.89, Folders.swift)
+    };
+
+    // The Account pop-up's rows (NewAccountSetup.otherAccounts): the other profiles' accounts in use, then their standby
+    // accounts, "address   Plan · Name's" / "Plan · Name's standby"; then the accounts found on this Mac ("address   in
+    // folder"), last before Sign in to another account…. Plain words: "hidden address" while addresses are hidden, and two
+    // rows that would read the same get a number after the later one.
+    const accountRows = () => {
+      const out: { title: string; act: string; email?: string; picked?: boolean }[] = [], bases: string[] = [];
+      const add = (email: string, detail: string) => {
+        const base = `${hiding() ? "hidden address" : email}   ${detail}`;   // words: SEO (the app's)
+        const same = bases.filter((b) => b === base).length;
+        bases.push(base);
+        out.push({ title: same ? `${base} ${same + 1}` : base, act: "other", email });
+      };
+      for (const a of accounts) add(a.email, `${a.plan} · ${a.name}'s`);   // words: SEO (v26.11.89)
+      for (const a of accounts) for (const x of standby[a.id]) add(x.email, `${x.plan} · ${a.name}'s standby`);   // words: SEO (v26.11.89)
+      out.push({ title: `${hiding() ? "hidden address" : FOUND.email}   in ${FOUND.path}`, act: "found", picked: s.src === "existing" });   // words: SEO (v26.11.89)
+      return out;
+    };
+    // The Folder pop-up: a new folder, then the Claude Code folders on this Mac (~/.claude first, then ~/.claude-*;
+    // 26.11.89: never ~/.claude-switch, ~/.claudeX or ~/.claude.old), another profile's dimmed, then Choose another folder…
+    const folderRows = () => [
+      { title: `New folder   ${newDir()}`, act: "new", picked: s.src === "new" },   // words: SEO (v26.11.89)
+      ...accounts.map((a) => ({ title: `${a.dir}   ${a.name}'s`, act: "", disabled: true })),
+      { title: `${FOUND.path}   ${hiding() ? "hidden address" : FOUND.email}`, act: "found", picked: s.src === "existing" },
+    ];
+    const menuHTML = (rows: { title: string; act: string; email?: string; picked?: boolean; disabled?: boolean }[], tail: string) =>
+      rows.map((r) => `<button type="button" role="menuitem" class="np-mi${r.picked ? " on" : ""}" data-np-act="${r.act}"${r.email ? ` data-np-email="${esc(r.email)}"` : ""}${r.disabled ? " disabled" : ""}><span class="np-ck">${r.picked ? "✓" : ""}</span><span>${esc(r.title).replace(/ {3}/g, '<span class="np-gap"></span>')}</span></button>`).join("") +
+      `<hr><button type="button" role="menuitem" class="np-mi" data-np-act="${tail === "account" ? "ask" : "choose"}"><span class="np-ck"></span><span>${tail === "account" ? "Sign in to another account…" : "Choose another folder…"}</span></button>`;   // words: SEO (v26.11.89)
+
+    // a step: its mark, its title (and a note), one grey line, then what it holds
+    type Mark = "todo" | "now" | "done" | "held";
+    const step = (n: number, mark: Mark, title: string, detail: string, extra = "", note = "") =>
+      `<div class="np-step s-${mark}"><span class="np-mark" aria-hidden="true">${mark === "done" ? "✓" : n}</span><div class="np-st">` +
+      `<div class="np-title"><b>${title}</b>${note ? `<span class="np-note">· ${note}</span>` : ""}</div>` +
+      (detail ? `<div class="np-sub">${detail}</div>` : "") + extra + `</div></div>`;
+    const key = (k: string, t: string, cls = "") => `<button type="button" class="pill small np-key ${cls}" data-np-key="${k}">${t}</button>`;
+    const signedAs = (email: string) => `<span class="addr">${emailHTML(email)}</span>`;
+
+    const draw = () => {
+      const named = !unnamed();
+      // Profile
+      const nameEl = $<HTMLInputElement>("[data-np-name]");
+      if (nameEl.value !== s.name) nameEl.value = s.name;
+      nameEl.disabled = locked();
+      root.querySelectorAll<HTMLElement>("[data-np-color]").forEach((b) => b.classList.toggle("on", b.dataset.npColor === s.color));
+      // On this Mac: each switch with the words that follow it, and one grey line under the window and the menu bar
+      const words = { win: s.win ? "its own window" : "none", dock: s.dock ? "shows the usage" : "no Dock icon", mb: s.mb ? "shows the usage" : "no icon" };   // words: SEO (v26.11.89)
+      (["win", "dock", "mb"] as const).forEach((k) => {
+        const b = $(`[data-np-sw="${k}"]`), on = s[k];
+        b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
+        $(`[data-np-swt="${k}"]`).textContent = words[k];
+      });
+      const wl = $("[data-np-winline]"); wl.hidden = !s.win; wl.textContent = "Its own window, with its own sign-in and Code sidebar.";   // words: SEO (v26.11.89, windowWords)
+      const ml = $("[data-np-mbline]"); ml.hidden = !s.mb; ml.textContent = "Style and colours: in Settings after.";   // words: SEO (v26.11.89, menuBarWords)
+      // Account: the pop-up (off until the profile has a name, and once the folder is made), or the address row
+      const acc = $("[data-np-account]");
+      if (s.asking) {
+        acc.innerHTML = `<span class="np-addr"><input class="field np-field" data-np-email placeholder="name@example.com (optional)" value="${esc(s.email)}" autocomplete="off" />` +   // words: SEO (v26.11.89)
+          `${key("signin", "Sign in", "go")}${key("askcancel", "Cancel")}</span>`;   // words: SEO (the app's)
+      } else {
+        const tint = s.signedIn ? " green" : "";
+        const label = s.signedIn ? signedAs(s.signedIn) : esc("Choose an account");   // words: SEO (v26.11.89)
+        acc.innerHTML = `<span class="np-pop"><button type="button" class="menu np-well${tint}" data-np-accbtn aria-haspopup="menu" aria-expanded="${menuOpen === "account"}"${!named || locked() ? " disabled" : ""}>${label}</button>` +
+          `<span class="np-menu" data-np-menu="account" role="menu"${menuOpen === "account" ? "" : " hidden"}>${menuOpen === "account" ? menuHTML(accountRows(), "account") : ""}</span></span>`;
+      }
+      // the one grey line under Account (amber for another profile's account)
+      const al = $("[data-np-accline]");
+      let line = "", amber = false;
+      if (!named) line = "Name the profile first.";   // words: SEO (v26.11.89): a grey hint, not red
+      else if (s.asking) { const n = sharedNote(s.email); line = n || "Leave it empty to choose the account in your browser."; amber = !!n; }   // words: SEO (v26.11.89)
+      else if (s.src === "existing" && made()) line = `Connected ${s.dir} as it is: its sign-in, settings and history stay.`;   // words: SEO (v26.11.89)
+      else if (made()) { const n = sharedNote(s.signedIn); line = n; amber = !!n; }
+      al.hidden = !line; al.textContent = line; al.classList.toggle("np-caution", amber);
+      // Folder, the one locked note under it, and (a new folder) Share from and Shared
+      const fb = $<HTMLButtonElement>("[data-np-folder]");
+      fb.textContent = s.src === "existing" ? s.dir : `New folder ${newDir()}`;   // words: SEO (v26.11.89)
+      fb.disabled = locked();
+      fb.setAttribute("aria-expanded", String(menuOpen === "folder"));
+      const fm = $("[data-np-menu='folder']"); fm.hidden = menuOpen !== "folder"; fm.innerHTML = menuOpen === "folder" ? menuHTML(folderRows(), "folder") : "";
+      const lk = $("[data-np-locked]"); lk.hidden = !locked(); lk.textContent = "Set when the folder was made. Cancel and clean up starts over.";   // words: SEO (v26.11.89, lockedNote)
+      $("[data-np-share]").hidden = s.src !== "new";
+      $("[data-np-chips]").innerHTML = ITEMS.map((t) => `<button type="button" class="key k xs np-chip${s.share.has(t) ? " lit" : ""}" data-np-chip="${t}" aria-pressed="${s.share.has(t)}"${locked() ? " disabled" : ""}>${t}</button>`).join("");
+      // the steps: 1 Sign in, 2 Claude window (only with one), then the Dock icon (or only reading the usage)
+      const cur = current(), n = s.share.size;
+      const d1 = made() ? configDir() : !named ? "after the profile's name"   // words: SEO (v26.11.89, signInDetail)
+        : s.src === "existing" ? `${s.dir} as it is, already signed in`
+        : `${newDir()}${n ? `, sharing ${n} item${n === 1 ? "" : "s"} from ~/.claude` : ""}, then Claude Code in Terminal`;
+      const x1 = made() ? `<div class="np-sub">Signed in as ${signedAs(s.signedIn)}${s.src === "existing" ? ", already in the folder" : ""}</div>` : "";   // words: SEO (v26.11.89)
+      let html = step(1, made() ? "done" : "now", "Sign in", d1, x1);
+      if (s.win) {
+        let m: Mark = "todo", x2 = "", note = "";
+        if (!made()) x2 = `<div class="np-sub">After Sign in</div>`;   // words: SEO (v26.11.89)
+        else if (windowDue()) {
+          if (held()) {
+            m = "held"; note = "still open";   // words: SEO (v26.11.89): amber, not red
+            x2 = `<div class="np-sub np-caution">The desktop app is open (1 window)</div><div class="np-sub">The window's folder is made once the desktop app is closed.</div>` +   // words: SEO (v26.11.89)
+              `<div class="np-keys">${key("quit", "Quit the desktop app", "amber")}${key("check", "Check again")}${key("anyway", "Continue anyway")}</div>`;   // words: SEO (v26.11.89)
+          } else { m = "now"; x2 = `<div class="np-keys">${key("setup", "Set up the Claude window", "go")}</div>`; }   // words: SEO (v26.11.89)
+        } else {
+          const side = `<div class="np-sub np-small">Its Code sidebar starts empty: Code sessions stay in the window they were made in (<a href="https://github.com/n-uf/cl_audit#moving-a-profile-to-another-account" target="_blank" rel="noopener">how-to<span class="sr-only"> (opens in a new tab)</span></a>).</div>`;   // words: SEO (v26.11.89)
+          if (s.winSigned) { m = "done"; x2 = `<div class="np-sub np-ok">Signed in to the same account</div>${side}`; }   // words: SEO (v26.11.89)
+          else { m = "now"; x2 = `<div class="np-sub">Sign in to it as ${esc(emailText(s.signedIn))}: the window has its own sign-in</div><div class="np-keys">${key("openwin", "Open Claude window", "go")}</div>${side}`; }   // words: SEO (v26.11.89)
+        }
+        html += step(2, m, "Claude window", "", x2, note);
+      }
+      const nm = s.name.trim();
+      html += step(s.win ? 3 : 2, cur === 3 ? "now" : "todo", s.dock ? "Add the Dock icon" : "Start reading usage",   // words: SEO (v26.11.89)
+        s.dock ? `Create installs “cl_audit ${esc(nm || "…")}” and puts it in the Dock` : "cl_audit reads its usage from now on; nothing is installed and the Dock isn't touched");   // words: SEO (v26.11.89)
+      $("[data-np-steps]").innerHTML = html;
+      // the foot: Cancel, what comes next, Create (waits only on the folders the profile needs; green, then the primary key
+      // once the steps are done)
+      $("[data-np-hint]").textContent = cur === 1 ? (!named ? "Name the profile next." : "Sign in from Account next.")   // words: SEO (v26.11.89, nextHint)
+        : cur === 2 ? (windowDue() ? (held() ? "Quit the desktop app, or continue anyway." : "Set up the Claude window next.") : "Sign in to the Claude window next.")
+        : s.dock ? "Add the Dock icon next." : "Start reading usage next.";
+      const cr = $<HTMLButtonElement>("[data-np-create]");
+      cr.disabled = !made() || windowDue();
+      cr.classList.toggle("go", cur !== 3); cr.classList.toggle("primary", cur === 3);
+      cr.title = !made() ? "Sign in first, in Account." : windowDue() ? "Set up the Claude window first, or turn it off." : cur === 3 ? "" : "Sign-in can be finished later from Settings.";   // words: SEO (v26.11.89)
+    };
+
+    const signIn = (email: string) => {
+      // the demo's sign-in: the folder is made and signed in at once (the browser's account decides; empty: a sample one)
+      s.signedIn = email.trim() || SIGNED; s.asking = false; menuOpen = "";
+      draw();
+    };
+    root.addEventListener("input", (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.matches("[data-np-name]")) { s.name = t.value; const pos = t.selectionStart; draw(); t.setSelectionRange(pos, pos); }
+      if (t.matches("[data-np-email]")) { s.email = t.value; const al = $("[data-np-accline]"); const n = sharedNote(s.email); al.textContent = n || "Leave it empty to choose the account in your browser."; al.classList.toggle("np-caution", !!n); }   // words: SEO (v26.11.89)
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menuOpen && root.isConnected) { menuOpen = ""; draw(); } });
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.target as HTMLElement).matches("[data-np-email]")) signIn(s.email);
+    });
+    root.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement, b = t.closest<HTMLElement>("button");
+      if (!b) { if (menuOpen) { menuOpen = ""; draw(); } return; }
+      if (b.dataset.npColor) { s.color = b.dataset.npColor; draw(); return; }
+      if (b.dataset.npSw) { const k = b.dataset.npSw as "win" | "dock" | "mb"; s[k] = !s[k]; if (k === "win" && !s.win) { s.winFolder = false; s.winSigned = false; } draw(); return; }
+      if (b.dataset.npChip) { const c = b.dataset.npChip; if (s.share.has(c)) s.share.delete(c); else s.share.add(c); draw(); return; }
+      if (b.matches("[data-np-accbtn]")) { menuOpen = menuOpen === "account" ? "" : "account"; draw(); return; }
+      if (b.matches("[data-np-folder]")) { menuOpen = menuOpen === "folder" ? "" : "folder"; draw(); return; }
+      const act = b.dataset.npAct;
+      if (act !== undefined) {
+        menuOpen = "";
+        // another profile's account: the address row with it filled in; a found one: that folder connected as it is
+        if (act === "other") { s.asking = true; s.email = b.dataset.npEmail ?? ""; }
+        else if (act === "ask") { s.asking = true; s.email = ""; }
+        else if (act === "found") { s.src = "existing"; s.dir = FOUND.path; s.asking = false; if (!unnamed()) s.signedIn = FOUND.email; }
+        else if (act === "new") { s.src = "new"; s.dir = ""; s.signedIn = ""; }
+        draw();
+        if (s.asking) root.querySelector<HTMLInputElement>("[data-np-email]")?.focus();
+        return;
+      }
+      const k = b.dataset.npKey;
+      if (k === "signin") return signIn(s.email);
+      if (k === "askcancel") { s.asking = false; draw(); return; }
+      if (k === "quit") { s.appOpen = false; s.winFolder = true; draw(); return; }
+      if (k === "anyway" || k === "setup") { s.winFolder = true; draw(); return; }
+      if (k === "check") { b.textContent = "Checking…"; setTimeout(draw, 800); return; }   // words: SEO (the app's)
+      if (k === "openwin") { s.winSigned = true; draw(); return; }
+      if (b.matches("[data-np-cancel]")) { s = fresh(); menuOpen = ""; draw(); return; }
+      if (b.matches("[data-np-create]") && !b.hasAttribute("disabled")) { location.href = "/settings/"; return; }
+    });
+    // a found account needs the name first: once it's there, it connects (NewAccount.connectPicked)
+    root.addEventListener("change", (e) => { if ((e.target as HTMLElement).matches("[data-np-name]") && s.src === "existing" && !unnamed() && !s.signedIn) { s.signedIn = FOUND.email; draw(); } });
+    // (by the event's path: the click's own target may be gone, redrawn by the handler above)
+    document.addEventListener("click", (e) => { if (menuOpen && root.isConnected && !e.composedPath().includes(root)) { menuOpen = ""; draw(); } });
+    // Show emails changed (or the face): the plain words ("hidden address") follow
+    new MutationObserver(() => { if (root.isConnected) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    draw();
+  }
+  document.addEventListener("astro:page-load", init);
+</script>
+
+<style is:global>
+  /* the page as the app draws it in one column: the cards, the steps panel, then the pinned foot */
+  .np { display: grid; gap: 0; margin: 12px 0 0; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,.22); box-shadow: var(--well); min-width: 0; }
+  .np-top { display: flex; justify-content: center; padding: 10px 12px 0; }
+  .np-cards { display: grid; gap: 10px; padding: 12px; min-width: 0; }
+  .np .card { margin: 0; min-width: 0; }
+  .np .np-row { gap: 12px; }
+  .np .np-row > span:first-child { flex: none; }
+  .np .np-stack { flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 0; }
+  .np .np-line { margin: -2px 0 6px; font-size: 11.5px; white-space: pre-line; }
+  .np .np-line.np-caution { color: #ffb24a; }
+  .np .np-line[hidden], .np [hidden] { display: none !important; }
+  .np-field { text-align: left !important; width: min(220px, 100%) !important; }
+  .np-swatches { display: flex; flex-wrap: wrap; }
+  .np-ctl { display: inline-flex; min-width: 0; max-width: 100%; justify-content: flex-end; }
+  .np-pop { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+  .np-well { max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .np-well:disabled { opacity: .5; cursor: default; }
+  .np-well.green { color: rgb(var(--led-on)); }
+  .np-well .addr { display: inline-block; max-width: 100%; vertical-align: bottom; }
+  .np-static { cursor: default; }
+  .np-addr { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; min-width: 0; }
+  .np-addr .np-field { width: min(200px, 100%) !important; }
+  .np-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; min-width: min(330px, 80vw); max-width: 86vw; padding: 5px; border-radius: 8px; font: 13px var(--font); color: #ececef;
+    background: rgba(42,42,45,.98); box-shadow: 0 10px 28px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.12); }
+  .np-menu hr { border: 0; border-top: 1px solid rgba(255,255,255,.13); margin: 5px 8px; }
+  .np-mi { display: flex; align-items: baseline; gap: 4px; width: 100%; padding: 4px 10px 4px 4px; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-mi:hover:not(:disabled) { background: #0a64d6; }
+  .np-mi:disabled { color: #77777d; cursor: default; }
+  .np-ck { flex: none; width: 16px; text-align: center; }
+  .np-gap { display: inline-block; width: 1.6em; }
+  .np-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .np-chip { font-size: 11.5px; padding: 3px 9px; }
+  .np-chip.lit { color: rgb(var(--led-on)); }
+  .np-chip:disabled { opacity: .55; cursor: default; }
+  /* the steps: their mark in progress colours (never the profile's), the title, one grey line, what each holds */
+  .np-steps { padding-top: 6px; padding-bottom: 6px; }
+  .np-step { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; }
+  .np-step + .np-step { border-top: 1px solid rgba(255,255,255,.06); }
+  .np-mark { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box; font: 700 11px/1 var(--font); }
+  .np-step.s-now .np-mark { border: 2px solid rgb(var(--led-on)); color: rgb(var(--led-on)); }
+  .np-step.s-done .np-mark { background: #22c55e; color: rgba(0,0,0,.7); font-size: 11px; }
+  .np-step.s-held .np-mark { border: 1.5px solid #ffb24a; color: #ffb24a; }
+  .np-step.s-todo .np-mark { border: 1.5px solid rgba(154,154,160,.7); color: var(--muted); font-weight: 600; }
+  .np-st { display: grid; gap: 3px; min-width: 0; }
+  .np-title { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+  .np-title b { font-size: 13px; font-weight: 600; }
+  .np-note { font-size: 12px; color: #ffb24a; }
+  .np-sub { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .np-sub.np-small { font-size: 10.5px; }
+  .np-sub.np-caution { color: #ffb24a; }
+  .np-sub.np-ok { color: rgb(var(--led-on)); }
+  .np-sub .addr { display: inline; }
+  .np-keys { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+  .np-key.go, .np-create.go:not(:disabled) { color: rgb(var(--led-on)); }
+  .np-key.amber { color: #ffb24a; }
+  .np-create.primary { color: #fff; background: linear-gradient(180deg, #2f8cff, #0a64d6); }
+  .np-create:disabled { opacity: .5; cursor: default; }
+  .np-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: rgba(0,0,0,.12); border-top: 1px solid rgba(0,0,0,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); min-width: 0; }
+  .np-cancel { flex: none; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .np-hint { flex: 1; min-width: 0; font-size: 11.5px; color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-create { flex: none; }
+  .face-silver .np-menu { color: #1d1d1f; background: rgba(246,246,246,.98); box-shadow: 0 10px 30px rgba(0,0,0,.25), 0 0 0 .5px rgba(0,0,0,.2); }
+  .face-silver .np-mi:hover:not(:disabled) { color: #fff; }
+  .face-silver .np-step + .np-step { border-top-color: rgba(0,0,0,.08); }
+  .face-silver :is(.np-note, .np-sub.np-caution, .np .np-line.np-caution, .np-key.amber) { color: #a85f00; }
+  .face-silver .np-step.s-held .np-mark { border-color: #a85f00; color: #a85f00; }
+  .face-silver :is(.np-step.s-now .np-mark, .np-sub.np-ok, .np-key.go, .np-create.go:not(:disabled), .np-chip.lit, .np-well.green) { color: #11743a; border-color: #11743a; }
+</style>
