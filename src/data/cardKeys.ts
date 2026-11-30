@@ -2,7 +2,7 @@
 // one spec, so the page (AccountCard.astro) and the script that changes a card's state use the same markup.
 import { accounts, standby, offerOrder, rgbOf } from "./demo";
 import { chevronHTML } from "./chevron";
-import { emailHTML, emailsHTML, emailText, addressRowHTML, shortHTML } from "./emails";
+import { emailHTML, emailsHTML, emailText, addressRowHTML } from "./emails";
 import { SPLIT_WORDS } from "./split";
 
 type Acc = (typeof accounts)[number];
@@ -36,7 +36,7 @@ function switchMenuHTML(a: Acc) {
   const title = list.length ? `Switch ${a.name} to another account` : `Sign in to another account for ${a.name}`;   // words: SEO
   return `<span class="offer2 under"><button type="button" class="disp xs trustlike sw-acc orangek" data-switch-menu aria-haspopup="menu" aria-expanded="false" title="${title}">Switch&nbsp;account&nbsp;${chevronHTML}</button>` +
     `<span class="nmenu" role="menu" hidden>` +
-    `<div class="ni cur" role="menuitemradio" aria-checked="true"><span class="ck">✓</span><span class="nl">${shortHTML(a.email)}</span><span class="nd">${a.plan}</span></div>` +
+    `<div class="ni cur" role="menuitemradio" aria-checked="true"><span class="ck">✓</span><span class="nl">${emailHTML(a.email)}</span><span class="nd">${a.plan}</span></div>` +   // (AccountCard.tickedTitle: the address's words, "hidden address" while hidden)
     `<hr>${sb}${sb ? "<hr>" : ""}` +
     `<button type="button" role="menuitem" class="ni" data-card-signin-other="${a.id}"><span class="ck"></span><span class="nl">Sign in to another account…</span><span class="nd"></span></button>` +   // words: SEO
     `</span></span>`;
