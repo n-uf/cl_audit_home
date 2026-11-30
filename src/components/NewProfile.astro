@@ -314,7 +314,9 @@ import { colors } from "../data/prefs";
   @media (max-width: 520px) {
     .np .np-row { position: relative; }
     .np .np-pop { position: static; }
-    .np-menu { left: 0; right: 0; min-width: 0; max-width: none; }
+    .np .np-menu { left: 0; right: 0; min-width: 0; max-width: none; }   /* (.np: ahead of the menu's own rule below) */
+    .np .np-mi { white-space: normal; }   /* a long row wraps rather than being cut */
+    .np .np-gap { width: .8em; }
   }
   .np .np-line[hidden], .np [hidden] { display: none !important; }
   .np-field { text-align: left !important; width: min(220px, 100%) !important; }
