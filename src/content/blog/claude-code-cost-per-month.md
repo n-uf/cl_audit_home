@@ -83,7 +83,7 @@ Anthropic gives no message or token counts for any of this: its pages say how fa
 
 For teams, the page shows Standard seats at $20 per seat a month on an annual plan ($25 monthly) and Premium seats, with 5x the usage of Standard, at $100 ($125 monthly). Enterprise is $20 per seat a month plus usage billed at API rates, annual only. [Claude Max vs Pro](/blog/claude-max-vs-pro/) puts the two main personal plans side by side.
 
-Two questions come up with this one. For students, the pricing page lists an Education plan for institutions, with discounted rates for members, but it publishes no price and no individual student rate. For personal use, the plans above are the answer; there is no separate personal tier.
+Two questions come up often. For students, the pricing page lists an Education plan, sold to universities, with discounted rates for its members. It publishes no price and no individual student rate. For personal use, the plans above are the answer: the page shows no separate personal tier.
 
 ## What does Claude Code cost on the API?
 
@@ -104,7 +104,7 @@ Cache hits are the line that matters for Claude Code, because it re-sends your w
 
 This is the one real average Anthropic publishes. Its costs page says that across enterprise deployments the average cost is around $13 per developer per active day and $150 to $250 per developer per month, with costs below $30 per active day for 90% of users. To estimate your own team, it recommends starting with a small pilot group and using the tracking tools to set a baseline before a wider rollout.
 
-Read it as a spread, not a quote. The page's own first paragraph says costs vary widely, and an average over enterprise deployments says nothing about your codebase. Note too that this is the API-style figure. A person on a Pro or Max plan isn't charged it.
+Read it as a spread, not a quote. The page's own first paragraph says costs vary widely, and an average over enterprise deployments says nothing about your codebase. It's also the API-style figure: a person on a Pro or Max plan isn't charged it.
 
 ## What usage credits add
 
