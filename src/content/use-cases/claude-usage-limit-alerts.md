@@ -5,7 +5,7 @@ h1: "Claude usage limit notifications"
 mainKeyword: "claude usage limit notification"
 kind: use-case
 published: 2026-11-02
-updated: 2026-11-23
+updated: 2026-11-29
 author: n-uf
 order: 2
 takeaways:
@@ -69,6 +69,11 @@ sources:
     checked: 2026-11-23
     supports: "Both Dock menus (the Dock icon app's and the tile plug-in's) hold only the profile and its light, Claude window ▸, Quick chat, Refresh now, Dashboard and Profile settings…, since the Dock icon's panel shows the accounts, numbers and states; the full-limit line is not in them (cl_audit commit 3844813, 22 November 2026)."
     quote: "are short, since the Dock icon's own panel"
+  - title: "cl_audit README at v26.11.89 (n-uf): In the menu bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
+    checked: 2026-11-29
+    supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile."
+    quote: "off for the first profile and the default profile"
 related:
   - /
   - /use-cases/multiple-claude-accounts/
@@ -122,7 +127,7 @@ You'll see the same countdown in a few more places:
 - the details panel, which has the same box;
 - the launcher, next to the profile;
 - the Dock icon itself: the time in large figures, "5H FULL" under it, and a crimson frame;
-- the profile's menu bar icon, if you turned one on (profile settings ▸ Menu bar, off by default): the countdown beside the icon ("1h 42m"), or crimson only, as you choose;
+- the profile's menu bar icon, if it has one (profile settings ▸ Menu bar; off for the first profile, on for each one you add): the countdown beside the icon ("1h 42m"), or crimson only, as you choose;
 - the "Claude usage" widget (macOS 14 or later), which shows when a full limit is back.
 
 With nothing full, the cards look as usual. At the reset, the agent reads that profile again straight away and the card goes back to its normal layout.

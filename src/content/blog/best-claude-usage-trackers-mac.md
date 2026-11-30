@@ -5,7 +5,7 @@ h1: "Best Claude usage trackers for Mac (2026)"
 mainKeyword: "best claude usage tracker"
 kind: best-tools
 published: 2026-11-02
-updated: 2026-11-23
+updated: 2026-11-29
 author: n-uf
 takeaways:
   - "Which Claude usage tracker suits you depends on where you want to see your usage: the menu bar, the Dock, the terminal or the browser."
@@ -85,6 +85,11 @@ sources:
     checked: 2026-11-23
     supports: "26.11.22: account switching, import, export and Move to another Mac carry an Experimental warning (they can lose data, so use them for testing only); before account switching, import, restore, export or making the default profile runs, cl_audit asks you to confirm the risk of data loss."
     quote: "they can lose data, so use them for testing only"
+  - title: "cl_audit README at v26.11.89 (n-uf): In the menu bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
+    checked: 2026-11-29
+    supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile."
+    quote: "off for the first profile and the default profile"
 related:
   - /
   - /use-cases/multiple-claude-accounts/
@@ -130,7 +135,7 @@ The limits are read from Anthropic for each profile, with that profile's Claude 
 
 Where it isn't the pick:
 
-- It's still mainly a Dock app. A menu bar icon per profile is off by default ([how the menu bar icons work](/use-cases/claude-usage-menu-bar-mac/)), and the widget needs macOS 14 or later.
+- It's still mainly a Dock app. A menu bar icon per profile is off for the first profile and on for each one you add ([how the menu bar icons work](/use-cases/claude-usage-menu-bar-mac/)), and the widget needs macOS 14 or later.
 - It needs a Mac with Apple silicon and macOS 13 or later, plus Claude Code signed in for each profile. The Claude app is only needed for Claude windows.
 - An API-key profile has no limits to show.
 - It isn't signed with an Apple Developer ID yet, so the first time, macOS makes you click Open Anyway.
