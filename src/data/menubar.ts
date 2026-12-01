@@ -113,6 +113,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   const full = f ? `${f.name} full${f.other ? ` · ${f.other} too` : ""} · in ${countdownWords(f.left)}` : "";   // words: SEO (the app's, FullLimit.title)
   // the week at 95% or full, where Claude Code offers week resets (26.12.0, WeekReset.inMenu): "Use a week reset…" right
   // after the profile's row (its week line, Fable's and the credits), before the accounts
+  const waiting = menuWaitingHTML(id);
   const reset = !o.split && weekResetFor(id).inMenu
     ? `<button type="button" class="mbm-it" data-mbm="weekreset" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.menu}</button>` : "";
   // the profile's light before its name (26.11.81, ProfileLED), in its colour as set in Settings; a full limit at the
@@ -129,9 +130,11 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     creditsRowHTML(a) +
     (a.credits != null ? `<div class="mbm-sub credit">Using usage credits · $${a.credits.toFixed(2)} spent</div>` : "") +
     (o.split ? `<div class="mbm-split">${windowLineHTML(id)}</div>` : "") +
-    // Waiting on you (from the frozen sketch, data/waiting.ts): its rows under the profile's limits, at most 3
-    menuWaitingHTML(id) +
-    reset + `<hr>` + accountRows +
+    reset +
+    // Waiting on you (26.12.0, MenuBar.swift WaitingMenu.add, data/waiting.ts): after the row and "Use a week reset…", a
+    // separator, then its header and at most 3 rows, then "2 more"
+    (waiting ? `<hr>${waiting}` : "") +
+    `<hr>` + accountRows +
     // the actions, as the Dock icon's menu has them (DockTileMenu.actions): Claude window ▸ (Open while it's closed;
     // Show and Quit while it's open), Quick chat (cl_quick's: it opens cl_quick, here its site), Refresh now
     (o.win !== false ? `<button type="button" class="mbm-it" data-mbm="winsub" aria-expanded="false">Claude window<span class="chev">›</span></button>` +   // words: SEO (the app's)
