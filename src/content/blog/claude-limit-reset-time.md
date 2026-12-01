@@ -42,7 +42,7 @@ sources:
     checked: 2026-11-02
   - title: "What is a limit reset? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset"
-    checked: 2026-11-30
+    checked: 2026-12-01
   - title: "Use Claude Code with your Pro, Max, or Ultra plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
     checked: 2026-11-02
@@ -55,6 +55,9 @@ sources:
   - title: "Manage costs effectively, the /usage command (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
     checked: 2026-11-02
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Use a week reset"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
 related:
   - /use-cases/claude-usage-limit-alerts/
   - /blog/claude-usage-limits/
@@ -62,7 +65,7 @@ related:
 
 The Claude limit reset time depends on which limit stopped you. The 5-hour limit resets five hours after you send the first message of its period. The weekly limit resets at a fixed day and time that Anthropic assigns to your account, and that time doesn't move if you start using Claude late in the week or if your subscription began on a different day. Your own exact times are in Settings ▸ Usage in Claude, and in Claude Code with `/usage`.
 
-Everything below about how Claude behaves comes from Anthropic's help and docs pages, checked on 2 November 2026 (the limit-reset facts again on 30 November) and listed at the end. Where those pages don't say something, such as which weekday your weekly limit resets, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything below about how Claude behaves comes from Anthropic's help and docs pages, checked on 2 November 2026 (the limit-reset facts again on 1 December) and listed at the end. Where those pages don't say something, such as which weekday your weekly limit resets, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## When does the Claude limit reset? It depends on the limit
 
@@ -124,6 +127,10 @@ If your weekly limit seems to have reset early, check Settings ▸ Usage first. 
 Search for "Claude reset" and you may find something else: a limit reset, which Anthropic's help page says is given occasionally to eligible plans. Using one, with the "Reset for free" button in Settings ▸ Usage, refills your five-hour or weekly limit right away, or, for a Fable reset, gives back the weekly usage you spent on Fable models. The button isn't available in Claude Code in a terminal or IDE.
 
 It's a bonus, not a schedule. You can't count on one, and it doesn't change your normal Claude limit reset time: your weekly limit still resets on its usual day and time. {{live:/blog/claude-limit-reset-for-free/}}What each kind restores, where the button is and who gets one are in [Claude limit reset for free](/blog/claude-limit-reset-for-free/).{{/live}}
+
+Since 26.12.0 (1 December 2026), cl_audit offers a week reset from the Mac when your week runs low. The menu bar menu has **Use a week reset…** after the week line, from 95% of the week and while it's full. While the week is full, the profile's card has a green **USE RESET** key above Switch account, and the Dock panel has one in its keys row. Either opens Terminal in that profile's own Claude Code folder, where Claude Code shows the resets left and asks before using one. cl_audit doesn't count or use resets itself.
+
+You may not see the key. It shows only where Claude Code offers week resets on that folder, and according to cl_audit's changelog Claude Code offers them only once Claude turns the feature on for the account, so for most accounts it isn't there yet. Anthropic's help page on limit resets, checked on 1 December 2026, still says the "Reset for free" button isn't available in Claude Code in a terminal or IDE, and it doesn't describe this route. Settings ▸ Usage is where to look for what your account has.
 
 ## How to see your exact Claude limit reset time
 

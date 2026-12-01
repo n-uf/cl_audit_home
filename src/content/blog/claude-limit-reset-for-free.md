@@ -47,6 +47,9 @@ sources:
   - title: "cl_audit README, version 26.11.89 (n-uf/cl_audit): When a limit is full"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
     checked: 2026-11-30
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Use a week reset"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
 related:
   - /blog/claude-limit-reset-time/
   - /blog/claude-usage-limit-reached/
@@ -128,6 +131,8 @@ A limit reset is a bonus, not a plan. The button above is the only thing Anthrop
 
 ## See the restored limit in the Dock
 
-If you keep several Claude setups on one Mac, you may not know which of them has a reset waiting, and you'd have to open Settings ▸ Usage in each one. cl_audit, our free [Claude usage tracker](/) for macOS, doesn't read limit resets, so it can't tell you a reset is on offer. What it does show is the effect: it reads each profile's 5-hour and weekly limits from Anthropic with that profile's Claude Code sign-in, so a limit that has been refilled shows up as lower numbers on its next reading. **Refresh now** in a Dock icon's menu reads at once. When a limit is full, the card says when it's back, such as "back at 15:28".
+If you keep several Claude setups on one Mac, you may not know which of them has a reset waiting, and you'd have to open Settings ▸ Usage in each one. cl_audit, our free [Claude usage tracker](/) for macOS, doesn't count your resets and doesn't use them itself. What it always shows is the effect: it reads each profile's 5-hour and weekly limits from Anthropic with that profile's Claude Code sign-in, so a limit that has been refilled shows up as lower numbers on its next reading. **Refresh now** in a Dock icon's menu reads at once. When a limit is full, the card says when it's back, such as "back at 15:28".
+
+Since 26.12.0 it can also point you to a week reset through Claude Code. From 95% of the week, and while it's full, the menu bar menu has **Use a week reset…**; while the week is full the card has a green **USE RESET** key above Switch account. Either opens Terminal in that profile's own Claude Code folder, where Claude Code shows the resets left and asks before using one, and when Claude Code ends there cl_audit reads the profile's usage again at once. That's a different route from the button above, which Anthropic's help page says isn't available in Claude Code. The key shows only where Claude Code offers week resets on that folder, and according to cl_audit's changelog that happens only once Claude turns the feature on for the account, so for most accounts it isn't there yet.
 
 With alerts on, the background agent notifies you at a level you set and when a full limit resets; the page on [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) explains them. cl_audit needs Claude Code signed in for each profile.
