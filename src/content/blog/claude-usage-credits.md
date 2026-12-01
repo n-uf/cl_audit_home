@@ -208,11 +208,11 @@ Since 26.12.0 (1 December 2026), cl_audit draws usage credits as a third bar. Wh
 
 What it says depends on what Anthropic's usage reply gives:
 
-| Reply has | The bar says |
+| The reply has | The bar says |
 |---|---|
 | A cap and the amount spent | "$6.40 of $10", the bar filled to the share spent, and "this month" under it |
-| No cap | "$6.40 this month", with no bar |
-| A cap but no amount spent | "Cap $10" |
+| The amount spent, no cap | "$6.40 this month", with no bar |
+| A cap, but not the amount spent | "Cap $10" |
 | No amounts, or no currency | "On" |
 
 With a cap, the bar turns amber from 80% of it, and crimson once the cap is reached or the credits run out. cl_audit never makes an amount up. Credits read a while ago (the usual three missed reads) are drawn grey, as old numbers are. The menu bar icon and the Dock icon don't change.

@@ -110,7 +110,7 @@ The same agent sends three more kinds of alert.
 
 ## Claude Code waiting on you
 
-Limits aren't the only thing worth a notification. Since 26.12.0, cl_audit can also tell you when a Claude Code session on this Mac is waiting for you. It's called **Waiting on you**, and it's off until you turn it on in Settings ▸ the profile, one profile at a time.
+Since 26.12.0, cl_audit can also tell you when a Claude Code session on this Mac is waiting for you. It's called **Waiting on you**, and it's off until you turn it on in Settings ▸ the profile, one profile at a time.
 
 With it on, the profile's sessions that need your OK or an answer, or that have finished a turn, are listed under its usage. On the dashboard card it's one line under the bars, "› WAITING ON YOU", with the number of sessions that need you. A click opens up to three rows, each with the folder, the reason and how long it has waited. In the menu bar, a small amber count follows the profile's icon while something needs you, and the same rows sit in its menu under the Week line. A turn that ended shows as Finished, Paused (its background tasks are still running) or Stopped (it ended on an error), and those don't count as needing you.
 
