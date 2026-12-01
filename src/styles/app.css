@@ -2194,6 +2194,7 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
   .more-btn { min-width: 44px; }
   .disp.trustlike { min-height: 44px; }
   .acc-actions .disp.sw-acc.greenk { min-height: 44px; }   /* USE RESET, as tall as Switch account under it */
+  .wy-nav.pill.small, .wy-hb { min-width: 44px; min-height: 44px; }   /* Waiting on you's up and down keys and its line */
   .pill.small { height: 44px; }
   .wn-x { width: 44px; height: 44px; top: 0; right: 0; }
   /* a switch keeps its look; the press area grows around it */
