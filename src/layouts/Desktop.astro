@@ -249,12 +249,32 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
   };
   document.addEventListener("astro:page-load", initPin);
 
-  // An upright phone scrolls the page itself (app.css): the Overview's Dock slides away once the page is scrolled and
-  // comes back at the top, so nothing stays on the screen over the text.
+  // The Dock follows one rule at every size (app.css, "The Dock"): it shows on the Overview only, and there only while
+  // the page is scrolled to its top. It slides away once scrolled (> 40 px) and comes back at the top, so nothing stays
+  // on the screen over the text. What scrolls differs: an upright phone scrolls the page itself, a computer or tablet
+  // the window's own .content. (A phone on its side pins its head instead: .desk.pin hides the Dock.)
   const upright = matchMedia("(max-width: 600px)");
-  const dockAway = () => document.querySelector(".desk")?.classList.toggle("dock-away", upright.matches && window.scrollY > 40);
-  window.addEventListener("scroll", dockAway, { passive: true });
+  const roomy = matchMedia("(min-width: 601px) and (min-height: 501px)");
+  const dockAway = () => {
+    const desk = document.querySelector(".desk");
+    if (!desk) return;
+    const y = upright.matches ? window.scrollY : roomy.matches ? (desk.querySelector(".content")?.scrollTop ?? 0) : 0;
+    // keyboard focus in the Dock keeps it on the screen
+    const held = !!document.querySelector(".dock-bar :focus-visible");
+    desk.classList.toggle("dock-away", y > 40 && !held);
+  };
+  // scroll doesn't bubble, so one capturing listener on the document hears the page and every page's .content, and
+  // needs no re-attaching after the ClientRouter swaps the page
+  document.addEventListener("scroll", (e) => {
+    const t = e.target as Element | Document;
+    if (t === document || (t as Element).classList?.contains("content")) dockAway();
+  }, { capture: true, passive: true });
   document.addEventListener("astro:page-load", dockAway);
+  upright.addEventListener("change", dockAway);
+  roomy.addEventListener("change", dockAway);
+  // a key reached with the keyboard while the Dock is away brings it back; leaving it lets it slide away again
+  document.addEventListener("focusin", (e) => { if ((e.target as Element).closest?.(".dock-bar")) dockAway(); });
+  document.addEventListener("focusout", (e) => { if ((e.target as Element).closest?.(".dock-bar")) setTimeout(dockAway); });
 
   // The menu bar clock, like the Mac's.
   const tick = () => {
