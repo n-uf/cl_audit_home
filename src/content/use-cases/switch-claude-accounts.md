@@ -307,7 +307,7 @@ You can also switch without the Switch page: run `claude auth login` yourself fo
 
 ## What the card says when it shows no numbers
 
-A profile's card shows numbers when cl_audit can read the sign-in of Claude Code in Terminal, on the profile's folder. When it can't, the card shows a bold heading about Terminal's sign-in and one sentence on what to do. Red means the sign-in is gone or on an account the profile doesn't know. Amber means it can't be read yet, or a switch is under way. The Claude app and Terminal on different accounts is amber too, with numbers. With **Show emails** off in General settings, as on a fresh install and in the site's [demo](/settings/), addresses in menus and sentences read "hidden address". The examples and pictures on this page spell them out as they read with it on.
+A profile's card shows numbers when cl_audit can read the sign-in of Claude Code in Terminal, on the profile's folder. When it can't, the card shows a bold heading about Terminal's sign-in and one sentence on what to do. Red means the sign-in is gone or on an account the profile doesn't know. Amber means it can't be read yet, or a switch is under way. The Claude app and Terminal on different accounts is amber too, with numbers. With **Show emails** off in General settings, as on a fresh install, addresses in menus and sentences read "hidden address". The site's [demo](/settings/) starts with it on, so its addresses show; the switch is in General ▸ Privacy. The examples and pictures on this page spell them out as they read with it on.
 
 ### The Claude app and Terminal on different accounts
 
