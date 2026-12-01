@@ -1,4 +1,4 @@
-// The Credits bar (cl_audit, CHANGELOG "Unreleased", for 26.11.90): while usage credits are on for an account, a third
+// The Credits bar (cl_audit, CHANGELOG 26.12.0): while usage credits are on for an account, a third
 // bar under the 5-hour and the week on the card and in the Dock panel, and a third row in the menu bar menu. The rule
 // and the words are the app's Credits.bar and CreditsBar (Sources/Credits.swift), so the demo draws every case the app
 // does; the demo's own figures are in data/demo.ts (`creditsOn`).

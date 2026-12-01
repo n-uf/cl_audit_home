@@ -323,7 +323,7 @@ export function initCards() {
         showWhatNow("Refresh now", "", "Reads every profile's usage again now. It doesn't use any of your limits. This is a demo, so nothing is read.");   // words: SEO
         return;
       }
-      // Use reset (the card's key and the Dock panel's, 26.11.90): Claude Code's /limit-reset weekly in Terminal
+      // Use reset (the card's key and the Dock panel's, 26.12.0): Claude Code's /limit-reset weekly in Terminal
       if ((b = t.closest("[data-week-reset]"))) {
         const acc = accounts.find((x) => x.id === b!.dataset.weekReset)!;
         showWhatNow(WEEK_RESET_WORDS.key, "", weekResetNote(acc.dir));

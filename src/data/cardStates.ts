@@ -12,7 +12,7 @@ type Acc = (typeof accounts)[number];
 // (Not here: the split by hand, which keeps its numbers since the two-names sketch: data/split.ts and the row's Split key.
 // Gone: "Another profile's account" and its signed-out twin; since cl_audit 8b67a4e an account may be in use in several
 // profiles, so there is no clash, only Settings' amber shared note.)
-// (26.11.90: the demo row also has states WITH numbers, which change the profile's own figures (`figures`, demo.ts
+// (26.12.0: the demo row also has states WITH numbers, which change the profile's own figures (`figures`, demo.ts
 // setFigures) on its card, its menu bar menu and its Dock panels: Credits on, Week full.)
 export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "weekfull";
 export type CardState = {
@@ -102,7 +102,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
     keys: usualKeys,
     line: "Numbers held back. Terminal's account isn't fully known yet.",   // words: SEO (v26.11.89, AccountResolver.seatUnknownWords)
   },
-  // 26.11.90 (Credits.bar): usage credits on with a spending cap, $6.40 of $10 spent this month: the Credits bar, third
+  // 26.12.0 (Credits.bar): usage credits on with a spending cap, $6.40 of $10 spent this month: the Credits bar, third
   // under the 5-hour and the week, filled to 64% in green ("this month" under it), and its row in the menu bar menu. Not
   // being spent (no limit is full), so no "Using usage credits" line
   credits: {
@@ -113,7 +113,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
     keys: usualKeys,
     figures: { creditsOn: { enabled: true, used: 6.4, cap: 10, currency: "USD" } },
   },
-  // 26.11.90 (WeekReset.swift): the week full, back in a day, on a folder where Claude Code offers week resets: the card's
+  // 26.12.0 (WeekReset.swift): the week full, back in a day, on a folder where Claude Code offers week resets: the card's
   // full box with the green USE RESET key above Switch account, the Dock panel's Use reset key, and the menu bar menu's
   // "Use a week reset…" after the week line. (Claude Code offers them only once Claude turns the feature on for the
   // account, so for most accounts none of this shows yet: the key's note says so.) The Dock icon's picture stays the

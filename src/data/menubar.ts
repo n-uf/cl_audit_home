@@ -62,7 +62,7 @@ export const lane: [string, number | null, number | null, string | undefined][] 
   ["at limit", 88, 72, undefined], ["full", 100, 64, "1h 42m"],
 ];
 
-/** The Credits row (26.11.90, MenuBarRow): the third row while credits are on, in the limits' own columns: "Credits", the
+/** The Credits row (26.12.0, MenuBarRow): the third row while credits are on, in the limits' own columns: "Credits", the
  *  bar in their bar column (an empty column without a cap), then the value across the percent and reset columns in the
  *  level's colour, the period after it in the reset words' grey ("$6.40 of $10 this month"). The period is dropped when it
  *  doesn't fit (fitMenuCredits, once the menu is on the page); "$6.40 this month", "Cap $10" or "On" stand alone. */
@@ -111,7 +111,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // says it; none in the split (Terminal's sample figures aren't full)
   const f = o.split ? null : fullLimit(id);
   const full = f ? `${f.name} full${f.other ? ` · ${f.other} too` : ""} · in ${countdownWords(f.left)}` : "";   // words: SEO (the app's, FullLimit.title)
-  // the week at 95% or full, where Claude Code offers week resets (26.11.90, WeekReset.inMenu): "Use a week reset…" right
+  // the week at 95% or full, where Claude Code offers week resets (26.12.0, WeekReset.inMenu): "Use a week reset…" right
   // after the profile's row (its week line, Fable's and the credits), before the accounts
   const reset = !o.split && weekResetFor(id).inMenu
     ? `<button type="button" class="mbm-it" data-mbm="weekreset" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.menu}</button>` : "";

@@ -40,7 +40,7 @@ export function creditsHTML(id: AccountId) {
   const a = accounts.find((x) => x.id === id)!;
   return a.credits == null ? "" : `<div class="credits-line"><span class="disp"><span class="a">Using usage credits</span> <em>· $${a.credits.toFixed(2)} spent</em></span></div>`;
 }
-/** The Credits bar (26.11.90, CreditsBarView): the third under the 5-hour and the week on the card and in the Dock panels,
+/** The Credits bar (26.12.0, CreditsBarView): the third under the 5-hour and the week on the card and in the Dock panels,
  *  in every design drawn as the glow bars draw a limit: "Credits" and the value on one line (the percent's size, in the
  *  level's colour), the bar when there is a cap, the period under it. Only while credits are on (or ran out); the
  *  "Using usage credits" line, under it, stays as it was. */
@@ -219,7 +219,7 @@ export function detailsHTML(id: AccountId, design: Design, opts: { name?: string
   const keys = `<div class="acc-actions pn-keys">${win}` +
     (split ? `<button type="button" class="pill small" data-details-signin="${id}" title="Sign Terminal in to the Claude app's account">${SPLIT_WORDS.panelKey}</button>` : "") +   // words: SEO (v26.11.88)
     `<a class="pill small" href="/dashboard/">Dashboard</a>` +
-    // the week full (26.11.90, Details.swift): Use reset, Claude Code's /limit-reset weekly in Terminal, a compact green key
+    // the week full (26.12.0, Details.swift): Use reset, Claude Code's /limit-reset weekly in Terminal, a compact green key
     (!split && weekResetFor(id).asKey ? `<button type="button" class="pill small greenk" data-week-reset="${id}" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.key}</button>` : "") +
     `<span class="spacer"></span>` +
     `<a class="pill small pn-gear" href="/settings/" data-profile-settings="${id}" title="Settings…" aria-label="Profile settings">⚙︎</a></div>`;
