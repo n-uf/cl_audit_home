@@ -3,7 +3,8 @@
 // 5-hour inside), Ring + number, Number (the fuller limit), Two numbers. Colours: the level colours, System (the menu
 // bar's own colour), Accent (the Mac's accent colour) or the profile's colour. A full limit shows the countdown beside
 // the icon ("1h 42m"), or only turns red; in System it's never red (the countdown shows it).
-import { accounts, standby, offerOrder, type AccountId } from "./demo";
+import { accounts, standby, offerOrder, type AccountId, type CreditsOn } from "./demo";
+import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
 import { backWords, countdownWords, fableShown } from "./panelView";
 import { addressRowHTML, shortText } from "./emails";
 import { TERMINAL, SPLIT_WORDS, windowLineHTML } from "./split";
@@ -58,13 +59,33 @@ export const lane: [string, number | null, number | null, string | undefined][] 
   ["at limit", 88, 72, undefined], ["full", 100, 64, "1h 42m"],
 ];
 
+/** The Credits row (26.11.90, MenuBarRow): the third row while credits are on, in the limits' own columns: "Credits", the
+ *  bar in their bar column (an empty column without a cap), then the value across the percent and reset columns in the
+ *  level's colour, the period after it in the reset words' grey ("$6.40 of $10 this month"). The period is dropped when it
+ *  doesn't fit (fitMenuCredits, once the menu is on the page); "$6.40 this month", "Cap $10" or "On" stand alone. */
+function creditsRowHTML(a: { creditsOn: CreditsOn | null }) {
+  const b = creditsBar(a.creditsOn);
+  if (!b) return "";
+  const c = creditsColor(b, !!a.creditsOn?.old);
+  return `<div class="mbm-row mbm-credits" title="${CREDITS_WORDS.help}"><span>${CREDITS_WORDS.title}</span>` +
+    `<span class="mbm-bar${b.percent == null ? " none" : ""}">${b.percent == null ? "" : `<i style="width:${b.percent}%;background:${c}"></i>`}</span>` +
+    `<span class="mbm-cv"><b style="color:${c}">${b.value}</b>${b.period ? `<span class="mbm-when"> ${b.period}</span>` : ""}</span></div>`;
+}
+/** Drops the Credits row's period where the value and it don't fit their columns (ViewThatFits in MenuBarRow). */
+export function fitMenuCredits(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>(".mbm-credits .mbm-cv").forEach((v) => {
+    v.classList.remove("short");
+    if (v.scrollWidth > v.clientWidth + 1) v.classList.add("short");
+  });
+}
+
 /** The profile's own menu, opened from its menu bar icon (26.11.88, MenuBar.swift): its row (name, the account in use,
  *  the limits), then the accounts and the actions, as the Dock icon's menu has them. `open`: its Claude window is open;
  *  `win`: the profile has one (Claude window on); `split`: the split by hand (data/split.ts). */
 export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?: boolean; split?: boolean } = {}) {
   const a0 = accounts.find((x) => x.id === id)!;
   // in the split the numbers are Terminal's account's (the sample figures), read through Terminal's sign-in
-  const a = o.split ? { ...a0, five: 34, week: 61, fiveLeftMin: 192, weekLeftMin: 3 * 1440, credits: null } : a0;
+  const a = o.split ? { ...a0, five: 34, week: 61, fiveLeftMin: 192, weekLeftMin: 3 * 1440, credits: null, creditsOn: null } : a0;
   // a limit's line (MenuBarRow): its name, its bar, its share and when it resets, "in 1h 42m", or "back at 15:28" when full
   const row = (n: string, p: number, minLeft: number) =>
     `<div class="mbm-row"><span>${n}</span><span class="mbm-bar"><i style="width:${Math.min(100, p)}%;background:${level(p)}"></i></span><b style="color:${level(p)}">${p}%</b>` +
@@ -95,6 +116,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     row("5-hour", a.five, a.fiveLeftMin) +
     row("Week", a.week, a.weekLeftMin) +
     (fableShown(id) ? row("Fable", a.fable!, a.fableLeftMin) : "") +
+    creditsRowHTML(a) +
     (a.credits != null ? `<div class="mbm-sub credit">Using usage credits · $${a.credits.toFixed(2)} spent</div>` : "") +
     (o.split ? `<div class="mbm-split">${windowLineHTML(id)}</div>` : "") +
     `<hr>` + accountRows +

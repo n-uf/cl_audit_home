@@ -1526,6 +1526,12 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 /* usage credits, while a profile spends them: one display line under the limits */
 .credits-line { margin-top: 8px; }
 .credits-line .disp { max-width: 100%; }
+/* the Credits bar (26.11.90, CreditsBarView): the third under the 5-hour and the week while credits are on, in every
+   design drawn as a glow bar: "Credits" and the value on one line, the bar (with a cap), the period under it */
+.credits-bar { margin-top: 8px; gap: 4px; }
+.credits-bar.large { margin-top: 10px; }
+.credits-bar .pn-row .pn-pct { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.credits-bar > .pn-sub { font-size: 11px; }
 
 /* A profile's menu bar icon (data/menubar.ts draws it): label, then the drawing, then the countdown while full */
 .mbg { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/1 var(--font); white-space: nowrap; }
@@ -1577,6 +1583,12 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 .mbm-sub { padding: 1px 8px 3px; font-size: 11px; opacity: .65; }
 .mbm-sub.credit { color: #f59e0b; opacity: 1; }
 .face-silver .mbm-sub.credit { color: #8a4f00; }
+/* the Credits row (26.11.90): the bar in the limits' bar column (none without a cap), the value across the percent and
+   reset columns; the period after it goes when it doesn't fit (.short, fitMenuCredits) */
+.mbm-bar.none { background: none; }
+.mbm-credits .mbm-cv { grid-column: span 2; min-width: 0; overflow: hidden; white-space: nowrap; }
+.mbm-credits .mbm-cv b { text-align: left; }
+.mbm-credits .mbm-cv.short .mbm-when { display: none; }
 .mb-menu hr { border: 0; border-top: 1px solid rgba(127,127,127,.3); margin: 5px 4px; }
 .mbm-it { display: block; width: 100%; padding: 3px 8px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: default; }
 .mbm-it:hover { background: #0a64d6; color: #fff; }
