@@ -1587,7 +1587,7 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
    reset columns; the period after it goes when it doesn't fit (.short, fitMenuCredits) */
 .mbm-bar.none { background: none; }
 .mbm-credits .mbm-cv { grid-column: span 2; min-width: 0; overflow: hidden; white-space: nowrap; }
-.mbm-credits .mbm-cv b { text-align: left; }
+.mbm-credits .mbm-cv b { text-align: left; font: 600 11px var(--font); font-variant-numeric: tabular-nums; }   /* the app's: semibold, monospaced digits */
 .mbm-credits .mbm-cv.short .mbm-when { display: none; }
 .mb-menu hr { border: 0; border-top: 1px solid rgba(127,127,127,.3); margin: 5px 4px; }
 .mbm-it { display: block; width: 100%; padding: 3px 8px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: default; }
