@@ -6,7 +6,7 @@ mainKeyword: "claude max multiple accounts"
 kind: what-is
 published: 2026-12-01
 updated: 2026-12-01
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "Anthropic's Max page gives each Max plan five times Pro's usage every five hours and every week. It says nothing about holding more than one Max plan or about combining their limits (checked 20 November 2026)."

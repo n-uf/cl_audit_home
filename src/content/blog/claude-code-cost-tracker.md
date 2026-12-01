@@ -6,7 +6,7 @@ mainKeyword: "claude code cost tracker"
 kind: how-to
 published: 2026-12-01
 updated: 2026-12-01
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "On a Pro, Max or Ultra plan your Claude Code use is included in the subscription, so any dollar figure is an estimate at API list prices, not your bill."
