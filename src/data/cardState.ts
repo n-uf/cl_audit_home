@@ -5,7 +5,7 @@
 // icon starts, and so on. The state lives on window, so it survives page changes (not a reload).
 // The dashboard's "Demo: other states" keys put one card (demoProfile) into a state with no numbers (cardStates.ts) and
 // back: its usage slot, keys row, plan badge and account line change, nothing else.
-import { accounts, type AccountId } from "./demo";
+import { accounts, setFigures, type AccountId } from "./demo";
 import { loadPrefs, fillCardLimits } from "./prefs";
 import { fullLimit } from "./panelView";
 import { showWhatNow } from "./whatNow";
@@ -140,7 +140,8 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   const key = split ? "split" : document.querySelector("[data-card-demo]") ? shown[a.id] ?? "" : "";
   if ((card.dataset.cardStateKey ?? "") === key) return;
   card.dataset.cardStateKey = key;
-  const st = key && key !== "split" ? cardStates[key] : undefined, full = !split && !!fullLimit(a.id);
+  // a state with numbers (its `figures`, already put on the profile by renderCards) draws the card as its own
+  const st = key && key !== "split" && !cardStates[key].figures ? cardStates[key] : undefined, full = !split && !!fullLimit(a.id);
   // a state with a line (Held back) has no notice: its limits stay, with no numbers, and the line goes under the account
   const notice = st && !st.line ? st : undefined, held = !!st?.line;
   const msg = card.querySelector<HTMLElement>("[data-card-msg]")!;
@@ -174,6 +175,14 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
 
 export function renderCards() {
   const root = document.documentElement;
+  // a demo state with numbers puts its figures on the profile while the dashboard (the page with the demo row) shows it,
+  // so its menu bar icon and menu and its Dock panels draw them too; elsewhere the profile has its own
+  const figKey = document.querySelector("[data-card-demo]") ? shown[demoProfile] ?? "" : "";
+  if (setFigures(demoProfile, (figKey && cardStates[figKey].figures) || null)) {
+    w.clMenuBar?.();
+    // a card whose figures changed in its state's place draws again (its key may be the same: "")
+    document.querySelectorAll<HTMLElement>(`.acc[data-account="${demoProfile}"]`).forEach((c) => delete c.dataset.cardStateKey);
+  }
   for (const a of accounts) {
     const s = state[a.id];
     root.classList.toggle(`win-${a.id}`, s.win && !s.winBusy);

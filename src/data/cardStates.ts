@@ -12,8 +12,13 @@ type Acc = (typeof accounts)[number];
 // (Not here: the split by hand, which keeps its numbers since the two-names sketch: data/split.ts and the row's Split key.
 // Gone: "Another profile's account" and its signed-out twin; since cl_audit 8b67a4e an account may be in use in several
 // profiles, so there is no clash, only Settings' amber shared note.)
-export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held";
+// (26.11.90: the demo row also has states WITH numbers, which change the profile's own figures (`figures`, demo.ts
+// setFigures) on its card, its menu bar menu and its Dock panels: Credits on.)
+export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits";
 export type CardState = {
+  /** A state with numbers: the profile's figures as it has them (its own otherwise). The card keeps its numbers, keys
+   *  and plan badge as those figures make them; heading, sentence and keys are not used. */
+  figures?: Partial<Acc>;
   label: string;                 // the demo row's key
   tone: "red" | "amber" | "";    // the plan badge takes it ("": its usual colour)
   out?: boolean;                 // signed out or expired: the account line gets a red lamp and a red address
@@ -96,6 +101,17 @@ export const cardStates: Record<CardStateKey, CardState> = {
     sentence: () => "",
     keys: usualKeys,
     line: "Numbers held back. Terminal's account isn't fully known yet.",   // words: SEO (v26.11.89, AccountResolver.seatUnknownWords)
+  },
+  // 26.11.90 (Credits.bar): usage credits on with a spending cap, $6.40 of $10 spent this month: the Credits bar, third
+  // under the 5-hour and the week, filled to 64% in green ("this month" under it), and its row in the menu bar menu. Not
+  // being spent (no limit is full), so no "Using usage credits" line
+  credits: {
+    label: "Credits on",   // (the demo row's key: a label of the site's)
+    tone: "",
+    heading: () => "",
+    sentence: () => "",
+    keys: usualKeys,
+    figures: { creditsOn: { enabled: true, used: 6.4, cap: 10, currency: "USD" } },
   },
 };
 

@@ -54,6 +54,24 @@ export const accounts = [
     fable: null as number | null, fableLeftMin: 0, credits: null as number | null, creditsOn: null as CreditsOn | null },
 ];
 
+type Acc = (typeof accounts)[number];
+/** The demo states with numbers (data/cardStates.ts, a state's `figures`: Credits on, Week full) change a profile's own
+ *  figures, so its card, its menu bar menu and its Dock panels all draw them, from these same objects. The profile's
+ *  figures as built are kept, and each change starts from them. */
+const builtFigures = accounts.map((a) => ({ ...a }));
+const figuresNow: Partial<Record<AccountId, string>> = {};
+/** Puts a profile's figures as a demo state has them (`patch`), or back as built (null); true when anything changed. */
+export function setFigures(id: AccountId, patch: Partial<Acc> | null) {
+  const stamp = patch ? JSON.stringify(patch) : "";
+  if ((figuresNow[id] ?? "") === stamp) return false;
+  const i = accounts.findIndex((a) => a.id === id);
+  Object.assign(accounts[i], builtFigures[i], patch ?? {});
+  figuresNow[id] = stamp;
+  return true;
+}
+/** What a profile's figures are now ("" as built): what's drawn from them is drawn again when it changes. */
+export const figuresStamp = (id: AccountId) => figuresNow[id] ?? "";
+
 // ── a small seeded random generator (mulberry32) ──────────────────────
 function rng(seed: number) {
   return () => {

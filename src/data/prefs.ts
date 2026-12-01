@@ -2,7 +2,7 @@
 // to the visitor). Applied on every page: icon style and colour (Dock, cards, strip, launcher), profile colour, the card style, the
 // Claude open dot, how long a Dock click shows the usage before opening Claude, and what a profile includes
 // (Usage in the Dock, Claude window).
-import { accounts, rgbOf, type AccountId } from "./demo";
+import { accounts, rgbOf, figuresStamp, type AccountId } from "./demo";
 import { limitsHTML, backWords, creditsHTML, creditsBarHTML, cardLimitsLabel, type Design } from "./panelView";
 import { isSplit } from "./split";
 import manifest from "./icon-manifest.json";   // written by scripts/render-icons.sh
@@ -177,7 +177,8 @@ export function fillCardLimits(p = loadPrefs()) {
   document.querySelectorAll<HTMLElement>("[data-card-limits]").forEach((el) => {
     // data-none: the card's numbers are held back (cardState.ts, the "Held back" state): the limits with no numbers
     const id = el.dataset.cardLimits as AccountId, split = isSplit(id), none = el.hasAttribute("data-none");
-    const key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}`;
+    // (a demo state with numbers changes the figures themselves: figuresStamp)
+    const key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}:${figuresStamp(id)}`;
     if (el.dataset.design === key) return;
     el.dataset.design = key;
     el.innerHTML = split ? limitsHTML("sample", design, false) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false) + creditsBarHTML(id) + creditsHTML(id);
