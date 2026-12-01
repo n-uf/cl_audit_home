@@ -2169,7 +2169,7 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
   .more-btn { min-width: 44px; }
   .disp.trustlike { min-height: 44px; }
   .acc-actions .disp.sw-acc.greenk { min-height: 44px; }   /* USE RESET, as tall as Switch account under it */
-  .wy-nav.pill.small, .wy-hb.wy-hb { min-width: 44px; min-height: 44px; }   /* Waiting on you's up and down keys and its line (.wy-hb twice: it outranks the line's own 22 px rule below) */
+  .wy-nav.wy-nav, .wy-hb.wy-hb { min-width: 44px; min-height: 44px; }   /* Waiting on you's up and down keys and its line (.wy-hb twice: it outranks the line's own 22 px rule below) */
   .pill.small { height: 44px; }
   .wn-x { width: 44px; height: 44px; top: 0; right: 0; }
   /* a switch keeps its look; the press area grows around it */
@@ -2179,68 +2179,68 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
   input, select, textarea { font-size: 16px; }
 }
 
-/* ── Waiting on you: from the frozen sketch (cl_audit docs/design/waiting-on-you-sketch.html, c96ac185); re-check against
-   the code once it lands on main. Every piece is drawn by data/waiting.ts (WAITING_ON_YOU). ──────────────────────────── */
-/* the card's part, under the bars: one line (chevron, title, count), open a window of at most 3 rows; a fade at an edge
-   says there's more that way */
+/* ── Waiting on you, as cl_audit 26.12.0 draws it (WaitingViews.swift). Every piece is drawn by data/waiting.ts
+   (WAITING_ON_YOU). ──────────────────────────────────────────────────────────────────────────────────────────────── */
+/* the card's part, under the bars: one line (chevron, title, count, no hairline), open a window of at most 3 rows; a
+   fade at an edge says there's more that way */
 .wy-slot[hidden] { display: none; }
 .wy { display: grid; grid-template-columns: minmax(0, 1fr); margin: 12px 0 2px; contain: inline-size; }
-.wy-h { display: flex; align-items: center; gap: 7px; min-height: 22px; white-space: nowrap; margin: 0 0 2px; }
-.wy-c .wy-h { margin: 0; }
-.wy-hb { display: inline-flex; align-items: center; gap: 7px; min-height: 22px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.wy-h { display: flex; align-items: center; gap: 6px; min-height: 18px; white-space: nowrap; }
+.wy-hb { display: inline-flex; align-items: center; gap: 6px; min-height: 18px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .wy-t { font: 600 9.5px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.5); }
 .wy-chev { font-style: normal; display: inline-block; width: 9px; color: rgba(255,255,255,.5); font-size: 13px; line-height: 1; transition: transform .15s; }
 .wy-chev.open { transform: rotate(90deg); }
-.wy-rule { flex: 1; min-width: 10px; height: 1px; background: rgba(0,0,0,.5); box-shadow: 0 1px rgba(255,255,255,.05); }
-.wy-n { box-sizing: border-box; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center; font: 600 10px/16px var(--font); letter-spacing: 0; color: #1b1206; background: #f5b54a; box-shadow: 0 0 6px rgba(245,158,11,.4); }
-.wy-r { display: grid; grid-template-columns: 7px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 24px; font-size: 12px; border-top: 1px solid rgba(0,0,0,.35); box-shadow: inset 0 1px rgba(255,255,255,.03); }
-.wy-h + .wy-r, .wy-win .wy-r:first-child, .wy-subm .wy-r:first-child { border-top: 0; box-shadow: none; }
-.wy-l { width: 7px; height: 7px; border-radius: 50%; }
-.wy-l.amb { background: #f5b54a; box-shadow: 0 0 5px rgba(245,158,11,.8); }
-.wy-l.grn { background: rgb(var(--led-on)); box-shadow: 0 0 5px rgba(var(--led-on), .7); }
-.wy-f { font-weight: 600; color: #ececee; overflow-wrap: anywhere; }
-.wy-w { color: #f5c97a; }
+.wy-sp { flex: 1; min-width: 4px; }
+/* the count: amber with dark figures (WaitingBadge: Painter.amber, 0x2a1600) */
+.wy-n { box-sizing: border-box; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center; font: 700 10px/15px var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; color: #2a1600; background: #f59e0b; }
+/* a row (WaitingRowView): the folder, the reason right after it (amber while it needs you), the age at the right; 20 px */
+.wy-r { display: flex; align-items: center; gap: 8px; height: 20px; font-size: 12px; white-space: nowrap; }
+.wy-f { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 600; color: #ececee; }
+.wy-w { flex: none; font-size: 11.5px; color: #f5b54a; }
 .wy-r.done .wy-w { color: var(--muted); }
-.wy-a { min-width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wy-a { flex: none; margin-left: auto; padding-left: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .wy-pos { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.wy-nav.pill.small { display: inline-grid; place-items: center; width: 22px; height: 18px; padding: 0; border-radius: 3px; font-size: 10px; letter-spacing: 0; }
-.wy-nav.pill.small[disabled] { opacity: .4; cursor: default; filter: none; }
-.wy-win { position: relative; display: grid; }
+/* the up and down keys: small, the header line's height, never a full-size key */
+.wy-nav { display: inline-grid; place-items: center; width: 18px; height: 14px; padding: 0; border: 0; border-radius: 3.5px; color: var(--soft); background: rgba(236,236,238,.12); cursor: pointer; }
+.wy-nav[disabled] { opacity: .35; cursor: default; }
+.wy-nav svg { width: 8px; height: 8px; }
+.wy-win { position: relative; display: grid; margin-top: 4px; padding-left: 14px; }
 .wy-win.above { -webkit-mask-image: linear-gradient(180deg, transparent, #000 14px); mask-image: linear-gradient(180deg, transparent, #000 14px); }
 .wy-win.below { -webkit-mask-image: linear-gradient(0deg, transparent, #000 14px); mask-image: linear-gradient(0deg, transparent, #000 14px); }
 .wy-win.above.below { -webkit-mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
 .face-silver :is(.wy-t, .wy-chev) { color: rgba(30,32,34,.6); }
-.face-silver .wy-rule { background: rgba(0,0,0,.28); box-shadow: 0 1px 0 rgba(255,255,255,.55); }
 .face-silver .wy-f { color: #1d1d1f; }
 .face-silver .wy-w { color: #8a5200; }
-.face-silver .wy-r { border-top-color: rgba(0,0,0,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
-/* the menu bar menu: the rows under the profile's limits, then "2 more ›" opening the rest under it */
-.mb-menu .wy-menu { margin: 6px 0 2px; padding: 0 8px; }
-.wy-menu .wy-t { color: inherit; opacity: .55; }
-.wy-menu .wy-rule { background: rgba(127,127,127,.3); box-shadow: none; }
-.wy-menu .wy-f { color: inherit; }
-.wy-menu .wy-r { border-top-color: rgba(127,127,127,.18); box-shadow: none; }
-.wy-menu .mbm-it.wy-more { margin: 2px -8px 0; width: calc(100% + 16px); }
+.face-silver .wy-nav { color: #1d1d1f; background: rgba(0,0,0,.1); }
+/* the menu bar menu: after a separator, the header and the rows, then "2 more ›" opening the rest under it */
+.mb-menu .wy-menu { margin: 2px 0; padding: 0 8px; }
+.wy-menu .wy-t { color: inherit; opacity: .55; letter-spacing: .14em; }
+.wy-menu .wy-f { color: inherit; font-weight: 500; }
+.wy-menu .wy-w { color: #f59e0b; }
+.wy-menu .wy-r.done .wy-w, .wy-menu .wy-a { color: inherit; opacity: .6; }
+.wy-menu .mbm-it.wy-more { margin: 0 -8px; width: calc(100% + 16px); }
 .face-silver .wy-menu .wy-w { color: #8a5200; }
-/* the small amber count after a profile's menu bar icon while something needs you */
-.mb-c { box-sizing: border-box; min-width: 13px; margin-left: 2px; padding: 0 3px; border-radius: 7px; text-align: center; font: 700 9.5px/13px var(--font); color: #1b1206; background: #f5b54a; }
+/* the small amber count after a profile's menu bar icon while something needs you (MenuBarGlyph's badge) */
+.mb-c { box-sizing: border-box; min-width: 14px; margin-left: 4px; padding: 0 4px; border-radius: 7px; text-align: center; font: 700 9.5px/14px var(--font); color: #2a1600; background: #f59e0b; }
 /* Settings ▸ the profile: the card folded to one line (chevron, title, its state after the rule), open in place */
 .c-wy h4.wy-fold { cursor: pointer; }
 .c-wy h4.wy-fold::after { order: 2; }
 .c-wy h4 .st { order: 3; font: 400 12px var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .wy-foldb { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .card.c-wy.folded h4 { margin: 0; }
-.g-note.sub.wy-amb { color: #f2c77a; }
-.face-silver .g-note.sub.wy-amb { color: #8a5200; }
+.g-note.sub.wy-amb, .c-wy h4 .st.wy-amb { color: #f2c77a; }
+.face-silver :is(.g-note.sub.wy-amb, .c-wy h4 .st.wy-amb) { color: #8a5200; }
 .g-note.sub.wy-hint { margin: 6px 0 0; padding-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--faint); border-top: 1px solid rgba(0,0,0,.45); box-shadow: inset 0 1px rgba(255,255,255,.035); }
 @media (max-width: 480px) {
   .settings .c-wy .wy-seg { flex-wrap: wrap; padding: 6px 0; }
   .settings .c-wy .wy-seg > .switch { flex-basis: 100%; }
 }
 /* the sheet: two sentences, a collapsed Details, Cancel and Allow (or Close) */
-.wy-sheet .wy-det { margin: 0; font-size: 12px; }
-.wy-sheet .wy-det .linkish { color: #8ab4ff; }
-.wy-sheet .wy-det b { font-weight: 400; color: var(--muted); }
+/* Details, collapsed: exactly what is added, read only, in a small scrolling well */
+.dialog.wy-sheet { width: min(420px, 90%); grid-template-columns: minmax(0, 1fr); }
+.wy-sheet .wy-det { min-width: 0; font-size: 12px; }
+.wy-sheet .wy-det summary { cursor: pointer; color: var(--soft); }
+.wy-sheet .wy-det pre { box-sizing: border-box; max-width: 100%; max-height: 150px; overflow: auto; margin: 8px 0 0; padding: 8px; border-radius: 6px; font: 10.5px/1.4 var(--mono); color: var(--soft); background: rgba(255,255,255,.06); white-space: pre; user-select: text; }
 .dialog-btns .wy-allow { height: 24px; padding: 0 16px; border: 0; cursor: pointer; font-size: 10px; }
 /* the notification, at the top right as macOS shows one */
 .wy-nts { position: fixed; top: 34px; right: 10px; z-index: 95; display: grid; gap: 8px; width: min(360px, calc(100vw - 20px)); }
