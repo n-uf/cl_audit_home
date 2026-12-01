@@ -233,6 +233,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
         // the head moves up so that the display sits 10 px under the top of the screen
         desk.style.setProperty("--pin-shift", `${disp.getBoundingClientRect().top - head.getBoundingClientRect().top - 10}px`);
       }
+      if (on) document.dispatchEvent(new Event("cl:close-pops"));   // the Dock goes with the head: its peeks and menu close
       desk.classList.toggle("pin", on);
     };
     content.addEventListener("scroll", () => {
@@ -254,14 +255,18 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
   // on the screen over the text. What scrolls differs: an upright phone scrolls the page itself, a computer or tablet
   // the window's own .content. (A phone on its side pins its head instead: .desk.pin hides the Dock.)
   const upright = matchMedia("(max-width: 600px)");
-  const roomy = matchMedia("(min-width: 601px) and (min-height: 501px)");
+  const roomy = matchMedia("(width > 600px) and (height > 500px)");   // the complement of the phone queries (app.css)
   const dockAway = () => {
     const desk = document.querySelector(".desk");
     if (!desk) return;
     const y = upright.matches ? window.scrollY : roomy.matches ? (desk.querySelector(".content")?.scrollTop ?? 0) : 0;
     // keyboard focus in the Dock keeps it on the screen
     const held = !!document.querySelector(".dock-bar :focus-visible");
-    desk.classList.toggle("dock-away", y > 40 && !held);
+    const away = y > 40 && !held;
+    // the Dock's peeks and right-click menu close as it slides away (Dock.astro hears this), so nothing is left open and
+    // clickable behind an invisible Dock
+    if (away && !desk.classList.contains("dock-away")) document.dispatchEvent(new Event("cl:close-pops"));
+    desk.classList.toggle("dock-away", away);
   };
   // scroll doesn't bubble, so one capturing listener on the document hears the page and every page's .content, and
   // needs no re-attaching after the ClientRouter swaps the page

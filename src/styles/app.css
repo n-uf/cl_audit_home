@@ -747,21 +747,27 @@ body { overflow: hidden; }
 .desk:not([data-page="overview"]) .dock-bar { display: none; }
 .dock-bar { transition: transform .25s ease, opacity .25s ease; }
 .desk:is(.pin, .dock-away) .dock-bar { transform: translateY(calc(100% + 12px)); opacity: 0; pointer-events: none; }
-.desk:is(.pin, .dock-away) .pop { visibility: hidden; }   /* a Dock peek (position: fixed, pointer-events: auto) goes with its Dock */
-/* computers and tablets (phones keep their own rules above and at the end of the file) */
-@media (min-width: 601px) and (min-height: 501px) {
+.desk:is(.pin, .dock-away) :is(.pop, .dock-menu) { visibility: hidden; }   /* a Dock peek or right-click menu (position: fixed, pointer-events: auto) goes with its Dock; Desktop.astro also closes them */
+/* computers and tablets (phones keep their own rules above and at the end of the file). (width > 600px) and
+   (height > 500px) is the exact complement of the phone query, so no fractional size falls between them. */
+@media (width > 600px) and (height > 500px) {
   .appwin { bottom: 0; border-radius: 14px 14px 0 0; }
-  .desk[data-page="overview"] .content { padding-bottom: 102px; }   /* the Dock's room (84 px with its margin) and the usual padding */
-  .dapp.deskwin, .term.deskwin { bottom: 0; border-radius: 14px 14px 0 0; }
-  .desk[data-page="overview"] :is(.dapp.deskwin, .term.deskwin) { bottom: 88px; border-radius: 14px; }   /* the Dock's top is 86 px up */
+  .desk[data-page="overview"] .content { padding-bottom: 102px; }   /* the Dock's room (its top is 86 px up) and the usual padding */
+  /* windows opened from the Dock reach the bottom (".desk" first, so these beat the base rules further down); while the Dock is shown on the Overview they stop above it */
+  .desk .dapp.deskwin, .desk .term.deskwin { bottom: 0; border-radius: 14px 14px 0 0; }
+  .desk[data-page="overview"]:not(.dock-away) :is(.dapp.deskwin, .term.deskwin) { bottom: 88px; border-radius: 14px; }
+  /* "What this does now" rides above the Dock while it is shown (a transform: no reflow) */
+  .whatnow { transition: transform .25s ease; }
+  .desk[data-page="overview"]:not(.dock-away) .whatnow { transform: translateY(-86px); }
 }
-@media (min-width: 601px) and (max-width: 860px) and (min-height: 501px) {
-  .appwin, .dapp.deskwin, .term.deskwin { border-radius: 0; }
+@media (width > 600px) and (width <= 860px) and (height > 500px) {
+  .appwin, .desk .dapp.deskwin, .desk .term.deskwin { border-radius: 0; }
   .desk[data-page="overview"] .content { padding-bottom: 86px; }
-  .desk[data-page="overview"] :is(.dapp.deskwin, .term.deskwin) { bottom: 74px; border-radius: 0; }
+  .desk[data-page="overview"]:not(.dock-away) :is(.dapp.deskwin, .term.deskwin) { bottom: 74px; border-radius: 0; }   /* the Dock's top is 72 px up */
+  .desk[data-page="overview"]:not(.dock-away) .whatnow { transform: translateY(-70px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menubar, .desk.ovl .apphead, .dock-bar { transition: none; }
+  .menubar, .desk.ovl .apphead, .dock-bar, .whatnow { transition: none; }
 }
 
 /* code: a dark recessed screen */
