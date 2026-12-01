@@ -6,7 +6,7 @@
 // sign-in is the person's: until they sign it in to the new account, the page says both plainly. Nothing on this Mac
 // changes. settings.astro owns the page state (it hides the profile's settings while this page is open).
 import { accounts, standby, offerOrder, type Standby } from "./demo";
-import { limitsHTML } from "./panelView";
+import { limitsHTML, creditsBarHTML } from "./panelView";
 import { loadCardStyle } from "./prefs";
 import { showWhatNow } from "./whatNow";
 import { emailHTML, emailText, shortText } from "./emails";
@@ -62,7 +62,7 @@ export function initSwitch(page: HTMLElement, hooks: { close: () => void; tile: 
   /** The account in use: its limits (only it is read), and a line when the Claude app is on another account. */
   const inUse = (email: string, plan: string, content: string) =>
     `<div class="abox"><div class="abox-head">${lamp(true)}<span class="abox-t"><b>${emailHTML(email)}</b><small>${plan}</small></span>${B.use}</div>${content}</div>`;
-  const nowBox = (line = "") => inUse(work.email, work.plan, `<div class="abox-limits">${limitsHTML("work", loadCardStyle(), false)}</div>${line ? note(line) : ""}`);
+  const nowBox = (line = "") => inUse(work.email, work.plan, `<div class="abox-limits">${limitsHTML("work", loadCardStyle(), false)}${creditsBarHTML("work")}</div>${line ? note(line) : ""}`);   // (the Credits bar under them while credits are on, as SwitchPage.swift's CardLimits)
   /** A standby account: address, plan and when it was last used. No limits: it isn't read. */
   const sbBox = (s: Standby, selected: boolean, badge: string, attr = "") =>
     `<div class="abox unlit${selected ? " sel" : ""}"${attr}><div class="abox-head">${lamp(false)}<span class="abox-t"><b>${emailHTML(s.email)}</b><small>${s.plan}</small></span>${badge}</div>${note(s.lastInUse ? `Last used ${s.lastInUse}.` : `Not used on ${name} yet.`)}</div>`;   // words: SEO (SwitchPage.boxWords)
