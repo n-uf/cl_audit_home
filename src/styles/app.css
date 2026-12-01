@@ -466,7 +466,7 @@ body { overflow: hidden; }
 
 /* the app window: a brushed dark chassis */
 .appwin {
-  position: absolute; top: 28px; left: 0; right: 0; bottom: 84px;   /* maximised, like the app: under the menu bar, above the Dock */
+  position: absolute; top: 28px; left: 0; right: 0; bottom: 84px;   /* maximised, like the app: under the menu bar; "The Dock" below lets it reach the bottom of the screen, the Dock floats over it */
   display: flex; flex-direction: column; overflow: hidden; border-radius: 14px;
   background: var(--grain), linear-gradient(180deg, #232325, #1b1b1d 30%, #19191b);
   box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(255,255,255,.07), 0 30px 90px rgba(0,0,0,.6);
@@ -711,17 +711,12 @@ body { overflow: hidden; }
 /* phones, upright or on their side: the window's head lies over the content (.desk.ovl, set by Desktop.astro once it
    has measured the head: --head-h), so the content scrolls under it. Scrolling down slides the menu bar, title bar
    and brand away and leaves the display and the PAGE keys at the top (.desk.pin, --pin-shift); only reaching the
-   top brings them back. Only transforms: nothing is resized, so the scroll never jumps. The Dock shows only on
-   the Overview, and only while it is scrolled to its top; the window always reaches the bottom of the screen. */
+   top brings them back. Only transforms: nothing is resized, so the scroll never jumps. (The Dock follows the
+   same rule at every size: see "The Dock" below.) */
 .apphead { flex: none; }
 @media (max-width: 600px), (max-height: 500px) {
-  /* the window reaches the bottom of the screen; on the Overview the Dock floats over it while the page is at its
-     top and slides away as soon as it scrolls (.desk.pin), coming back only at the top */
+  /* the window reaches the bottom of the screen; on the Overview the Dock floats over it (see "The Dock" below) */
   .desk { --win-bottom: 0px; }
-  .desk:not([data-page="overview"]) .dock-bar { display: none; }
-  .dock-bar { transition: transform .25s ease, opacity .25s ease; }
-  .desk.pin .dock-bar { transform: translateY(calc(100% + 12px)); opacity: 0; pointer-events: none; }
-  .desk:is(.pin, .dock-away) .pop { visibility: hidden; }   /* a Dock peek (position: fixed, pointer-events: auto) goes with its Dock */
   /* no title bar and no brand row on a phone (the menu bar names cl_audit); the face keys sit at the right end
      of the menu bar */
   .appwin .titlebar { display: none; }
@@ -739,6 +734,31 @@ body { overflow: hidden; }
   .menubar { transition: transform .25s ease; }
   .desk.pin .menubar { transform: translateY(-100%); }
   .desk.pin .apphead { transform: translateY(calc(-1 * var(--pin-shift, 0px))); box-shadow: 0 8px 16px rgba(0,0,0,.35); }
+}
+
+/* The Dock: one rule at every size (phones, tablets, computers).
+   - It shows on the Overview and on no other page.
+   - On the Overview it shows only while the page is scrolled to its top: it slides away once the page is scrolled
+     (.desk.dock-away, set by Desktop.astro from the scroll of whatever scrolls: the page on an upright phone, the
+     window's .content on a computer or tablet; a phone on its side uses .desk.pin) and comes back at the top.
+     Its pop-ups go with it. Only a transform and the opacity move, nothing is resized, so the scroll never jumps.
+   - The window reaches the bottom of the screen; on the Overview the Dock floats over it, and the content has room
+     under its last lines. A window opened from the Dock stops above the Dock on the Overview. */
+.desk:not([data-page="overview"]) .dock-bar { display: none; }
+.dock-bar { transition: transform .25s ease, opacity .25s ease; }
+.desk:is(.pin, .dock-away) .dock-bar { transform: translateY(calc(100% + 12px)); opacity: 0; pointer-events: none; }
+.desk:is(.pin, .dock-away) .pop { visibility: hidden; }   /* a Dock peek (position: fixed, pointer-events: auto) goes with its Dock */
+/* computers and tablets (phones keep their own rules above and at the end of the file) */
+@media (min-width: 601px) and (min-height: 501px) {
+  .appwin { bottom: 0; border-radius: 14px 14px 0 0; }
+  .desk[data-page="overview"] .content { padding-bottom: 102px; }   /* the Dock's room (84 px with its margin) and the usual padding */
+  .dapp.deskwin, .term.deskwin { bottom: 0; border-radius: 14px 14px 0 0; }
+  .desk[data-page="overview"] :is(.dapp.deskwin, .term.deskwin) { bottom: 88px; border-radius: 14px; }   /* the Dock's top is 86 px up */
+}
+@media (min-width: 601px) and (max-width: 860px) and (min-height: 501px) {
+  .appwin, .dapp.deskwin, .term.deskwin { border-radius: 0; }
+  .desk[data-page="overview"] .content { padding-bottom: 86px; }
+  .desk[data-page="overview"] :is(.dapp.deskwin, .term.deskwin) { bottom: 74px; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .menubar, .desk.ovl .apphead, .dock-bar { transition: none; }
@@ -1935,8 +1955,7 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
   .dock { gap: 3px; padding: 4px 6px 2px; min-height: 55px; min-width: min(346px, 100%); }   /* its full size from the first paint, while the nav is still arriving */
   .dock-item { padding: 0 3px 8px; }
   .dock .sep { margin: 5px 2px 12px; }
-  /* the Dock slides away once the page is scrolled and comes back at the top (Desktop.astro sets .dock-away) */
-  .desk.dock-away .dock-bar { transform: translateY(calc(100% + 12px)); opacity: 0; pointer-events: none; }
+  /* (the Dock slides away once the page is scrolled and comes back at the top: "The Dock" above) */
   /* a window opened from the Dock covers the whole screen (the menu bar is in the page now), above the Dock on the Overview */
   .dapp.deskwin, .term.deskwin { top: 0; bottom: 0; }
   .desk[data-page="overview"] :is(.dapp.deskwin, .term.deskwin) { bottom: 64px; }
