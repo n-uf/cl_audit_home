@@ -56,6 +56,9 @@ sources:
   - title: "cl_audit README, version 26.11.89 (n-uf/cl_audit): usage credits and usage history"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
     checked: 2026-11-30
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Usage credits as a third bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
 related:
   - /blog/claude-spend-limit/
   - /blog/claude-usage-credits/
@@ -154,6 +157,6 @@ Anthropic's error reference lists the spend-limit variants with their causes, an
 
 A budget is only as useful as the number next to it. In Claude Code, `/usage` shows plan limits, the session estimate and, with credits on, your month's spend. {{live:/blog/claude-code-cost-per-month/}}What each route costs per month is in [Claude Code cost per month](/blog/claude-code-cost-per-month/).{{/live}} For a running estimate by day and project from your own session files, [the Claude Code cost tracker article](/blog/claude-code-cost-tracker/) compares the options.
 
-cl_audit, our free [Claude usage tracker](/) for macOS, covers two parts of this. When a profile starts spending usage credits, its card, panels and menus say so ("Using usage credits · $4.20 spent"), and with alerts on ([how those work](/use-cases/claude-usage-limit-alerts/)) you get a notification when credits start and when they run out. And its usage history, read from Claude Code's session files on your Mac, shows tokens by project and model with a cost estimate at API list prices, such as "≈ $123 at list prices". The README says it isn't your bill: use on a Pro, Max, Ultra or Team plan is paid for by the plan. The history is on the page about [Claude Code usage history](/use-cases/claude-code-usage-history/).
+cl_audit, our free [Claude usage tracker](/) for macOS, covers two parts of this. While usage credits are on for an account, a Credits bar sits under the 5-hour and week bars on the profile's card, in the Dock icon's panel and in the menu bar menu (since 26.12.0). It shows the amount spent this month ("$6.40 this month") and, where Anthropic's usage reply includes a cap, "$6.40 of $10", amber from 80% of the cap and crimson at it; with no amounts it says only "On". While a profile is spending credits, its card and panels also say "Using usage credits · $4.20 spent", and with alerts on ([how those work](/use-cases/claude-usage-limit-alerts/)) you get a notification when credits start and when they run out. And its usage history, read from Claude Code's session files on your Mac, shows tokens by project and model with a cost estimate at API list prices, such as "≈ $123 at list prices". The README says it isn't your bill: use on a Pro, Max, Ultra or Team plan is paid for by the plan. The history is on the page about [Claude Code usage history](/use-cases/claude-code-usage-history/).
 
-What cl_audit doesn't do is enforce anything. It doesn't show your spend limit or balance, they stay in Settings ▸ Usage and `/usage`, and it can't stop Claude Code spending. At version 26.11.89 its alerts are about limits and credits starting and running out, not about a figure you set. It needs Claude Code signed in for each profile.
+What cl_audit doesn't do is enforce anything. You set the spend limit and see your balance in Settings ▸ Usage and `/usage`, and cl_audit can't stop Claude Code spending. At version 26.12.0 its alerts are about limits and credits starting and running out, not about a figure you set. It needs Claude Code signed in for each profile.

@@ -52,6 +52,9 @@ sources:
     checked: 2026-11-23
     supports: "Both Dock menus (the Dock icon app's and the tile plug-in's) hold only the profile and its light, Claude window ▸, Quick chat, Refresh now, Dashboard and Profile settings…, since the Dock icon's panel shows the accounts, numbers and states; the credits line is not in them (cl_audit commit 3844813, 22 November 2026)."
     quote: "are short, since the Dock icon's own panel"
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Usage credits as a third bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
 related:
   - /blog/claude-usage-credits/
   - /blog/claude-usage-limit-reached/
@@ -135,6 +138,6 @@ If you're weighing a bigger plan against paying for credits, [Claude Max vs Pro]
 
 ## See credits start before a limit stops you
 
-A spend limit only matters once a plan limit is full, so the useful warning comes earlier. cl_audit, our free [Claude usage tracker](/) for macOS, shows when a profile starts spending credits: its card and panels say "Using usage credits · $4.20 spent", and with alerts on you get a notification when credits start and another when they run out. It doesn't show your spend limit or balance; those stay in Settings ▸ Usage and `/usage`.
+A spend limit only matters once a plan limit is full, so the useful warning comes earlier. cl_audit, our free [Claude usage tracker](/) for macOS, shows when a profile starts spending credits: its card and panels say "Using usage credits · $4.20 spent", and with alerts on you get a notification when credits start and another when they run out. Since 26.12.0, while credits are on, a Credits bar under the 5-hour and week bars also shows what's spent this month ("$6.40 this month") and, where Anthropic's usage reply includes a cap, "$6.40 of $10", amber from 80% of the cap and crimson at it. You still set the spend limit and see your balance in Settings ▸ Usage and `/usage`.
 
 How to set the alerts is on the page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/), and cl_audit needs Claude Code signed in for each profile.
