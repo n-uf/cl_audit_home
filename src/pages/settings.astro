@@ -650,7 +650,7 @@ const jsonLd = [
       $("[data-peekrow]")!.hidden = !(opens(pr) ? pr.click === "Usage, then Claude" : shown === "Usage panel");
       $("[data-peek-info]")!.title = "How long the usage panel stays up after a click" + (opens(pr) ? ", before the Claude window opens." : ".");
       showMenuBar(pr);
-      paintWaitingSettings(acc);   // Waiting on you (from the frozen sketch, data/waiting.ts)
+      paintWaitingSettings(acc);   // Waiting on you (26.12.0, WaitingViews.swift WaitingCard; data/waiting.ts)
       // Icon: this profile's icons and the chosen style; the Preview strip at the card's foot in that style
       $$<HTMLElement>(".c-d .ico").forEach((e) => (e.dataset.ico = acc));
       $$<HTMLImageElement>("[data-gallery]").forEach((img) => (img.src = iconSrc(acc, img.dataset.gallery as Style, pr.iconColor)));

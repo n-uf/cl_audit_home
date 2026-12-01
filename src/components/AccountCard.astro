@@ -56,7 +56,8 @@ const full = !!fullLimit(a.id as AccountId);   // a limit is full: the plan badg
     <Fragment set:html={cardLimitsHTML(a.id as AccountId, "segments")} />
     <div class="msgslot" data-card-msg hidden></div>
   </div>
-  <!-- Waiting on you (from the frozen sketch; data/waiting.ts draws it): one line under the bars, open a list of at most 3 rows -->
+  <!-- Waiting on you (26.12.0, Launcher.swift's WaitingCardList; data/waiting.ts draws it): one line under the bars, open a
+       list of at most 3 rows -->
   <div class="wy-slot" data-wy-card={a.id} hidden></div>
   <!-- the keys: Show window, Terminal and ⋯; while a limit is full Terminal steps into ⋯ and Switch account (orange)
        sits at the right end, under the full display (data/cardKeys.ts draws the row, also for the demo's states) -->
