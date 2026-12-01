@@ -7,7 +7,8 @@
 // back: its usage slot, keys row, plan badge and account line change, nothing else.
 import { accounts, setFigures, type AccountId } from "./demo";
 import { loadPrefs, fillCardLimits } from "./prefs";
-import { fullLimit } from "./panelView";
+import { fullLimit, weekResetFor } from "./panelView";
+import { weekResetNote, WEEK_RESET_WORDS } from "./weekReset.mjs";
 import { showWhatNow } from "./whatNow";
 import { signInNote, signInOtherNote } from "./signInNotes";
 import { cardKeysHTML, fullKeys, usualKeys, inuseHTML } from "./cardKeys";
@@ -157,7 +158,8 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   card.querySelector("[data-split-line]")?.remove();
   if (split) card.querySelector(".usage-slot")?.insertAdjacentHTML("afterend", `<div class="split-line" data-split-line>${windowLineHTML(a.id)}</div>`);
   fillCardLimits();
-  card.querySelector("[data-card-keys]")!.innerHTML = cardKeysHTML(a, st ? st.keys : full ? fullKeys : usualKeys, win, split);
+  // (the week full: Use reset above Switch account, while Claude Code offers week resets: weekResetFor)
+  card.querySelector("[data-card-keys]")!.innerHTML = cardKeysHTML(a, st ? st.keys : full ? { ...fullKeys, weekReset: weekResetFor(a.id).asKey } : usualKeys, win, split);
   card.querySelector("[data-inuse]")!.innerHTML = inuseHTML(split ? TERMINAL.email : a.email, split);
   const plan = card.querySelector(".plan");
   plan?.classList.toggle("red", st ? st.tone === "red" : full);
@@ -318,6 +320,12 @@ export function initCards() {
       // Refresh now (a key, or in ⋯): reads every profile's usage again
       if (t.closest("[data-refresh]")) {
         showWhatNow("Refresh now", "", "Reads every profile's usage again now. It doesn't use any of your limits. This is a demo, so nothing is read.");   // words: SEO
+        return;
+      }
+      // Use reset (the card's key and the Dock panel's, 26.11.90): Claude Code's /limit-reset weekly in Terminal
+      if ((b = t.closest("[data-week-reset]"))) {
+        const acc = accounts.find((x) => x.id === b!.dataset.weekReset)!;
+        showWhatNow(WEEK_RESET_WORDS.key, "", weekResetNote(acc.dir));
         return;
       }
       // Sign in… (a state without numbers): Claude Code's own sign-in, with the address filled in

@@ -5,7 +5,8 @@
 // the icon ("1h 42m"), or only turns red; in System it's never red (the countdown shows it).
 import { accounts, standby, offerOrder, type AccountId, type CreditsOn } from "./demo";
 import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
-import { backWords, countdownWords, fableShown } from "./panelView";
+import { backWords, countdownWords, fableShown, fullLimit, weekResetFor } from "./panelView";
+import { WEEK_RESET_WORDS } from "./weekReset.mjs";
 import { addressRowHTML, shortText } from "./emails";
 import { TERMINAL, SPLIT_WORDS, windowLineHTML } from "./split";
 import type { MenuBarLook } from "./prefs";
@@ -49,8 +50,9 @@ export function glyphHTML(look: MenuBarLook, five: number | null, week: number |
 
 /** A profile's icon with its demo numbers. */
 export function profileGlyph(id: AccountId, look: MenuBarLook, label: string, hex: string, dark: boolean) {
-  const a = accounts.find((x) => x.id === id)!;
-  return glyphHTML(look, a.five, a.week, { label, hex, dark, countdown: a.five >= 100 ? countdownWords(a.fiveLeftMin) : undefined });
+  const a = accounts.find((x) => x.id === id)!, f = fullLimit(id);
+  // (the countdown of the full limit that holds it back: the 5-hour, or the week in the demo's Week full state)
+  return glyphHTML(look, a.five, a.week, { label, hex, dark, countdown: f ? countdownWords(f.left) : undefined });
 }
 
 /** The preview lane: from "no numbers yet" to "full", as the app's card shows it. */
@@ -104,10 +106,17 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     (o.split ? `<button type="button" class="mbm-it arow lined" data-mbm="signin"><span>${SPLIT_WORDS.terminalKey} to</span><span class="ad">${addressRowHTML(a.email)}</span><span class="arow-tag">…</span></button>` : "") +   // words: SEO (v26.11.88, DockMenuAccounts.swift)
     offerOrder(standby[id]).map(sw).join("") +
     `<button type="button" class="mbm-it" data-mbm="addaccount">Sign in to another account…</button><hr>`;   // words: SEO (v26.11.88)
-  const full = a.five >= 100;
+  // the full limit that holds the profile back (the 5-hour, or the week: the demo's Week full state), as FullLimit.title
+  // says it; none in the split (Terminal's sample figures aren't full)
+  const f = o.split ? null : fullLimit(id);
+  const full = f ? `${f.name} full${f.other ? ` · ${f.other} too` : ""} · in ${countdownWords(f.left)}` : "";   // words: SEO (the app's, FullLimit.title)
+  // the week at 95% or full, where Claude Code offers week resets (26.11.90, WeekReset.inMenu): "Use a week reset…" right
+  // after the profile's row (its week line, Fable's and the credits), before the accounts
+  const reset = !o.split && weekResetFor(id).inMenu
+    ? `<button type="button" class="mbm-it" data-mbm="weekreset" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.menu}</button>` : "";
   // the profile's light before its name (26.11.81, ProfileLED), in its colour as set in Settings; a full limit at the
   // right, in crimson, with the time to its reset (no plan here)
-  return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b>${full ? `<span class="hot">5-hour full · in ${countdownWords(a.fiveLeftMin)}</span>` : ""}</div>` +   // words: SEO (the app's, FullLimit.title)
+  return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b>${full ? `<span class="hot">${full}</span>` : ""}</div>` +
     // the account in use under the name, with its lamp and its short name (plain text: the menu is built each time it
     // opens, so the short name reads as the setting says then); in the split by hand Terminal's account, " · Terminal",
     // and the amber line, a link to Settings ▸ Accounts, under the numbers (they are that account's)
@@ -119,7 +128,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     creditsRowHTML(a) +
     (a.credits != null ? `<div class="mbm-sub credit">Using usage credits · $${a.credits.toFixed(2)} spent</div>` : "") +
     (o.split ? `<div class="mbm-split">${windowLineHTML(id)}</div>` : "") +
-    `<hr>` + accountRows +
+    reset + `<hr>` + accountRows +
     // the actions, as the Dock icon's menu has them (DockTileMenu.actions): Claude window ▸ (Open while it's closed;
     // Show and Quit while it's open), Quick chat (cl_quick's: it opens cl_quick, here its site), Refresh now
     (o.win !== false ? `<button type="button" class="mbm-it" data-mbm="winsub" aria-expanded="false">Claude window<span class="chev">›</span></button>` +   // words: SEO (the app's)

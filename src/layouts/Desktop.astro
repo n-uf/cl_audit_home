@@ -107,6 +107,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
   import { isSplit, SPLIT_WORDS } from "../data/split";
   import { showWhatNow } from "../data/whatNow";
   import { signInNote, signInOtherNote } from "../data/signInNotes";
+  import { weekResetNote, WEEK_RESET_WORDS } from "../data/weekReset.mjs";
   // The profiles' menu bar icons: drawn for the menu bar's look (dark, or light on the Silver face); a click opens that
   // profile's own menu. applyPrefs calls this whenever the settings change.
   const w_ = window as any;
@@ -152,6 +153,8 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
       else if (what === "win-quit") setWin(id, false);
       else if (what === "Refresh now") showWhatNow("Refresh now", "", `Reads ${loadPrefs()[id].name}'s usage again now. It doesn't use any of your limits. This is a demo, so nothing is read.`);   // words: SEO
       else if (what === "Dashboard") location.href = "/dashboard/";
+      // Use a week reset… (26.11.90): Claude Code's own /limit-reset weekly in Terminal on the profile's folder
+      else if (what === "weekreset") showWhatNow(WEEK_RESET_WORDS.menu, "", weekResetNote(accounts.find((x) => x.id === id)!.dir));
       else if (what === "switch") {
         // the Switch page, in Settings as in the app, with that account picked
         const to = item.dataset.to ?? "";

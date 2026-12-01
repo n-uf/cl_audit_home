@@ -28,5 +28,9 @@ export function weekResetWanted(week, weekFull = false) {
 /** The menu bar menu's item: the week calls for a reset and Claude Code offers resets on the folder (WeekReset.inMenu). */
 export const weekResetInMenu = ({ week, weekFull = false, offered }) => !!offered && weekResetWanted(week, weekFull);
 
+/** What the item and the key say in the demo, where nothing opens (in the app's CHANGELOG's words). */
+export const weekResetNote = (dir) =>
+  `Terminal opens in ${dir} running Claude Code's own ${WEEK_RESET_WORDS.command}: Claude Code shows the resets left and asks before using one. cl_audit never counts or uses resets itself. Claude Code offers week resets only once Claude turns the feature on for the account, so for most accounts it doesn't show yet. This is a demo, so nothing opens.`;   // words: SEO (a demo note, after the app's CHANGELOG)
+
 /** The card's and the Dock panel's key: only while the week is full (WeekReset.asKey). */
 export const weekResetAsKey = ({ week, weekFull = false, offered }) => !!offered && !!weekFull && weekResetWanted(week, weekFull);
