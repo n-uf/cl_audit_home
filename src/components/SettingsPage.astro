@@ -183,6 +183,10 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
         <div class="srow vcol stk"><span>Export <i class="idot" title="This profile's sessions as one file, for another Mac or for keeping: a zip (Finder opens it), or an encrypted disk image when it keeps transcripts that hold keys. Made from a fresh copy or from a backup, never with a sign-in. Accounts cl_audit knows go in only as fingerprints; an address typed into a conversation stays as written. The same format as a backup, so Import restores it by the same rules.">i</i></span><span class="bk-row"><button type="button" class="key k" data-sess-go="export">Export</button><small class="ap-note" data-export-line>Never exported. A file for another Mac or for keeping.</small></span></div><!-- words: SEO (the app's, SessionsExport.words) -->
         <div class="srow vcol stk"><span>Import <i class="idot" title="Puts an export's sessions into this profile: the file is checked and unpacked as a backup first, then restored from: the same rules as Restore. It only adds what is missing and is built not to overwrite anything. An export of this profile, of another profile or of another Mac. Undo last import is meant to take back what it added; it may not bring everything back.">i</i></span><span class="bk-row"><button type="button" class="key k" data-sess-go="import">Import</button><small class="ap-note">From an export of this profile, another profile or another Mac.</small></span></div>
       </div>
+      <!-- Waiting on you (cl_audit 26.12.0, WaitingViews.swift WaitingCard; data/waiting.ts fills it for the profile shown):
+           after Sessions (Settings.swift), folded to one line with its state, open its switch (which asks first both ways),
+           Notifications and Sound -->
+      <div class="card c-wy folded" data-wy-settings hidden></div>
     </div>
 
     <div class="s-col" data-pcol="2">
@@ -248,9 +252,6 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
           </div>
         </div>
       </div>
-      <!-- Waiting on you (from the frozen sketch; data/waiting.ts fills it for the profile shown): folded to one line with
-           its state, open its switch (which asks first), Notifications and Sound -->
-      <div class="card c-wy folded" data-wy-settings hidden></div>
     </div>
   </div>
 
@@ -352,7 +353,8 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
     </div>
   </div>
 
-  <!-- Waiting on you's sheet: the approval when its switch is turned on, or why it can't be (data/waiting.ts) -->
+  <!-- Waiting on you's sheet (WaitingApproval): turning it on (Allow, with Details) or off (Turn off), or why it can't be
+       turned on (data/waiting.ts) -->
   <div class="dialog-veil" data-wy-veil hidden></div>
 
   <div class="dialog-veil" data-udialog hidden>
