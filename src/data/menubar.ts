@@ -7,6 +7,7 @@ import { accounts, standby, offerOrder, type AccountId, type CreditsOn } from ".
 import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
 import { backWords, countdownWords, fableShown, fullLimit, weekResetFor } from "./panelView";
 import { WEEK_RESET_WORDS } from "./weekReset.mjs";
+import { menuWaitingHTML } from "./waiting";
 import { addressRowHTML, shortText } from "./emails";
 import { TERMINAL, SPLIT_WORDS, windowLineHTML } from "./split";
 import type { MenuBarLook } from "./prefs";
@@ -128,6 +129,8 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     creditsRowHTML(a) +
     (a.credits != null ? `<div class="mbm-sub credit">Using usage credits · $${a.credits.toFixed(2)} spent</div>` : "") +
     (o.split ? `<div class="mbm-split">${windowLineHTML(id)}</div>` : "") +
+    // Waiting on you (from the frozen sketch, data/waiting.ts): its rows under the profile's limits, at most 3
+    menuWaitingHTML(id) +
     reset + `<hr>` + accountRows +
     // the actions, as the Dock icon's menu has them (DockTileMenu.actions): Claude window ▸ (Open while it's closed;
     // Show and Quit while it's open), Quick chat (cl_quick's: it opens cl_quick, here its site), Refresh now

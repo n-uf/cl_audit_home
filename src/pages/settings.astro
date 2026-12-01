@@ -33,6 +33,7 @@ const jsonLd = [
   import { showWhatNow } from "../data/whatNow";
   import { signInNote, signInOtherNote } from "../data/signInNotes";
   import { initSwitch } from "../data/switchDemo";
+  import { paintWaitingSettings } from "../data/waiting";
   import { isSplit, setSplit, TERMINAL, SPLIT_PROFILE, SPLIT_WORDS, twoNamesBadgeHTML } from "../data/split";
 
   const PEEK = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
@@ -649,6 +650,7 @@ const jsonLd = [
       $("[data-peekrow]")!.hidden = !(opens(pr) ? pr.click === "Usage, then Claude" : shown === "Usage panel");
       $("[data-peek-info]")!.title = "How long the usage panel stays up after a click" + (opens(pr) ? ", before the Claude window opens." : ".");
       showMenuBar(pr);
+      paintWaitingSettings(acc);   // Waiting on you (from the frozen sketch, data/waiting.ts)
       // Icon: this profile's icons and the chosen style; the Preview strip at the card's foot in that style
       $$<HTMLElement>(".c-d .ico").forEach((e) => (e.dataset.ico = acc));
       $$<HTMLImageElement>("[data-gallery]").forEach((img) => (img.src = iconSrc(acc, img.dataset.gallery as Style, pr.iconColor)));
