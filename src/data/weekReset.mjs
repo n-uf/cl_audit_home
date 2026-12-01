@@ -1,4 +1,4 @@
-// "Use a week reset…" (cl_audit, CHANGELOG "Unreleased", for 26.11.90; Sources/WeekReset.swift and cl_kit 26.11.11's
+// "Use a week reset…" (cl_audit, CHANGELOG 26.12.0; Sources/WeekReset.swift and cl_kit 26.11.11's
 // WeekReset): when the week runs low, cl_audit offers Claude's week resets through Claude Code itself. It opens Terminal
 // in the profile's own Claude Code folder running `claude "/limit-reset weekly"`: Claude Code shows the resets left and
 // asks before using one. cl_audit never counts or uses resets itself.

@@ -1552,7 +1552,7 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 /* usage credits, while a profile spends them: one display line under the limits */
 .credits-line { margin-top: 8px; }
 .credits-line .disp { max-width: 100%; }
-/* the Credits bar (26.11.90, CreditsBarView): the third under the 5-hour and the week while credits are on, in every
+/* the Credits bar (26.12.0, CreditsBarView): the third under the 5-hour and the week while credits are on, in every
    design drawn as a glow bar: "Credits" and the value on one line, the bar (with a cap), the period under it */
 .credits-bar { margin-top: 8px; gap: 4px; }
 .credits-bar.large { margin-top: 10px; }
@@ -1609,7 +1609,7 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 .mbm-sub { padding: 1px 8px 3px; font-size: 11px; opacity: .65; }
 .mbm-sub.credit { color: #f59e0b; opacity: 1; }
 .face-silver .mbm-sub.credit { color: #8a4f00; }
-/* the Credits row (26.11.90): the bar in the limits' bar column (none without a cap), the value across the percent and
+/* the Credits row (26.12.0): the bar in the limits' bar column (none without a cap), the value across the percent and
    reset columns; the period after it goes when it doesn't fit (.short, fitMenuCredits) */
 .mbm-bar.none { background: none; }
 .mbm-credits .mbm-cv { grid-column: span 2; min-width: 0; overflow: hidden; white-space: nowrap; }
@@ -2004,7 +2004,7 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 .acc-actions .disp.sw-acc.orangek:hover { box-shadow: inset 0 1px rgba(255,255,255,.55), inset 0 -1px rgba(110,40,10,.35), 0 0 0 1px #5e240d, 0 2px #3d1707, 0 0 16px rgba(255,122,61,.6), 0 3px 7px rgba(0,0,0,.45); }
 .acc-actions .disp.sw-acc.orangek::after { display: none; }
 .sw-acc.orangek .chev2 { color: inherit; margin-left: 2px; }
-/* USE RESET (26.11.90, WeekReset): the green face key (FaceKeyStyle .green). On the card, while the week is full, right
+/* USE RESET (26.12.0, WeekReset): the green face key (FaceKeyStyle .green). On the card, while the week is full, right
    above Switch account and as wide (the two stack: side by side they'd pass the row); in the Dock panel a compact key in
    its keys row. Dark legend on the green face; a green glow on hover, as the orange one has */
 .acc-actions:has(.key-stack) { align-items: flex-end; }

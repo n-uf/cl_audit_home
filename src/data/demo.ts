@@ -40,7 +40,7 @@ export const shortName = (email: string) => email.split("@")[0];
  *  being spent; this is the bar's, shown whenever they are on. */
 export type CreditsOn = { enabled: boolean; out?: boolean; used: number | null; cap: number | null; currency: string; old?: boolean };
 
-// (26.11.90) "work" spends usage credits with no spending cap, so its Credits bar is "$4.20 this month" with no bar; the
+// (26.12.0) "work" spends usage credits with no spending cap, so its Credits bar is "$4.20 this month" with no bar; the
 // dashboard's "Credits on" demo state gives "home" a cap (data/cardStates.ts). `weekResets`: Claude Code offers week resets
 // on the profile's folder (WeekReset's gate, data/weekReset.mjs); no profile's does as built (Claude turns them on per
 // account, and for most accounts it hasn't yet), only "home" in the "Week full" demo state.

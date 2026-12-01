@@ -15,7 +15,7 @@ export type KeysSpec = {
   more: ("show" | "terminal")[];
   terminalNote?: string;           // what Terminal's ⋯ item says about its sign-in, to its right
   switchMenu?: boolean;            // Switch account at the right end of the row, with its menu
-  /** The week full and Claude Code offering week resets (26.11.90, Launcher.swift showsReset): the green USE RESET key
+  /** The week full and Claude Code offering week resets (26.12.0, Launcher.swift showsReset): the green USE RESET key
    *  right above Switch account, the same width (side by side they'd pass the 340 pt row). */
   weekReset?: boolean;
 };
