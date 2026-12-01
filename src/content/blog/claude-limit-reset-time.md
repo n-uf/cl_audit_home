@@ -5,7 +5,7 @@ h1: "Claude limit reset time for the 5-hour and weekly limits"
 mainKeyword: "claude limit reset time"
 kind: what-is
 published: 2026-11-02
-updated: 2026-11-30
+updated: 2026-12-01
 author: n-uf
 takeaways:
   - "The 5-hour limit resets in full five hours after you send the first message of its period."
