@@ -182,8 +182,9 @@ export function renderCards() {
   const figKey = document.querySelector("[data-card-demo]") ? shown[demoProfile] ?? "" : "";
   if (setFigures(demoProfile, (figKey && cardStates[figKey].figures) || null)) {
     w.clMenuBar?.();
-    // a card whose figures changed in its state's place draws again (its key may be the same: "")
-    document.querySelectorAll<HTMLElement>(`.acc[data-account="${demoProfile}"]`).forEach((c) => delete c.dataset.cardStateKey);
+    // a card whose figures changed draws again, whatever its key now (back to its own: "", which an unset key also reads as,
+    // so the mark is one no state has)
+    document.querySelectorAll<HTMLElement>(`.acc[data-account="${demoProfile}"]`).forEach((c) => (c.dataset.cardStateKey = "-"));
   }
   for (const a of accounts) {
     const s = state[a.id];
