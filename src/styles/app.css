@@ -1990,6 +1990,9 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 .card.acc .fl .fl-row { height: 30px; align-items: center; }
 .card.acc .fl .fl-name { line-height: 1.1; }
 .card.acc .fl .fl-box { height: 69px; box-sizing: border-box; padding-top: 5px; padding-bottom: 5px; justify-content: center; gap: 0; }
+/* three rows (Fable's weekly limit too, the demo's Week full on home): the slot grows to them and the box runs their height */
+.card.acc .fl:has(.fl-row:nth-child(3)) { height: auto; }
+.card.acc .fl:has(.fl-row:nth-child(3)) .fl-box { height: auto; align-self: stretch; }
 .chev2 { width: 7px; height: 11px; flex: none; color: var(--muted); margin-left: 5px; vertical-align: -1px; }
 .offer2 { position: relative; display: inline-flex; align-items: center; margin: 0; }
 .acc-actions .offer2.under { margin-left: auto; }
@@ -2027,7 +2030,7 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 .nmenu .ni.cur .nl, .nmenu .ni.cur .nd { color: #8a8a92; }
 .nmenu hr { border: 0; border-top: 1px solid rgba(255,255,255,.13); margin: 5px 8px; }
 .more-menu hr { border: 0; border-top: 1px solid rgba(255,255,255,.13); margin: 3px 8px; }
-@media (max-width: 420px) { .acc-actions .offer2.under, .acc-actions .offer2.under > .sw-acc { width: 112px; } }
+@media (max-width: 420px) { .acc-actions .offer2.under, .acc-actions .offer2.under > .sw-acc, .acc-actions .disp.sw-acc.greenk { width: 112px; } }
 
 /* ── The profile card in a state with no numbers (UI fixes, 2026-11; data/cardStates.ts) ──────────────────────────────
    The usage slot holds the limits; in a state they keep their room, unseen, and the heading and sentence fill exactly
