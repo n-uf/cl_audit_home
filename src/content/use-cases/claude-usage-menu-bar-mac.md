@@ -5,7 +5,7 @@ h1: "A Claude usage menu bar icon for each profile"
 mainKeyword: "claude usage menu bar"
 kind: use-case
 published: 2026-11-05
-updated: 2026-11-29
+updated: 2026-12-01
 author: n-uf
 order: 5
 takeaways:
@@ -125,6 +125,11 @@ sources:
     checked: 2026-11-29
     supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile; New profile's ON THIS MAC card has a Menu bar switch, on to start."
     quote: "off for the first profile and the default profile"
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Credits bar, Use a week reset…, Waiting on you"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
+    supports: "26.12.0 (2026-12-01): the Credits row in the menu bar menu; 'Use a week reset…' after the week line; a small amber count after the profile's icon and the Waiting on you rows in its menu, when Waiting on you is on."
+    quote: "as a third row in the menu bar menu"
 related:
   - /
   - /use-cases/multiple-claude-accounts/
@@ -195,7 +200,7 @@ For a notification on top of that, see how the [Claude usage limit notifications
 A click opens that profile's own menu:
 
 - its limits and when each resets, Fable's weekly limit included when the plan has one;
-- usage credits, while the profile is spending them;
+- while usage credits are on, a third row, **Credits**, lined up with the other two: the bar in their bar column, then "$6.40 of $10 this month" ("this month" is left out when it doesn't fit), amber from 80% of the cap and crimson at the cap. Without a cap it's just "$6.40 this month". The "Using usage credits · $4.20 spent" line still shows while the profile is spending them;
 - while the Claude app and Terminal are signed in to different accounts, Terminal's account by its short name and " · Terminal" ("ultra-3 · Terminal", or "hidden address · Terminal" while addresses are hidden), then that account's numbers, and under them an amber **Claude window on another account ›** line that opens Settings ▸ Accounts;
 - when the figures were read. When the usage is old (three missed reads, 30 minutes at the usual setting), the icon and the bars at the top of the menu turn grey, the same moment the Dock icon does;
 - **Claude window ›**, with **Open** while the window is closed, and **Show** and **Quit** while it's open;
