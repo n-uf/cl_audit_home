@@ -101,7 +101,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
 
 <script>
   import { applyPrefs, loadPrefs, savePrefs, ordered, type Prefs } from "../data/prefs";
-  import { profileGlyph, menuHTML } from "../data/menubar";
+  import { profileGlyph, menuHTML, fitMenuCredits } from "../data/menubar";
   import { accounts, type AccountId } from "../data/demo";
   import { isWindowOpen, setWin } from "../data/cardState";
   import { isSplit, SPLIT_WORDS } from "../data/split";
@@ -130,6 +130,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
       openId = id;
       menu.innerHTML = menuHTML(id, loadPrefs()[id].name, { open: isWindowOpen(id), win: loadPrefs()[id].win, split: isSplit(id) });
       menu.hidden = false;
+      fitMenuCredits(menu);
       const r = icon.getBoundingClientRect();
       menu.style.left = `${Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left))}px`;
       document.querySelectorAll(".mb-icon").forEach((x) => x.classList.toggle("open", x === icon));

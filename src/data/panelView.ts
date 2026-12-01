@@ -4,6 +4,7 @@
 import { accounts, rgbOf, type AccountId } from "./demo";
 import { emailHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
+import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
 
 export type Design = "glow" | "rings" | "numbers" | "segments" | "pace";
 
@@ -37,6 +38,20 @@ function limits(id: AccountId): L[] {
 export function creditsHTML(id: AccountId) {
   const a = accounts.find((x) => x.id === id)!;
   return a.credits == null ? "" : `<div class="credits-line"><span class="disp"><span class="a">Using usage credits</span> <em>· $${a.credits.toFixed(2)} spent</em></span></div>`;
+}
+/** The Credits bar (26.11.90, CreditsBarView): the third under the 5-hour and the week on the card and in the Dock panels,
+ *  in every design drawn as the glow bars draw a limit: "Credits" and the value on one line (the percent's size, in the
+ *  level's colour), the bar when there is a cap, the period under it. Only while credits are on (or ran out); the
+ *  "Using usage credits" line, under it, stays as it was. */
+export function creditsBarHTML(id: AccountId, large = false) {
+  const a = accounts.find((x) => x.id === id)!;
+  const b = creditsBar(a.creditsOn);
+  if (!b) return "";
+  const c = creditsColor(b, !!a.creditsOn?.old);
+  return `<div class="pn-lim credits-bar${large ? " large" : ""}" title="${CREDITS_WORDS.help}">` +
+    `<div class="pn-row"><span class="pn-name${large ? "" : " sm"}">${CREDITS_WORDS.title}</span><b class="pn-pct" style="color:${c};font-size:${large ? 15 : 13}px">${b.value}</b></div>` +
+    (b.percent != null ? `<div class="pn-bar" style="height:${large ? 9 : 7}px"><i style="width:${b.percent}%;background:${c};box-shadow:0 0 8px ${c}"></i></div>` : "") +
+    (b.period ? `<div class="pn-sub">${b.period}</div>` : "") + `</div>`;
 }
 
 const pct = (l: L, size: number) => l.none
@@ -150,7 +165,7 @@ function fullHTML(id: AccountId, design: Design) {
  *  spends usage credits, that line. A standby account is never read, so the card shows none. */
 export function cardLimitsHTML(id: AccountId, design: Design) {
   const a = accounts.find((x) => x.id === id)!;
-  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false)}${creditsHTML(id)}</div>`;
+  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false)}${creditsBarHTML(id)}${creditsHTML(id)}</div>`;
 }
 /** What the card's limits say to a screen reader: their numbers, or (held back: `none`) that they show none. */
 export function cardLimitsLabel(id: AccountId, none = false) {
@@ -164,7 +179,7 @@ export function panelHTML(id: AccountId, design: Design, opts: { name?: string; 
   const a = accounts.find((x) => x.id === id)!;
   const name = opts.name ?? a.name;
   const head = `<div class="pn-head small"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b><span class="pn-plan">${a.plan}</span></div>`;   // the profile's light (26.11.81, ProfileLED)
-  return `<div class="pn">${head}${limitsHTML(id, design, false)}${creditsHTML(id)}<div class="pn-sub pn-note">${opts.note ?? ""}</div></div>`;
+  return `<div class="pn">${head}${limitsHTML(id, design, false)}${creditsBarHTML(id)}${creditsHTML(id)}<div class="pn-sub pn-note">${opts.note ?? ""}</div></div>`;
 }
 
 /** The details panel (Details.swift DetailsView: double-click or ⌥-click on the Dock icon, or a click with Click set to
@@ -196,6 +211,6 @@ export function detailsHTML(id: AccountId, design: Design, opts: { name?: string
     (split ? `<button type="button" class="pill small" data-details-signin="${id}" title="Sign Terminal in to the Claude app's account">${SPLIT_WORDS.panelKey}</button>` : "") +   // words: SEO (v26.11.88)
     `<a class="pill small" href="/dashboard/">Dashboard</a><span class="spacer"></span>` +
     `<a class="pill small pn-gear" href="/settings/" data-profile-settings="${id}" title="Settings…" aria-label="Profile settings">⚙︎</a></div>`;
-  const limits = split ? limitsHTML("sample", design, true) : limitsHTML(id, design, true) + creditsHTML(id);
+  const limits = split ? limitsHTML("sample", design, true) : limitsHTML(id, design, true) + creditsBarHTML(id, true) + creditsHTML(id);
   return `<div class="pn large${split ? " split" : ""}">${head}${limits}${split ? windowLineHTML(id) : ""}${keys}<div class="pn-sub pn-upd">Updated ${a.updated}</div></div>`;
 }
