@@ -108,6 +108,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
   import { showWhatNow } from "../data/whatNow";
   import { signInNote, signInOtherNote } from "../data/signInNotes";
   import { weekResetNote, WEEK_RESET_WORDS } from "../data/weekReset.mjs";
+  import { menuCountHTML, initWaiting } from "../data/waiting";
   // The profiles' menu bar icons: drawn for the menu bar's look (dark, or light on the Silver face); a click opens that
   // profile's own menu. applyPrefs calls this whenever the settings change.
   const w_ = window as any;
@@ -117,7 +118,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
     if (!box) return;
     const dark = !document.documentElement.classList.contains("face-silver");
     box.innerHTML = ordered(accounts).filter((a) => p[a.id].mb.on).map((a) =>
-      `<button type="button" class="mb-icon${openId === a.id ? " open" : ""}" data-mb-id="${a.id}" aria-haspopup="menu" aria-label="cl_audit ${p[a.id].name} in the menu bar">${profileGlyph(a.id, p[a.id].mb, p[a.id].label, a.hex, dark)}</button>`).join("");
+      `<button type="button" class="mb-icon${openId === a.id ? " open" : ""}" data-mb-id="${a.id}" aria-haspopup="menu" aria-label="cl_audit ${p[a.id].name} in the menu bar">${profileGlyph(a.id, p[a.id].mb, p[a.id].label, a.hex, dark)}${menuCountHTML(a.id)}</button>`).join("");
     if (openId && !p[openId as AccountId].mb.on) closeMenu();
   };
   const closeMenu = () => { openId = null; const m = document.querySelector<HTMLElement>("[data-mb-menu]"); if (m) m.hidden = true; document.querySelectorAll(".mb-icon.open").forEach((x) => x.classList.remove("open")); };
@@ -140,8 +141,8 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
     const item = t.closest<HTMLElement>("[data-mbm]");
     if (item && openId) {
       const id = openId as AccountId, what = item.dataset.mbm;
-      // Claude window ›: the submenu opens under it (the menu stays open)
-      if (what === "winsub") {
+      // Claude window › and Waiting on you's "2 more ›": the submenu opens under it (the menu stays open)
+      if (what === "winsub" || what === "wymore") {
         const sub = item.nextElementSibling as HTMLElement | null;
         if (sub) { sub.hidden = !sub.hidden; item.classList.toggle("open", !sub.hidden); item.setAttribute("aria-expanded", String(!sub.hidden)); }
         return;
@@ -189,7 +190,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
       if (!off && a.dataset.href) { a.setAttribute("href", a.dataset.href); a.removeAttribute("aria-disabled"); }
     });
   };
-  document.addEventListener("astro:page-load", () => { applyPrefs(); initCards(); initWhatNow(); lockDownloads(); initDockLamps(); });
+  document.addEventListener("astro:page-load", () => { applyPrefs(); initCards(); initWhatNow(); lockDownloads(); initDockLamps(); initWaiting(); });
   document.addEventListener("cl:platform", lockDownloads);
 
   // The faceplate switch: shows which one is on and changes it (Base.astro applies the saved one before the first paint).

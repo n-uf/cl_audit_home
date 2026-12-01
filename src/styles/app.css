@@ -2202,3 +2202,74 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
   /* the 16 px of a text field keeps iOS from zooming the page when one is focused */
   input, select, textarea { font-size: 16px; }
 }
+
+/* ── Waiting on you: from the frozen sketch (cl_audit docs/design/waiting-on-you-sketch.html, c96ac185); re-check against
+   the code once it lands on main. Every piece is drawn by data/waiting.ts (WAITING_ON_YOU). ──────────────────────────── */
+/* the card's part, under the bars: one line (chevron, title, count), open a window of at most 3 rows; a fade at an edge
+   says there's more that way */
+.wy-slot[hidden] { display: none; }
+.wy { display: grid; grid-template-columns: minmax(0, 1fr); margin: 12px 0 2px; contain: inline-size; }
+.wy-h { display: flex; align-items: center; gap: 7px; min-height: 22px; white-space: nowrap; margin: 0 0 2px; }
+.wy-c .wy-h { margin: 0; }
+.wy-hb { display: inline-flex; align-items: center; gap: 7px; min-height: 22px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.wy-t { font: 600 9.5px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.wy-chev { font-style: normal; display: inline-block; width: 9px; color: rgba(255,255,255,.5); font-size: 13px; line-height: 1; transition: transform .15s; }
+.wy-chev.open { transform: rotate(90deg); }
+.wy-rule { flex: 1; min-width: 10px; height: 1px; background: rgba(0,0,0,.5); box-shadow: 0 1px rgba(255,255,255,.05); }
+.wy-n { box-sizing: border-box; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center; font: 600 10px/16px var(--font); letter-spacing: 0; color: #1b1206; background: #f5b54a; box-shadow: 0 0 6px rgba(245,158,11,.4); }
+.wy-r { display: grid; grid-template-columns: 7px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 24px; font-size: 12px; border-top: 1px solid rgba(0,0,0,.35); box-shadow: inset 0 1px rgba(255,255,255,.03); }
+.wy-h + .wy-r, .wy-win .wy-r:first-child, .wy-subm .wy-r:first-child { border-top: 0; box-shadow: none; }
+.wy-l { width: 7px; height: 7px; border-radius: 50%; }
+.wy-l.amb { background: #f5b54a; box-shadow: 0 0 5px rgba(245,158,11,.8); }
+.wy-l.grn { background: rgb(var(--led-on)); box-shadow: 0 0 5px rgba(var(--led-on), .7); }
+.wy-f { font-weight: 600; color: #ececee; overflow-wrap: anywhere; }
+.wy-w { color: #f5c97a; }
+.wy-r.done .wy-w { color: var(--muted); }
+.wy-a { min-width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wy-pos { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wy-nav.pill.small { display: inline-grid; place-items: center; width: 22px; height: 18px; padding: 0; border-radius: 3px; font-size: 10px; letter-spacing: 0; }
+.wy-nav.pill.small[disabled] { opacity: .4; cursor: default; filter: none; }
+.wy-win { position: relative; display: grid; }
+.wy-win.above { -webkit-mask-image: linear-gradient(180deg, transparent, #000 14px); mask-image: linear-gradient(180deg, transparent, #000 14px); }
+.wy-win.below { -webkit-mask-image: linear-gradient(0deg, transparent, #000 14px); mask-image: linear-gradient(0deg, transparent, #000 14px); }
+.wy-win.above.below { -webkit-mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.face-silver :is(.wy-t, .wy-chev) { color: rgba(30,32,34,.6); }
+.face-silver .wy-rule { background: rgba(0,0,0,.28); box-shadow: 0 1px 0 rgba(255,255,255,.55); }
+.face-silver .wy-f { color: #1d1d1f; }
+.face-silver .wy-w { color: #8a5200; }
+.face-silver .wy-r { border-top-color: rgba(0,0,0,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+/* the menu bar menu: the rows under the profile's limits, then "2 more ›" opening the rest under it */
+.mb-menu .wy-menu { margin: 6px 0 2px; padding: 0 8px; }
+.wy-menu .wy-t { color: inherit; opacity: .55; }
+.wy-menu .wy-rule { background: rgba(127,127,127,.3); box-shadow: none; }
+.wy-menu .wy-f { color: inherit; }
+.wy-menu .wy-r { border-top-color: rgba(127,127,127,.18); box-shadow: none; }
+.wy-menu .mbm-it.wy-more { margin: 2px -8px 0; width: calc(100% + 16px); }
+.face-silver .wy-menu .wy-w { color: #8a5200; }
+/* the small amber count after a profile's menu bar icon while something needs you */
+.mb-c { box-sizing: border-box; min-width: 13px; margin-left: 2px; padding: 0 3px; border-radius: 7px; text-align: center; font: 700 9.5px/13px var(--font); color: #1b1206; background: #f5b54a; }
+/* Settings ▸ the profile: the card folded to one line (chevron, title, its state after the rule), open in place */
+.c-wy h4.wy-fold { cursor: pointer; }
+.c-wy h4.wy-fold::after { order: 2; }
+.c-wy h4 .st { order: 3; font: 400 12px var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.wy-foldb { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.card.c-wy.folded h4 { margin: 0; }
+.g-note.sub.wy-amb { color: #f2c77a; }
+.face-silver .g-note.sub.wy-amb { color: #8a5200; }
+.g-note.sub.wy-hint { margin: 6px 0 0; padding-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--faint); border-top: 1px solid rgba(0,0,0,.45); box-shadow: inset 0 1px rgba(255,255,255,.035); }
+@media (max-width: 480px) {
+  .settings .c-wy .wy-seg { flex-wrap: wrap; padding: 6px 0; }
+  .settings .c-wy .wy-seg > .switch { flex-basis: 100%; }
+}
+/* the sheet: two sentences, a collapsed Details, Cancel and Allow (or Close) */
+.wy-sheet .wy-det { margin: 0; font-size: 12px; }
+.wy-sheet .wy-det .linkish { color: #8ab4ff; }
+.wy-sheet .wy-det b { font-weight: 400; color: var(--muted); }
+.dialog-btns .wy-allow { height: 24px; padding: 0 16px; border: 0; cursor: pointer; font-size: 10px; }
+/* the notification, at the top right as macOS shows one */
+.wy-nts { position: fixed; top: 34px; right: 10px; z-index: 95; display: grid; gap: 8px; width: min(360px, calc(100vw - 20px)); }
+.wy-nt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 16px; color: #ececee; cursor: pointer; background: rgba(58,58,62,.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 1px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.45); }
+.wy-nt-ic { box-sizing: border-box; flex: none; display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 34px; height: 34px; padding: 0 0 7px; border-radius: 8px; background: linear-gradient(#3a3a3d, #1e1e20); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.wy-nt-ic i { width: 6px; border-radius: 2px; background: #22c55e; box-shadow: 0 0 4px rgba(34,197,94,.6); }
+.wy-nt b { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; }
+.wy-nt > span:last-child { font-size: 11px; color: #b5b5ba; }
