@@ -108,7 +108,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
   import { showWhatNow } from "../data/whatNow";
   import { signInNote, signInOtherNote } from "../data/signInNotes";
   import { weekResetNote, WEEK_RESET_WORDS } from "../data/weekReset.mjs";
-  import { menuCountHTML, initWaiting } from "../data/waiting";
+  import { menuCountHTML, menuCountWords, initWaiting } from "../data/waiting";
   // The profiles' menu bar icons: drawn for the menu bar's look (dark, or light on the Silver face); a click opens that
   // profile's own menu. applyPrefs calls this whenever the settings change.
   const w_ = window as any;
@@ -118,7 +118,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
     if (!box) return;
     const dark = !document.documentElement.classList.contains("face-silver");
     box.innerHTML = ordered(accounts).filter((a) => p[a.id].mb.on).map((a) =>
-      `<button type="button" class="mb-icon${openId === a.id ? " open" : ""}" data-mb-id="${a.id}" aria-haspopup="menu" aria-label="cl_audit ${p[a.id].name} in the menu bar">${profileGlyph(a.id, p[a.id].mb, p[a.id].label, a.hex, dark)}${menuCountHTML(a.id)}</button>`).join("");
+      `<button type="button" class="mb-icon${openId === a.id ? " open" : ""}" data-mb-id="${a.id}" aria-haspopup="menu" aria-label="cl_audit ${p[a.id].name} in the menu bar${menuCountWords(a.id)}">${profileGlyph(a.id, p[a.id].mb, p[a.id].label, a.hex, dark)}${menuCountHTML(a.id)}</button>`).join("");
     if (openId && !p[openId as AccountId].mb.on) closeMenu();
   };
   const closeMenu = () => { openId = null; const m = document.querySelector<HTMLElement>("[data-mb-menu]"); if (m) m.hidden = true; document.querySelectorAll(".mb-icon.open").forEach((x) => x.classList.remove("open")); };

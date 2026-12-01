@@ -130,7 +130,12 @@ export function menuWaitingHTML(id: AccountId) {
 /** The small amber count after a profile's menu bar icon while something needs you ("9+" beyond nine). */
 export function menuCountHTML(id: AccountId) {
   const n = needs(id);
-  return n ? `<span class="mb-c" aria-label="${n} waiting on you">${n > 9 ? "9+" : n}</span>` : "";
+  return n ? `<span class="mb-c" aria-hidden="true">${n > 9 ? "9+" : n}</span>` : "";
+}
+/** The count for the icon's label (", 2 waiting"), or nothing while none need you. */
+export function menuCountWords(id: AccountId) {
+  const n = needs(id);
+  return n ? `, ${n} waiting` : "";
 }
 
 /** Settings' folded state after the title: "on · needs you", "off". */
