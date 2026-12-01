@@ -13,7 +13,7 @@ takeaways:
   - "A Claude Code notification when done is not instant: the idle_prompt type fires about 60 seconds after Claude finished, and only if you haven't typed since. A Stop hook fires after every finished reply."
   - "If the banner never appears, check Script Editor first: osascript sends its notifications through it, and without notification permission the command fails silently. Run the one-line test, then switch it on in System Settings ▸ Notifications."
   - "Ghostty, Kitty and iTerm2 get a desktop notification without any hook. In Apple Terminal, set preferredNotifChannel to terminal_bell and turn on Audible bell."
-  - "cl_audit's alerts today are about limits (a level, full, back), not about Claude Code finishing a task."
+  - "Since cl_audit 26.12.0, Waiting on you (off by default, per profile) sends a Mac notification when a Claude Code session needs your OK, and with + Finished when a turn ends. Its limit alerts are separate."
 faq:
   - q: "How do I get a notification when Claude Code is done?"
     a: "Add the Notification hook from Anthropic's hooks guide to ~/.claude/settings.json: it runs an osascript display notification command. For a banner after every finished reply, move the same command to a Stop hook; that variant is ours, not in the guide. Type /hooks to check it loaded."
@@ -24,7 +24,7 @@ faq:
   - q: "Does Claude Code notify me without a hook?"
     a: "In Ghostty, Kitty and iTerm2, yes: by default it sends a desktop notification, and iTerm2 shows it only after you turn on its alert settings. In Apple Terminal it rings the bell character only when Audible bell is off, and in other terminals it does nothing unless you set preferredNotifChannel."
   - q: "Does cl_audit notify me when Claude Code finishes?"
-    a: "No. Its alerts are for limits: a notification at a level you set, one when a limit is full with the time it's back, and one when it is back. It doesn't send a message when a Claude Code task ends."
+    a: "Since 26.12.0, yes, if you turn on Waiting on you for the profile in Settings; it's off by default. It notifies you when a session needs your OK or an answer (Needs you) and, with + Finished, when a turn finishes, pauses or stops. Its other alerts are for limits: a level you set, a limit full with the time it's back, and back."
 sources:
   - title: "Automate actions with hooks, Get notified when Claude needs input (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/hooks-guide"
@@ -47,6 +47,9 @@ sources:
   - title: "cl_audit README, version 26.11.89 (n-uf/cl_audit): Alerts"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
     checked: 2026-11-30
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Waiting on you"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
 related:
   - /use-cases/claude-usage-limit-alerts/
   - /blog/claude-code-status-line/
@@ -183,14 +186,18 @@ cl_audit calls each of those setups a profile: a Claude Code folder, its sign-in
 
 {{live:/blog/claude-code-notification-sound/}}If a sound suits you better than a banner, [playing a sound when Claude Code is done](/blog/claude-code-notification-sound/) has the `afplay` hook.{{/live}} {{live:/blog/claude-code-push-notifications/}}And to be pinged on your phone instead of your Mac, see [Claude Code push notifications](/blog/claude-code-push-notifications/).{{/live}}
 
-## Limit alerts are a different thing
+## Limit alerts and Waiting on you in cl_audit
 
 Everything above is about the end of a turn. A limit is another kind of stop, and Claude Code and cl_audit treat it separately.
 
 Claude Code has its own notification types for a limit: Anthropic's reference lists `quota_auto_resume_fired`, `quota_auto_resume_stale` and `quota_auto_resume_disabled`, which fire around the wait for a claude.ai usage limit to reset. Those are for Claude Code resuming the task, not for telling you the limit is nearly full.
 
-cl_audit's alerts, as of version 26.11.89, are about limits only. Settings ▸ a profile ▸ **Alerts** sets how often the background agent reads usage and the level at which cl_audit notifies you, once per limit and reset. When a limit is full, the notification says when it's back ("Claude Work: 5-hour limit full · Back at 15:28, in 1h 42m"), and **Notify when back**, on by default, sends one more when it resets. With alerts on, you also get a notification when a profile starts spending usage credits and another when they run out. It doesn't notify you when a Claude Code task finishes or waits, so a hook is still how you get that. The page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) goes through the setup.
+cl_audit sends two kinds of notification. The first are its limit alerts. Settings ▸ a profile ▸ **Alerts** sets how often the background agent reads usage and the level at which cl_audit notifies you, once per limit and reset. When a limit is full, the notification says when it's back ("Claude Work: 5-hour limit full · Back at 15:28, in 1h 42m"), and **Notify when back**, on by default, sends one more when it resets. With alerts on, you also get a notification when a profile starts spending usage credits and another when they run out. The page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) goes through the setup.
+
+The second is for the end of a turn, and it's new in 26.12.0 (1 December 2026): **Waiting on you**. It's off until you turn it on in Settings ▸ the profile, one profile at a time. With it on, a profile's Claude Code sessions that need your OK or an answer, or that have finished a turn, are listed under its usage on the card and in its menu bar menu, each by its folder's last name, which is the answer to a banner that doesn't say who is calling. Notifications are Off, **Needs you** (the default) or **+ Finished**, which adds a turn that finished, paused or stopped. A repeat replaces the earlier notification, and it goes away when the session moves on. Claude app sessions get no Finished notification, because the app sends its own.
+
+You don't write a hook for it. Turning it on asks first, then cl_audit adds a small helper to that profile's own Claude Code settings. It keeps a copy of the settings file before each change, leaves your own settings as they are and takes the helper out when you turn it off. It needs Claude Code 2.1.326 or later, and it lists only sessions on this Mac that have waited 6 seconds or more, so cloud and SSH sessions don't show. If you'd rather keep your own hook, the sections above still apply.
 
 You can see how close you are to a limit from inside Claude Code too: the [Claude Code status line](/blog/claude-code-status-line/) can show it, and [Claude usage limits](/blog/claude-usage-limits/) explains what the 5-hour and weekly numbers mean. {{live:/blog/claude-code-usage-limits/}}What counts toward them in a terminal is in [Claude Code usage limits by plan](/blog/claude-code-usage-limits/).{{/live}}
 
-cl_audit is a free [Claude usage tracker](/) for macOS. To get the limit alerts, [download cl_audit](/install/); it needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile.
+cl_audit is a free [Claude usage tracker](/) for macOS. To get the limit alerts and Waiting on you, [download cl_audit](/install/); it needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile.
