@@ -10,7 +10,7 @@ author: n-uf
 order: 2
 takeaways:
   - "For each limit, cl_audit sends three Mac notifications: the limit reaches the level you set, it's full and when it's back, and it has reset."
-  - "The alerts cover every profile's 5-hour and weekly limits, and Fable's weekly limit where the plan has one; each fires once per limit and reset. Two more say when usage credits start and when they run out."
+  - "The alerts cover every profile's 5-hour and weekly limits, and Fable's weekly limit where the plan has one; each fires once per limit and reset. Two more say when usage credits start and when they run out. Waiting on you, off until you turn it on, adds a notification when a Claude Code session needs your OK."
   - "One background agent reads every profile's usage, so alerts arrive with the cl_audit window, the Dock icons and the Claude windows all closed."
   - "Reset times come from Anthropic's usage figures; when Anthropic doesn't give one, cl_audit says so and never makes one up."
   - "Each profile has its own level and its own refresh interval, and Notify when back is on by default."
@@ -23,8 +23,8 @@ faq:
     a: "Yes. cl_audit's background agent reads every profile and sends the alerts, so they arrive with the cl_audit window, the Dock icons and the Claude windows closed. macOS starts the agent at login and again if it crashes."
   - q: "Can each account have its own level?"
     a: "Yes. The level, the refresh interval and Notify when back are set per profile, so a work seat can warn you at 80% while a personal plan warns at 95% or stays quiet."
-  - q: "Does cl_audit alert me about Fable's limit or usage credits?"
-    a: "Yes. Where the plan gives Fable a weekly limit of its own, it alerts like the other two (\"Fable weekly limit full · Back Thu 09:00\", then \"Fable is back\"), unless you've turned Fable's limit off for that profile. With alerts on, cl_audit also tells you when a profile starts spending usage credits and when they run out."
+  - q: "Does cl_audit alert me about Fable's limit, usage credits or Claude Code waiting for me?"
+    a: "Yes to all three. Where the plan gives Fable a weekly limit of its own, it alerts like the other two (\"Fable weekly limit full · Back Thu 09:00\", then \"Fable is back\"), unless you've turned Fable's limit off for that profile. With alerts on, cl_audit also tells you when a profile starts spending usage credits and when they run out. Waiting on you, off until you turn it on per profile, notifies you when a Claude Code session needs your OK or an answer, and with + Finished when a turn ends."
 sources:
   - title: "Anthropic Help Center: How do usage and length limits work?"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
@@ -105,8 +105,25 @@ Each alert fires once per limit and reset. A limit sitting at 92% won't ping you
 The same agent sends three more kinds of alert.
 
 - **Fable's weekly limit.** On Max and Ultra, and on premium Team and Enterprise seats, Fable has a weekly limit of its own. It alerts like the other two: "Claude Main: Fable weekly limit full · Back Thu 09:00", then "Claude Main: Fable is back". Its row on the card turns crimson, but the Dock icon doesn't become a countdown, since the other models still work. To leave it out for a profile, turn off Profile ▸ Fable's limit; then it's neither shown nor alerted.
-- **Usage credits.** They let a profile keep working past its plan limits, billed apart from the plan. With alerts on, you hear when a profile starts spending them ("Claude Work is using usage credits · The 5-hour limit is full · $0.40 spent so far") and when they run out. Meanwhile the card says "Using usage credits · $4.20 spent".
+- **Usage credits.** They let a profile keep working past its plan limits, billed apart from the plan. With alerts on, you hear when a profile starts spending them ("Claude Work is using usage credits · The 5-hour limit is full · $0.40 spent so far") and when they run out. Meanwhile the card says "Using usage credits · $4.20 spent", and while credits are on, a Credits bar under the 5-hour and week bars shows what's spent this month.
 - **A Claude window reopened.** Claude updates itself quietly, quitting every window and reopening only the standard one. cl_audit's agent reopens the profile windows the update closed, in the background, and tells you once: "Claude updated to 1.2.0 · Reopened Work's window". A window you closed yourself stays closed. Claude Code tasks the quit stopped aren't restarted.
+
+## Claude Code waiting on you
+
+Limits aren't the only thing worth a notification. Since 26.12.0, cl_audit can also tell you when a Claude Code session on this Mac is waiting for you. It's called **Waiting on you**, and it's off until you turn it on in Settings ▸ the profile, one profile at a time.
+
+With it on, the profile's sessions that need your OK or an answer, or that have finished a turn, are listed under its usage. On the dashboard card it's one line under the bars, "› WAITING ON YOU", with the number of sessions that need you. A click opens up to three rows, each with the folder, the reason and how long it has waited. In the menu bar, a small amber count follows the profile's icon while something needs you, and the same rows sit in its menu under the Week line. A turn that ended shows as Finished, Paused (its background tasks are still running) or Stopped (it ended on an error), and those don't count as needing you.
+
+Notifications are a choice per profile: Off, **Needs you** (the default) or **+ Finished**, which adds a turn that finished, paused or stopped. A repeat replaces the earlier notification instead of stacking, and it goes away when the session moves on. Claude app sessions get no Finished notification, because the app sends its own. The sound can be turned off.
+
+Before you turn it on:
+
+- It needs Claude Code 2.1.326 or later. Turning it on checks the version first.
+- cl_audit asks first, because it adds a small helper to that profile's Claude Code settings. A copy of the settings file is kept before each change, your own settings stay as they are, and turning it off removes the helper. If the profile's Claude Code settings switch such helpers off, Settings says so and leaves that setting alone.
+- Only sessions on this Mac that have waited 6 seconds or more are listed. Cloud and SSH sessions aren't.
+- cl_audit keeps a small log per profile in its own folder: each wait's session id, its folder's path, why it waits and when. Never what a session says, a prompt or a tool's input. The list and the notifications show only the folder's last name.
+
+{{live:/blog/claude-code-notification-when-done/}}Claude Code's own hook for a notification when it finishes is in [a notification when Claude Code is done](/blog/claude-code-notification-when-done/).{{/live}}
 
 ## When a profile has more than one account
 

@@ -124,6 +124,8 @@ const jsonLd = [orgNode, {
     "A Dock icon per profile with its 5-hour and weekly usage limits, counting down to the reset when a limit is full",
     "Notifications at a set level, when a limit is full and when it resets",
     "A dashboard with a card per profile: switches for its Claude window and Dock icon, limits read from Anthropic, Claude Code usage history",
+    "A Credits bar for usage credits, under the 5-hour and weekly bars, while credits are on",
+    "Waiting on you (off by default): a profile's Claude Code sessions that need your OK or an answer, with an optional notification",
   ],
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   isAccessibleForFree: true,
@@ -274,6 +276,7 @@ const jsonLd = [orgNode, {
           <div><b>Dock icon</b><span>Starts or quits the profile's Dock icon. The Dock is not restarted. Usage and alerts carry on: cl_audit's background agent reads every profile.</span></div>
           <div><b>Usage only</b><span>A profile with no Dock icon and no Claude window: one display instead of the switches. Its usage still shows on the dashboard, in the launcher and in alerts.</span></div>
           <div><b>Limit full</b><span>The card says when the profile is back (in 1h 42m, back at 15:28), the Dock icon counts down, and an alert comes when it's back. While the week is full, a green USE RESET key can open Terminal for Claude Code's week reset (menu bar: “Use a week reset…”). It shows only where Claude Code offers week resets on the folder.</span></div>
+          <div><b>Waiting on you</b><span>Off until you turn it on per profile. A line under the bars counts the profile's Claude Code sessions that need your OK or an answer, and opens to up to 3 rows (folder, reason, how long). The menu bar icon gets a small amber count, and a notification comes when a session starts waiting. Needs Claude Code 2.1.326 or later.</span></div>
           <div><b>Dock icon and Claude window</b><span>Profile settings. The Dock draws the usage, so the Dock icon app runs only when you click it. If the Dock can't draw it, Runs picks when the app starts: At login, With its window or When started. The Claude window can open and quit with the Dock icon.</span></div>
         </div>
         <a class="more" href="/dashboard/">Switches in the demo ›</a>

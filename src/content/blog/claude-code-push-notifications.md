@@ -41,6 +41,9 @@ sources:
   - title: "cl_audit README, version 26.11.89 (n-uf/cl_audit): Alerts settings"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
     checked: 2026-11-30
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Waiting on you"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
 related:
   - /blog/claude-code-usage-limits/
   - /use-cases/claude-usage-limit-alerts/
@@ -130,4 +133,6 @@ The hooks reference says you receive those hook events even with desktop notific
 
 None of the pushes above is about [Claude Code usage limits](/blog/claude-code-usage-limits/). Anthropic's page describes pushes for finished tasks, decisions and permission prompts, and says nothing about a limit filling up or coming back.
 
-For limits, cl_audit, our free [Claude usage tracker](/) for macOS, sends notifications from the Mac. Its background agent alerts when a profile's 5-hour or weekly limit reaches the level you set, when it's full and when it will be back, and again when it resets. These go to the Mac, not to the phone, and they only run while the Mac is on. The setup is on the page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/). cl_audit needs Claude Code signed in for each profile, and at version 26.11.89 its alerts are about limits only.
+For limits, cl_audit, our free [Claude usage tracker](/) for macOS, sends notifications from the Mac. Its background agent alerts when a profile's 5-hour or weekly limit reaches the level you set, when it's full and when it will be back, and again when it resets. These go to the Mac, not to the phone, and they only run while the Mac is on. The setup is on the page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/). cl_audit needs Claude Code signed in for each profile.
+
+Since 26.12.0 it can also notify you on the Mac when a Claude Code session needs your OK or an answer, with **Waiting on you**. It's off until you turn it on per profile, it needs Claude Code 2.1.326 or later, and it lists only sessions on this Mac, so cloud and SSH sessions don't show. Like the limit alerts it reaches the Mac, not the phone. Anthropic's push notifications are the way to be reached away from the Mac.
