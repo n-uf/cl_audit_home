@@ -5,7 +5,7 @@ h1: "Claude usage limit notifications"
 mainKeyword: "claude usage limit notification"
 kind: use-case
 published: 2026-11-02
-updated: 2026-11-29
+updated: 2026-12-01
 author: n-uf
 order: 2
 takeaways:
@@ -74,6 +74,11 @@ sources:
     checked: 2026-11-29
     supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile."
     quote: "off for the first profile and the default profile"
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Use a week reset, Waiting on you"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
+    supports: "26.12.0 (2026-12-01): 'Use a week reset…' and the green USE RESET key open Terminal in the profile's Claude Code folder; they show only where Claude Code offers week resets on that folder; nothing changes on the icons or the alerts. Waiting on you: off until turned on per profile; notifications Off, Needs you (the default) or + Finished."
+    quote: "Nothing changes on the menu bar icon, the Dock icon or the alerts."
 related:
   - /
   - /use-cases/multiple-claude-accounts/
@@ -131,6 +136,8 @@ You'll see the same countdown in a few more places:
 - the "Claude usage" widget (macOS 14 or later), which shows when a full limit is back.
 
 With nothing full, the cards look as usual. At the reset, the agent reads that profile again straight away and the card goes back to its normal layout.
+
+While the week is the full limit, the card can also have a green **USE RESET** key above Switch account (the Dock panel has one in its keys row), and the menu bar menu has **Use a week reset…** from 95% of the week. They open Terminal in the profile's Claude Code folder, where Claude Code shows the week resets left and asks before using one. They show only where Claude Code offers week resets on that folder, which for most accounts it doesn't yet. The keys change nothing about the alerts or the icons.
 
 ## Where the reset times come from
 

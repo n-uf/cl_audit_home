@@ -201,6 +201,7 @@ A click opens that profile's own menu:
 
 - its limits and when each resets, Fable's weekly limit included when the plan has one;
 - while usage credits are on, a third row, **Credits**, lined up with the other two: the bar in their bar column, then "$6.40 of $10 this month" ("this month" is left out when it doesn't fit), amber from 80% of the cap and crimson at the cap. Without a cap it's just "$6.40 this month". The "Using usage credits · $4.20 spent" line still shows while the profile is spending them;
+- **Use a week reset…**, after the week line, from 95% of the week and while it's full. It opens Terminal in the profile's own Claude Code folder, where Claude Code shows the resets left and asks before using one. It shows only where Claude Code offers week resets on that folder, which for most accounts it doesn't yet;
 - while the Claude app and Terminal are signed in to different accounts, Terminal's account by its short name and " · Terminal" ("ultra-3 · Terminal", or "hidden address · Terminal" while addresses are hidden), then that account's numbers, and under them an amber **Claude window on another account ›** line that opens Settings ▸ Accounts;
 - when the figures were read. When the usage is old (three missed reads, 30 minutes at the usual setting), the icon and the bars at the top of the menu turn grey, the same moment the Dock icon does;
 - **Claude window ›**, with **Open** while the window is closed, and **Show** and **Quit** while it's open;

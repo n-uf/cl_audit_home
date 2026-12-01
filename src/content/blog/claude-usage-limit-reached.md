@@ -5,7 +5,7 @@ h1: "Claude usage limit reached? Which limit it is, and what you can do now"
 mainKeyword: "claude usage limit reached"
 kind: how-to
 published: 2026-11-03
-updated: 2026-11-16
+updated: 2026-12-01
 author: n-uf
 takeaways:
   - "Claude usage limit reached means you've used up your 5-hour session limit, your weekly limit or, on Max and Ultra, the separate weekly limit for Fable."
@@ -42,7 +42,7 @@ sources:
     checked: 2026-11-03
   - title: "What is a limit reset? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset"
-    checked: 2026-11-16
+    checked: 2026-12-01
   - title: "Use Claude Code with your Pro, Max, or Ultra plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
     checked: 2026-11-03
@@ -98,6 +98,9 @@ sources:
     checked: 2026-11-12
     supports: "26.11.22: account switching, import, export and Move to another Mac carry an Experimental warning (they can lose data, so use them for testing only); before account switching, import, restore, export or making the default profile runs, cl_audit asks you to confirm the risk of data loss."
     quote: "they can lose data, so use them for testing only"
+  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Use a week reset, Usage credits as a third bar"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
+    checked: 2026-12-01
 related:
   - /blog/claude-limit-reset-time/
   - /blog/claude-usage-limits/
@@ -183,7 +186,7 @@ If you suspect the meter itself, there is a user report about that. A GitHub iss
 
 Claude warns you before you run out. The Claude app shows "Approaching session limit" or "Approaching weekly limit", or a percentage such as "You've used X% of your weekly limit". Claude Code can say "You've used 85% of your session limit" with the reset time. Settings ▸ Usage in Claude and `/usage` in Claude Code show the bars whenever you ask. In the Desktop app you can click the usage ring, and Claude Code's status line can show the `rate_limits` fields.
 
-All of those live inside the app you're using. If you run several Claude setups on one Mac, or leave long tasks running while you're in another app, cl_audit, our free [Claude usage tracker for Mac](/), puts each profile's 5-hour and weekly limits in the Dock, with an optional menu bar icon per profile. It needs Claude Code signed in for each profile. When a limit is full, the Dock icon turns into a countdown and the card says when the profile is back, as in "back at 15:28". On Max and Ultra, Fable's weekly limit gets a third row on the card, and you can turn it off per profile. While a profile is spending usage credits, its card says so: "Using usage credits · $4.20 spent".
+All of those live inside the app you're using. If you run several Claude setups on one Mac, or leave long tasks running while you're in another app, cl_audit, our free [Claude usage tracker for Mac](/), puts each profile's 5-hour and weekly limits in the Dock, with an optional menu bar icon per profile. It needs Claude Code signed in for each profile. When a limit is full, the Dock icon turns into a countdown and the card says when the profile is back, as in "back at 15:28". On Max and Ultra, Fable's weekly limit gets a third row on the card, and you can turn it off per profile. While usage credits are on, a Credits bar sits under the other two ("$6.40 of $10 this month" where Anthropic's reply has a cap), and while a profile is spending them its card also says "Using usage credits · $4.20 spent". When the week is the full limit and Claude Code offers week resets on that profile's folder, the card has a green USE RESET key. It opens Terminal in that folder, where Claude Code shows the resets left and asks before using one; for most accounts the key doesn't show yet, because Claude Code offers week resets only once Claude turns the feature on for the account.
 
 ![cl_audit alert settings: Notify at and Notify when back](/img/guides/alert-settings.webp "cl_audit's Alerts card: Notify at a level, and Notify when back for the reset. Sample data.")
 
