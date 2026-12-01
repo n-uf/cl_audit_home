@@ -41,17 +41,19 @@ export const shortName = (email: string) => email.split("@")[0];
 export type CreditsOn = { enabled: boolean; out?: boolean; used: number | null; cap: number | null; currency: string; old?: boolean };
 
 // (26.11.90) "work" spends usage credits with no spending cap, so its Credits bar is "$4.20 this month" with no bar; the
-// dashboard's "Credits on" demo state gives "home" a cap (data/cardStates.ts)
+// dashboard's "Credits on" demo state gives "home" a cap (data/cardStates.ts). `weekResets`: Claude Code offers week resets
+// on the profile's folder (WeekReset's gate, data/weekReset.mjs); no profile's does as built (Claude turns them on per
+// account, and for most accounts it hasn't yet), only "home" in the "Week full" demo state.
 export const accounts = [
   { id: "home" as AccountId, name: "home", label: "HOME", email: "you@example.com", plan: "Max", hex: "#d97757", color: "var(--acc-home)", tint: "t-orange",
     icon: "/img/acc/home-bars-orange.png", dir: "~/.claude", data: "~/Library/Application Support/Claude", five: 34, fiveWhen: "in 3 h 12 min", week: 12, weekWhen: "in 6 days", fiveLeftMin: 192, weekLeftMin: 6 * 1440 + 200, updated: "just now", winOpen: true,
-    fable: 41 as number | null, fableLeftMin: 2 * 1440 + 620, credits: null as number | null, creditsOn: null as CreditsOn | null },
+    fable: 41 as number | null, fableLeftMin: 2 * 1440 + 620, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false },
   { id: "work" as AccountId, name: "work", label: "WORK", email: "team-1@work.example", plan: "Team", hex: "#14b8a6", color: "var(--acc-work)", tint: "t-teal",
     icon: "/img/acc/work-full.png", dir: "~/.claude-work", data: "~/Library/Application Support/Claude-work", five: 100, fiveWhen: "in 1h 42m", week: 61, weekWhen: "in 3 days", fiveLeftMin: 102, weekLeftMin: 3 * 1440 + 300, updated: "1 min ago", winOpen: true,
-    fable: null as number | null, fableLeftMin: 0, credits: 4.2 as number | null, creditsOn: { enabled: true, used: 4.2, cap: null, currency: "USD" } as CreditsOn | null },
+    fable: null as number | null, fableLeftMin: 0, credits: 4.2 as number | null, creditsOn: { enabled: true, used: 4.2, cap: null, currency: "USD" } as CreditsOn | null, weekResets: false },
   { id: "side" as AccountId, name: "side", label: "SIDE", email: "side@example.com", plan: "Pro", hex: "#8b5cf6", color: "var(--acc-side)", tint: "t-purple",
     icon: "/img/acc/side-statusBar.png", dir: "~/.claude-side", data: "~/Library/Application Support/Claude-side", five: 12, fiveWhen: "in 4 h 40 min", week: 40, weekWhen: "in 5 days", fiveLeftMin: 280, weekLeftMin: 5 * 1440 + 90, updated: "2 min ago", winOpen: false,
-    fable: null as number | null, fableLeftMin: 0, credits: null as number | null, creditsOn: null as CreditsOn | null },
+    fable: null as number | null, fableLeftMin: 0, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false },
 ];
 
 type Acc = (typeof accounts)[number];

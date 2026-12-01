@@ -3,7 +3,7 @@
 // window and its Dock icon; only the Dock icon one without a window; none for a usage only profile, which
 // gets one display instead), both limits, and the keys. The switches work in the demo: the script in
 // data/cardState.ts moves them, with a spinner, and keeps the state across pages.
-import { cardLimitsHTML, fullLimit } from "../data/panelView";
+import { cardLimitsHTML, fullLimit, weekResetFor } from "../data/panelView";
 import { cardKeysHTML, fullKeys, usualKeys, inuseHTML } from "../data/cardKeys";
 import { accounts, type AccountId } from "../data/demo";
 import AccIcon from "./AccIcon.astro";
@@ -58,5 +58,5 @@ const full = !!fullLimit(a.id as AccountId);   // a limit is full: the plan badg
   </div>
   <!-- the keys: Show window, Terminal and ⋯; while a limit is full Terminal steps into ⋯ and Switch account (orange)
        sits at the right end, under the full display (data/cardKeys.ts draws the row, also for the demo's states) -->
-  <div class="acc-actions" data-card-keys><Fragment set:html={cardKeysHTML(account, full ? fullKeys : usualKeys, open)} /></div>
+  <div class="acc-actions" data-card-keys><Fragment set:html={cardKeysHTML(account, full ? { ...fullKeys, weekReset: weekResetFor(account.id).asKey } : usualKeys, open)} /></div>
 </article>

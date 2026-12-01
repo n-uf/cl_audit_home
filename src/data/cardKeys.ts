@@ -4,6 +4,7 @@ import { accounts, standby, offerOrder, rgbOf } from "./demo";
 import { chevronHTML } from "./chevron";
 import { emailHTML, emailsHTML, emailText, addressRowHTML } from "./emails";
 import { SPLIT_WORDS } from "./split";
+import { WEEK_RESET_WORDS } from "./weekReset.mjs";
 
 type Acc = (typeof accounts)[number];
 export type KeysSpec = {
@@ -14,6 +15,9 @@ export type KeysSpec = {
   more: ("show" | "terminal")[];
   terminalNote?: string;           // what Terminal's ⋯ item says about its sign-in, to its right
   switchMenu?: boolean;            // Switch account at the right end of the row, with its menu
+  /** The week full and Claude Code offering week resets (26.11.90, Launcher.swift showsReset): the green USE RESET key
+   *  right above Switch account, the same width (side by side they'd pass the 340 pt row). */
+  weekReset?: boolean;
 };
 
 /** Signed in: Show window and Terminal are keys, ⋯ holds Refresh now and Profile settings…. */
@@ -63,5 +67,7 @@ export function cardKeysHTML(a: Acc, spec: KeysSpec, open = !!a.winOpen, split =
     `<button type="button" role="menuitem" data-refresh>Refresh now</button><hr><a role="menuitem" href="/settings/" data-profile-settings="${a.id}">Profile settings…</a></span></span>`;
   const lead = spec.lead === "signin" ? `<button type="button" class="pill small signin" data-card-signin="${a.id}" title="Sign Claude Code in Terminal in to ${emailText(a.email)}">Sign in</button>` :   // words: SEO (a key: no "…")
     spec.lead === "refresh" ? "<button type=\"button\" class=\"pill small\" data-refresh>Refresh now</button>" : "";
-  return lead + spec.keys.map((k) => (k === "show" ? show : terminal)).join("") + more + (spec.switchMenu ? switchMenuHTML(a) : "");
+  const reset = `<button type="button" class="disp xs sw-acc greenk" data-week-reset="${a.id}" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.key.replace(/ /g, "&nbsp;")}</button>`;
+  const right = spec.switchMenu ? (spec.weekReset ? `<span class="key-stack">${reset}${switchMenuHTML(a)}</span>` : switchMenuHTML(a)) : "";
+  return lead + spec.keys.map((k) => (k === "show" ? show : terminal)).join("") + more + right;
 }

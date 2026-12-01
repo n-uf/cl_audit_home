@@ -5,6 +5,7 @@ import { accounts, rgbOf, type AccountId } from "./demo";
 import { emailHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
 import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
+import { weekResetInMenu, weekResetAsKey, WEEK_RESET_WORDS } from "./weekReset.mjs";
 
 export type Design = "glow" | "rings" | "numbers" | "segments" | "pace";
 
@@ -146,6 +147,14 @@ export function fullLimit(id: AccountId) {
   if (!ls.length) return null;
   return { name: ls[0].name, other: ls[1]?.name, left: ls[0].left };
 }
+/** Where "Use a week reset…" shows for a profile now (data/weekReset.mjs): the menu bar menu's item (from 95% of the week
+ *  and while it's full) and the card's and the Dock panel's key (while the week is full), only while Claude Code offers
+ *  week resets on its folder. */
+export function weekResetFor(id: AccountId) {
+  const a = accounts.find((x) => x.id === id)!, f = fullLimit(id);
+  const o = { week: a.week, weekFull: !!f && (f.name === "Week" || f.other === "Week"), offered: a.weekResets };
+  return { inMenu: weekResetInMenu(o), asKey: weekResetAsKey(o) };
+}
 function fullHTML(id: AccountId, design: Design) {
   const f = fullLimit(id)!;
   const rows = limits(id).map((l) => {
@@ -209,7 +218,10 @@ export function detailsHTML(id: AccountId, design: Design, opts: { name?: string
     : `<button type="button" class="pill small tint ${a.tint}" ${tint}>Claude</button>`;   // words: SEO (the app's)
   const keys = `<div class="acc-actions pn-keys">${win}` +
     (split ? `<button type="button" class="pill small" data-details-signin="${id}" title="Sign Terminal in to the Claude app's account">${SPLIT_WORDS.panelKey}</button>` : "") +   // words: SEO (v26.11.88)
-    `<a class="pill small" href="/dashboard/">Dashboard</a><span class="spacer"></span>` +
+    `<a class="pill small" href="/dashboard/">Dashboard</a>` +
+    // the week full (26.11.90, Details.swift): Use reset, Claude Code's /limit-reset weekly in Terminal, a compact green key
+    (!split && weekResetFor(id).asKey ? `<button type="button" class="pill small greenk" data-week-reset="${id}" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.key}</button>` : "") +
+    `<span class="spacer"></span>` +
     `<a class="pill small pn-gear" href="/settings/" data-profile-settings="${id}" title="Settings…" aria-label="Profile settings">⚙︎</a></div>`;
   const limits = split ? limitsHTML("sample", design, true) : limitsHTML(id, design, true) + creditsBarHTML(id, true) + creditsHTML(id);
   return `<div class="pn large${split ? " split" : ""}">${head}${limits}${split ? windowLineHTML(id) : ""}${keys}<div class="pn-sub pn-upd">Updated ${a.updated}</div></div>`;

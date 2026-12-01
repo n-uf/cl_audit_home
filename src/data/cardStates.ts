@@ -13,8 +13,8 @@ type Acc = (typeof accounts)[number];
 // Gone: "Another profile's account" and its signed-out twin; since cl_audit 8b67a4e an account may be in use in several
 // profiles, so there is no clash, only Settings' amber shared note.)
 // (26.11.90: the demo row also has states WITH numbers, which change the profile's own figures (`figures`, demo.ts
-// setFigures) on its card, its menu bar menu and its Dock panels: Credits on.)
-export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits";
+// setFigures) on its card, its menu bar menu and its Dock panels: Credits on, Week full.)
+export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "weekfull";
 export type CardState = {
   /** A state with numbers: the profile's figures as it has them (its own otherwise). The card keeps its numbers, keys
    *  and plan badge as those figures make them; heading, sentence and keys are not used. */
@@ -112,6 +112,19 @@ export const cardStates: Record<CardStateKey, CardState> = {
     sentence: () => "",
     keys: usualKeys,
     figures: { creditsOn: { enabled: true, used: 6.4, cap: 10, currency: "USD" } },
+  },
+  // 26.11.90 (WeekReset.swift): the week full, back in a day, on a folder where Claude Code offers week resets: the card's
+  // full box with the green USE RESET key above Switch account, the Dock panel's Use reset key, and the menu bar menu's
+  // "Use a week reset…" after the week line. (Claude Code offers them only once Claude turns the feature on for the
+  // account, so for most accounts none of this shows yet: the key's note says so.) The Dock icon's picture stays the
+  // built one (the demo has no week-full picture for home)
+  weekfull: {
+    label: "Week full",   // (the demo row's key: a label of the site's)
+    tone: "",
+    heading: () => "",
+    sentence: () => "",
+    keys: usualKeys,
+    figures: { week: 100, weekWhen: "in 1 day", weekLeftMin: 1440 + 380, weekResets: true },
   },
 };
 
