@@ -6,7 +6,7 @@ mainKeyword: "how to save claude usage"
 kind: how-to
 published: 2026-12-02
 updated: 2026-12-02
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "Anthropic ties usage to conversation length, tool use, model and effort level, and gives no message or token counts, so the habits below are levers, not guarantees."
