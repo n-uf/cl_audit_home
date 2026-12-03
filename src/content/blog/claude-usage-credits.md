@@ -201,7 +201,7 @@ On Pro, Max and Ultra, when you hit your spend limit with credits still in the b
 
 One thing looks worse than it is. The "approaching your limit" warning can still be on screen at the moment you switch to credits. You haven't been cut off; the message changes to "Now using credits" once the next request goes through.
 
-So "Now using credits" means three things at once: one of your plan's limits is full, your work goes on at standard API rates from your credit balance, and the time in the message is when that limit comes back. Each request on credits costs money until then, up to your monthly spend limit. If you'd rather wait for the reset, turn usage credits off in Settings ▸ Usage, which `/usage-credits` opens from Claude Code.
+So "Now using credits" after a full limit means three things at once: one of your plan's limits is full, your work goes on at standard API rates from your credit balance, and the time in the message is when that limit comes back. Each request on credits costs money until then, up to your monthly spend limit. If you'd rather wait for the reset, on Pro, Max or Ultra turn usage credits off in Settings ▸ Usage, which `/usage-credits` opens from Claude Code; on Team and Enterprise, an admin controls them.
 
 ## Claude usage credits vs Max: credits or a bigger plan?
 
