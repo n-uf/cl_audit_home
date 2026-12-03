@@ -117,11 +117,11 @@ Anthropic's help pages name the model, the length of the work and the features y
 
 You don't have to guess which of these is yours. On Pro, Max, Ultra, Team and Enterprise plans, `/usage` shows a breakdown of what counts against your plan limits, by skill, subagent, plugin and MCP server, with suggested changes. {{live:/blog/claude-code-cost-tracker/}}What the dollar figures in `/usage` mean, and how they differ from your bill, is in [Claude Code cost tracker](/blog/claude-code-cost-tracker/).{{/live}}
 
-## The weekly cap, and a heavy week
+## The weekly limit and a heavy week
 
 The weekly limit is the slower cap, and in Claude Code it is the one a heavy week hits. It applies across all models, resets once a week at a fixed time assigned to your account, and doesn't move if you start late. Max and Ultra also have a separate weekly limit for Fable. Anthropic's Max page lists a Fable limit apart from the general weekly one, and its Fable page says Max can use up to 50% of the weekly limit on Fable models at no extra cost, from the same weekly limit rather than on top of it.
 
-Your next weekly reset is in Settings ▸ Usage, and `/usage` in Claude Code shows plan usage bars. Anthropic occasionally hands out limit resets to eligible plans, which put a limit back to full, but the "Reset for free" button is on the web, Claude Desktop and mobile, not in the terminal or an IDE. When it comes back is covered in [the Claude Code weekly limit reset](/blog/claude-limit-reset-time/#the-claude-code-weekly-limit-reset).
+Your next weekly reset is in Settings ▸ Usage, and `/usage` in Claude Code shows plan usage bars. Anthropic occasionally hands out limit resets to eligible plans, which put a limit back to full, but the "Reset for free" button is on the web, Claude Desktop and mobile, not in the terminal or an IDE. The reset time is covered in [the Claude Code weekly limit reset](/blog/claude-limit-reset-time/#the-claude-code-weekly-limit-reset).
 
 ## How can you see a Claude Code limit coming?
 
