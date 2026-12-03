@@ -5,7 +5,7 @@ h1: "Claude usage credits explained: when they start and what they cost"
 mainKeyword: "claude usage credits"
 kind: what-is
 published: 2026-11-10
-updated: 2026-12-01
+updated: 2026-12-03
 draft: false
 author: n-uf
 takeaways:
@@ -15,8 +15,8 @@ takeaways:
   - "On Team and seat-based Enterprise plans, an Owner or Primary Owner turns them on in Organization settings ▸ Usage. Members without billing access can request them with /usage-credits."
   - "\"Extra usage\" is the older name: Anthropic's Claude Code commands page says /usage-credits was previously /extra-usage."
 faq:
-  - q: "What are Claude usage credits?"
-    a: "A pay-as-you-go option on Pro, Max, Ultra, Team and seat-based Enterprise plans. With them on, a full plan limit doesn't stop you: your requests switch to usage credits, billed at standard API rates apart from your subscription. That goes on until you reach your monthly spend limit, or your balance runs out with auto-reload off."
+  - q: "What are Claude usage credits, and do they expire?"
+    a: "A pay-as-you-go option on Pro, Max, Ultra, Team and seat-based Enterprise plans: with them on, a full plan limit doesn't stop you, and your requests are billed at standard API rates apart from your subscription. Credits bought on or after 7 December 2026 generally expire 12 months after purchase, and unused ones are then removed from your balance. Credits bought before that date don't expire."
   - q: "Where can I see my Claude usage credits balance and extra usage history?"
     a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your current balance, this month's spend and your monthly spend limit; /usage-credits opens it. Anthropic's help page also lists a usage history for past consumption. It doesn't mention a negative balance: with auto-reload off, credit use stops when the balance runs out."
   - q: "How much do Claude usage credits cost?"
@@ -28,7 +28,7 @@ faq:
 sources:
   - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
-    checked: 2026-11-30
+    checked: 2026-12-03
   - title: "Manage usage credits for Team and seat-based Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
     checked: 2026-11-30
@@ -49,7 +49,13 @@ sources:
     checked: 2026-11-05
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
-    checked: 2026-11-05
+    checked: 2026-12-03
+  - title: "What is the Ultra plan? (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
+    checked: 2026-12-03
+  - title: "How do usage and length limits work? (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    checked: 2026-12-03
   - title: "What is the Team plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9266767-what-is-the-team-plan"
     checked: 2026-11-05
@@ -129,7 +135,16 @@ So a long conversation, a large attachment or a Fable request costs more than a 
 
 On Pro, Max and Ultra you pay in advance with **Buy usage credits**, and auto-reload can top the balance up when it falls below a threshold you set.
 
-Credits bought on or after 7 December 2026 expire. Anthropic's help page, checked on 30 November 2026, says they generally expire 12 months after the purchase date, whether they came from a one-time purchase, a usage bundle or auto-reload, and unused ones are then removed from your balance. Credits bought before 7 December 2026 don't expire. Expiry can differ in some countries, under Anthropic's Consumer Credit Terms. The expiration date is shown before you confirm a purchase and on the Usage page in Settings, and Anthropic emails you before purchased credits expire. On Team and seat-based Enterprise plans, the Team help page says purchased credits expire 12 months after purchase.
+Credits bought on or after 7 December 2026 expire. Anthropic's help page, checked on 3 December 2026, says they generally expire 12 months after the purchase date, whether they came from a one-time purchase, a usage bundle or auto-reload, and unused ones are then removed from your balance. Credits bought before 7 December 2026 don't expire. Expiry can differ in some countries, under Anthropic's Consumer Credit Terms. The expiration date is shown before you confirm a purchase and on the Usage page in Settings, and Anthropic emails you before purchased credits expire. On Team and seat-based Enterprise plans, the Team help page says purchased credits expire 12 months after purchase.
+
+## How to buy more Claude usage
+
+On a paid plan, buying more usage means one of two things.
+
+- **Usage credits.** You buy them in Settings ▸ Usage with **Buy usage credits**, in the steps below, and auto-reload can top the balance up. They carry you past a full limit at standard API rates, up to the monthly spend limit you set.
+- **A bigger plan.** Anthropic's plan pages give Max five times Pro's usage every five hours and every week, and Ultra ten times Pro's every week, and its usage-limits page says a new plan's limits apply right away when you upgrade. [Claude Max vs Pro](/blog/claude-max-vs-pro/) compares them.
+
+Anthropic's pages describe no way to buy more of the plan's own 5-hour or weekly limit; credits run alongside it. A limit reset, which puts a limit back to full, is something Anthropic offers to eligible plans for free, not something you buy.
 
 ## How to turn usage credits on and off
 
