@@ -160,7 +160,7 @@ While the week is the full limit, the card can also have a green **USE RESET** k
 
 cl_audit doesn't calculate resets. It reads each profile's 5-hour and weekly limits from Anthropic with that profile's Claude Code sign-in, so you get the same figures Claude shows in Settings ▸ Usage, reset times included.
 
-So when does a Claude limit reset? Anthropic's help page on usage limits (checked 2 November 2026) says the session limit starts with your first message and resets in full five hours later. Weekly limits reset at a fixed time each week that's assigned to your account. The same page says Settings ▸ Usage shows your current session usage, the time remaining and your next weekly reset. Anthropic can change any of this; [how Claude's usage limits work](/blog/claude-usage-limits/) has the rest, plan by plan.
+So when does a Claude limit reset? Anthropic's help page on usage limits (checked 2 November 2026) says the session limit starts with your first message and resets in full five hours later. Weekly limits reset at a fixed time each week that's assigned to your account. The same page says Settings ▸ Usage shows your current session usage, the time remaining and your next weekly reset. Anthropic can change any of this; [how Claude's usage limits work](/blog/claude-usage-limits/) lists what each plan gets.
 
 For your own times, look at Settings ▸ Usage in Claude, or at the profile's card in cl_audit, which has a reset line for each limit.
 

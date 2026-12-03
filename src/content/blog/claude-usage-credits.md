@@ -117,7 +117,7 @@ Fable is the main example. On Pro, and on standard seats on Team and seat-based 
 
 Claude Code has a few more. Sonnet 4.6 with 1M context requires usage credits on every subscription plan, Max and Ultra included, and Opus 4.6 with 1M context requires them on Pro. Newer models, Sonnet 5 and later and Opus 4.7 and later among them, run with the 1M window by default and have no `[1m]` variant to pick. `/ultrareview` includes three free runs on Pro, Max and Ultra, then needs credits.
 
-Your limits keep their schedule. Anthropic says session limits still reset every five hours and weekly limits once a week, credits or not ([when each one resets](/blog/claude-limit-reset-time/)). For [how the 5-hour and weekly limits work](/blog/claude-usage-limits/), see the explainer.
+Your limits keep their schedule. Anthropic says session limits still reset every five hours and weekly limits once a week, credits or not ([when each one resets](/blog/claude-limit-reset-time/)). [How the 5-hour and weekly limits work](/blog/claude-usage-limits/) is a separate article.
 
 ## What Claude usage credits cost
 
