@@ -37,7 +37,7 @@ sources:
     checked: 2026-11-20
   - title: "Troubleshoot Claude error messages (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages"
-    checked: 2026-11-05
+    checked: 2026-12-03
   - title: "Claude Fable models on your plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
     checked: 2026-11-05
@@ -73,13 +73,13 @@ sources:
     checked: 2026-11-05
   - title: "Model configuration: Fable and usage credits, extended context (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/model-config"
-    checked: 2026-11-05
+    checked: 2026-12-03
   - title: "Claude pricing (claude.com)"
     url: "https://claude.com/pricing"
-    checked: 2026-11-05
+    checked: 2026-12-03
   - title: "Pricing (Claude API Docs)"
     url: "https://platform.claude.com/docs/en/about-claude/pricing"
-    checked: 2026-11-05
+    checked: 2026-12-03
   - title: "cl_audit README, version 26.11.88 (n-uf/cl_audit): limits, alerts, usage credits"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/README.md"
     checked: 2026-11-23
@@ -129,7 +129,7 @@ Your limits keep their schedule. Anthropic says session limits still reset every
 
 There's no price per credit and no price per message. Anthropic says usage on credits is billed at standard API rates, and that it shows up on your bill as additional charges, separate from the subscription.
 
-Those rates are per million tokens and differ by model. On Anthropic's API pricing page on 5 November 2026, Claude Sonnet 5.5 was $2 per million input tokens and $10 per million output tokens, and Claude Fable 5.1 was $10 and $50. Cache writes and reads have their own prices. Anthropic adds that prices and plans can change.
+Those rates are per million tokens and differ by model. On Anthropic's API pricing page on 3 December 2026, Claude Sonnet 5.5 was $2 per million input tokens and $10 per million output tokens, and Claude Fable 5.2 was $8 and $40. Cache writes and reads have their own prices. Anthropic adds that prices and plans can change.
 
 So a long conversation, a large attachment or a Fable request costs more than a short Sonnet exchange. Anthropic's own tips for keeping the bill down: use Haiku or the latest Sonnet for most tasks, use up your plan's included usage first, start a new chat for a new topic, keep reference documents in project knowledge instead of uploading them again, and begin with a conservative spend cap.
 
@@ -142,7 +142,7 @@ Credits bought on or after 7 December 2026 expire. Anthropic's help page, checke
 On Pro, Max or Ultra, buying more usage means one of two things.
 
 - **Usage credits.** You buy them in Settings ▸ Usage with **Buy usage credits**, in the steps below, and auto-reload can top the balance up. They carry you past a full limit at standard API rates, up to the monthly spend limit you set.
-- **A bigger plan.** It raises the included limits, and Anthropic's usage-limits page says a new plan's limits apply right away when you upgrade. [Claude Max vs Pro](/blog/claude-max-vs-pro/) compares the plans, and [credits vs a bigger plan](#claude-usage-credits-vs-plan-limits-and-vs-a-bigger-plan), below, weighs the two.
+- **A bigger plan.** It raises the included limits, and Anthropic's usage-limits page says a new plan's limits apply right away when you upgrade. [Claude Max vs Pro](/blog/claude-max-vs-pro/) compares the plans, and [usage credits vs Max](#claude-usage-credits-vs-max-credits-or-a-bigger-plan), below, weighs the two.
 
 Anthropic's pages describe no way to buy more of the plan's own 5-hour or weekly limit; credits run alongside it. A limit reset, which puts a limit back to full, is something Anthropic offers to eligible plans for free, not something you buy.
 
@@ -163,7 +163,7 @@ To switch them off, go back to Settings ▸ Usage. You can disable them at any t
 
 Credits cover Claude Code in the terminal as well as chats in Claude, and both draw on the same plan limits. In Claude Code, `/usage-credits` is the shortcut: on Pro, Max and Ultra it opens Settings ▸ Usage in your browser, or prints the address when no browser can open, over SSH for example. It only works when you're signed in with your claude.ai subscription, not with an API key.
 
-How do you know Claude Code is now using usage credits? While credits are on, `/usage` shows a usage-credits row with this month's spend against your monthly spend limit, or "Unlimited" if you set none. When your plan bills Fable to credits, Claude Code asks whether to continue on Fable using usage credits or switch to your default model. If nobody answers that prompt, for example in a background session, the turn ends with "Fable 5.1 now uses usage credits" and nothing is sent.
+How do you know Claude Code is now using usage credits? While credits are on, `/usage` shows a usage-credits row with this month's spend against your monthly spend limit, or "Unlimited" if you set none. When your plan bills Fable to credits, Claude Code asks whether to continue on Fable using usage credits or switch to your default model. If nobody answers that prompt, for example in a background session, the turn ends with a message that names your session's Fable model, such as "Fable 5.2 now uses usage credits", and nothing is sent.
 
 When a limit stops Claude Code, `/rate-limit-options` offers adding usage credits next to waiting for the reset and upgrading. If Claude Code is already waiting for the reset, the waiting line can say "/usage-credits to continue now", and once you've added credits that way, it checks again and carries on right away if usage is available. What each limit message means is in [the guide to a reached usage limit](/blog/claude-usage-limit-reached/).
 
@@ -201,15 +201,21 @@ On Pro, Max and Ultra, when you hit your spend limit with credits still in the b
 
 One thing looks worse than it is. The "approaching your limit" warning can still be on screen at the moment you switch to credits. You haven't been cut off; the message changes to "Now using credits" once the next request goes through.
 
-## Claude usage credits vs plan limits, and vs a bigger plan
+So "Now using credits" means three things at once: one of your plan's limits is full, your work goes on at standard API rates from your credit balance, and the time in the message is when that limit comes back. Each request on credits costs money until then, up to your monthly spend limit. If you'd rather wait for the reset, turn usage credits off in Settings ▸ Usage, which `/usage-credits` opens from Claude Code.
+
+## Claude usage credits vs Max: credits or a bigger plan?
 
 Plan limits refill on their own, every five hours and every week. Credits are a balance you spend down, and every token on them costs money. They sit on top of the plan and never replace its included usage.
 
-A bigger plan raises the included limits instead. Anthropic's Max page says Max gives five times the Pro plan's usage every five hours and every week; [Claude Max vs Pro](/blog/claude-max-vs-pro/) sets the two plans side by side. Which costs you less depends on your own usage, and Anthropic gives no rule for it. Your own numbers answer it:
+A bigger plan raises the included limits instead. Anthropic's Max page says Max gives five times the Pro plan's usage every five hours and every week; [Claude Max vs Pro](/blog/claude-max-vs-pro/) sets the two plans side by side. On Anthropic's pricing page, Pro is $20 a month billed monthly, Max $100 and Ultra $200, so Pro to Max is $80 a month more at monthly prices. Max's monthly API credits don't count here: as above, they don't apply to usage credits.
+
+Which costs you less depends on your own usage, and Anthropic gives no rule for it. Your own numbers answer it:
 
 - How often did a limit stop you last month, and how long did you wait?
 - What does Settings ▸ Usage, or the `/usage` row, say you spent on credits this month and before?
-- How does that compare with the price difference to the next plan on the pricing page?
+- How does that compare with the price difference to the next plan?
+
+A rule of thumb of ours, not Anthropic's: if your monthly credit spend stays well under the gap, credits are cheaper; if it comes close to the gap most months, the bigger plan probably costs less, provided its limits would cover the same work. If you use Fable on Pro, count that too: Fable bills to credits there, while Max includes up to half of its weekly limit on Fable.
 
 ## See the limit coming before credits start
 
