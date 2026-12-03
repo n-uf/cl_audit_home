@@ -4,9 +4,9 @@ description: "How to run multiple Claude Code sessions at once: terminals, workt
 h1: "Run multiple Claude Code sessions, and know which one is waiting"
 mainKeyword: "run multiple claude code sessions"
 kind: how-to
-published: 2026-12-20
-updated: 2026-12-20
-draft: true
+published: 2026-12-03
+updated: 2026-12-03
+draft: false
 author: n-uf
 takeaways:
   - "You can run multiple Claude Code sessions at once: one per terminal, or as background sessions you watch from agent view with claude agents."
@@ -97,17 +97,11 @@ For sessions in separate terminals, a `Notification` hook can run a command, suc
 
 ### cl_audit's Waiting on you
 
-cl_audit, our free Mac app, has a list for this since release 26.12.0: Waiting on you. Per profile, it lists the Claude Code sessions that need your OK or an answer, or have finished a turn, under that profile's usage.
-
-- **On the card,** one line under the limit bars counts the sessions that need you, and opens to show up to three rows: the folder, the reason and how long it has waited.
-- **In the menu bar,** a small amber count sits after the profile's icon while something needs you, and the rows are in its menu.
-- **Notifications,** per profile, for sessions that need you, and if you choose, for finished turns too.
-
-It's off until you turn it on in Settings ▸ the profile, needs Claude Code 2.1.326 or later, and adds a small helper to that profile's Claude Code settings, which turning it off removes. It lists only sessions on this Mac that have waited 6 seconds or more; Cloud and SSH sessions aren't in it. What it keeps is a small log of each wait's session id, folder path, reason and time, never what a session says, and the list and notifications show only the folder's last name.
+cl_audit, our free Mac app, has a list for this: Waiting on you, which shows a profile's Claude Code sessions on this Mac that need your OK or an answer, under that profile's usage. It's off until you turn it on in Settings ▸ the profile, and needs Claude Code 2.1.326 or later. [Claude Code waiting on you](/use-cases/claude-usage-limit-alerts/#claude-code-waiting-on-you) describes what it shows and what it keeps, and the [FAQ](/faq/) answers the short questions.
 
 ### Which to use
 
-Agent view is built in and covers background sessions, but its notifications need it open, and it's still a research preview. A hook needs some setup and fires per event. Waiting on you covers Claude Code sessions on this Mac, whichever terminal or app they run in, once you turn it on with Claude Code 2.1.326 or later, and shows them next to each profile's limits, which helps most when you run [several Claude accounts as profiles](/use-cases/multiple-claude-accounts/). Using more than one is fine.
+Agent view is built in and covers background sessions, but its notifications need it open, and it's still a research preview. A hook needs some setup and fires per event, and you write it yourself. Waiting on you covers sessions on this Mac in any terminal or app, once it's on, which helps most when you run [several Claude accounts as profiles](/use-cases/multiple-claude-accounts/). Using more than one is fine. {{live:/blog/claude-code-notification-when-done/}}When several sessions on several profiles can call you, [which one is calling](/blog/claude-code-notification-when-done/#several-sessions-several-profiles-which-one-is-calling) covers telling them apart.{{/live}}
 
 ## Several accounts, several folders
 
