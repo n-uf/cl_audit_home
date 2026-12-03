@@ -12,13 +12,13 @@ takeaways:
   - "When Claude usage seems stuck, first check you're looking at the right account: Claude Code keeps its own sign-in, and /status shows which one it uses."
   - "An ANTHROPIC_API_KEY in your environment makes Claude Code bill the API instead of your plan, so the plan's usage doesn't move."
   - "A custom status line updates on events, not on a clock: it can go quiet while a session is idle, and its rate_limits appear only after the first reply in a session."
-  - "With usage credits on, the plan's limit stays full while you keep working; /usage shows a usage-credits row, and the limit comes back at its reset time."
+  - "With usage credits on, a full plan limit stays full while you keep working, and on Pro, Fable runs on credits from the start; /usage shows a usage-credits row while credits are on."
   - "Settings ▸ Usage in Claude, /usage in Claude Code and the desktop app's usage ring all read the same plan usage."
 faq:
   - q: "Why is my Claude usage not updating?"
     a: "Check the account first: Claude Code has its own sign-in, and if it's on a different account than the Claude app, the two show different usage. Then check for an ANTHROPIC_API_KEY, which makes Claude Code bill the API instead of your plan. A custom status line can also look stuck, because it updates on events and can go quiet while a session is idle."
   - q: "Why is my Claude Code usage not showing in /usage?"
-    a: "On a Pro, Max, Ultra, Team or Enterprise plan, /usage shows plan usage bars. If you signed in with an API key, Anthropic's costs page says its Session block shows API token usage instead, intended for API users. Run /status to check which authentication Claude Code is using."
+    a: "For subscribers, /usage shows plan usage bars. If you signed in with an API key, Anthropic's costs page says its Session block shows API token usage instead, intended for API users. Run /status to check which authentication Claude Code is using."
   - q: "Where can I see my Claude usage?"
     a: "In Claude, Settings ▸ Usage shows your current session and your next weekly reset. In Claude Code, /usage shows your plan limits. In the desktop app, the usage ring under the prompt box shows your plan usage, which Anthropic says is shared across all your Claude Code surfaces."
   - q: "Why does my Claude status line show old usage?"
@@ -60,6 +60,10 @@ sources:
     url: "https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages"
     checked: 2026-12-03
     supports: "The approaching-limit warning may still be showing at the moment usage switches to usage credits; with credits on, “Now using credits. Your plan limit resets [day] at [time]”."
+  - title: "Claude Fable models on your plan (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+    checked: 2026-12-03
+    supports: "On Pro and standard Team seats, Fable models aren't included in the plan's usage limits and run on usage credits."
 related:
   - /blog/check-claude-usage-mac/
   - /blog/claude-usage-limits/
@@ -67,7 +71,7 @@ related:
   - /use-cases/claude-usage-menu-bar-mac/
 ---
 
-When Claude usage is not updating, or not showing at all, the cause is usually one of four things: you're looking at a different account than the one you're using, an API key is quietly taking over from your plan, a status line that only refreshes on events, or usage credits carrying you past a full limit. Anthropic's pages don't describe a delay in Settings ▸ Usage itself, so work through these first. The Claude facts below come from Anthropic's help and docs pages, read on 3 December 2026.
+Claude usage not updating, or not showing at all, can come down to one of four things: you're looking at a different account than the one you're using, an API key is quietly taking over from your plan, a status line that only refreshes on events, or usage credits carrying you past a full limit. Anthropic's pages don't describe a delay in Settings ▸ Usage itself, so work through these first. The Claude facts below come from Anthropic's help and docs pages, read on 3 December 2026.
 
 ## Where Claude usage shows
 
@@ -77,9 +81,9 @@ There are three places, and they read the same plan usage:
 - **`/usage`** in Claude Code. For subscribers, Anthropic's costs page says it shows plan usage bars, activity stats and a breakdown of usage. Claude Code runs it immediately, without interrupting a response.
 - **The usage ring** in the desktop app, in the row under the prompt box. Anthropic says clicking it shows your plan usage, which is shared across all your Claude Code surfaces.
 
-Anthropic also says claude.ai, Claude Code and Claude Desktop count toward the same limit. So if one of these moves and another doesn't, the difference is usually the account, not the meter.
+Anthropic also says claude.ai, Claude Code and Claude Desktop count toward the same limit. So if one of these moves and another doesn't, check the account first.
 
-## 1. Check the account
+## 1. Claude usage not updating? Check the account
 
 Claude Code keeps its own sign-in. It can be on a different account than the Claude app, for example a personal plan in one and a Team seat in the other, and then the two show different usage, each correct for its own account.
 
@@ -87,30 +91,32 @@ Run `/status` in Claude Code to see the account it uses, and compare it with the
 
 ## 2. Check for an API key
 
-This is the one that makes plan usage stand still while you work. Anthropic's help page says Claude Code prioritizes environment variable API keys over authenticated subscriptions. With `ANTHROPIC_API_KEY` set, Claude Code uses that key instead of your plan, and you're charged API pay-as-you-go rates on the key's account. Your plan's usage doesn't move, because you're not using it.
+This is a cause that makes plan usage stand still while you work. Anthropic's help page says Claude Code prioritizes environment variable API keys over authenticated subscriptions. With `ANTHROPIC_API_KEY` set, Claude Code uses that key instead of your plan, and you're charged API pay-as-you-go rates on the key's account. Your plan's usage doesn't move, because you're not using it.
 
-In `/usage`, Anthropic's costs page says the Session block shows API token usage and is intended for API users. To check, run `/status`, which Anthropic says shows your current authentication method. To stop it for the current shell, run `unset ANTHROPIC_API_KEY`, and remove the line that sets it from your shell profile, such as `~/.zshrc`, to stop it for good. A key in a project's `.env` file, loaded by a tool like direnv, can bring it back in one folder only.
+In `/usage`, Anthropic's costs page says the Session block shows API token usage and is intended for API users. To check, run `/status`, which Anthropic says shows your current authentication method. To stop it for the current shell, run `unset ANTHROPIC_API_KEY`, and remove the line that sets it from your shell profile, such as `~/.zshrc`, to stop it for good. Our note, not Anthropic's: a tool such as direnv can export a key in one project folder, which brings the problem back only there; `env | grep ANTHROPIC` in that shell shows it.
 
 ## 3. If it's a status line that looks stuck
 
 A custom status line gets plan usage through its `rate_limits` fields, and Anthropic's status line page lists a few reasons it can look frozen:
 
-- **It updates on events, not on a clock.** New output from Claude, `/compact` finishing and a few other events trigger it, and the page says the event-driven triggers can go quiet when the main session is idle. Set `refreshInterval` to re-run your command on a timer.
+- **It updates on events, not on a clock.** New output from Claude and `/compact` finishing, for example, trigger it, and the page says the event-driven triggers can go quiet when the main session is idle. Set `refreshInterval` to re-run your command on a timer.
 - **It needs a first reply.** `rate_limits` appears only after the first API response in a session, so a fresh session shows nothing until Claude answers once.
 - **It's only for subscribers.** The fields appear for Pro, Max and Ultra plans, or behind a Claude apps gateway that sets a spend limit. With an API key, there's nothing to show.
-- **Windows drop at their reset.** Claude Code drops a window once its `resets_at` time passes, so a value can vanish rather than go back to zero.
+- **Windows drop at their reset.** Claude Code drops a window once its `resets_at` time passes, so a value may disappear after a reset.
 
 {{live:/blog/claude-code-usage-statusline/}}A status line that shows usage, step by step, is in [Claude Code usage statusline](/blog/claude-code-usage-statusline/).{{/live}}
 
-## 4. If a limit is full and you're still working
+## 4. If you're working on usage credits
 
-With usage credits on, a full limit doesn't stop you: your requests switch to credits at standard API rates. The plan's limit stays full until it resets, so the bar won't move however much you work. The message says when it comes back: “Now using credits. Your plan limit resets [day] at [time]”.
+With usage credits on, a full limit doesn't stop you: your requests switch to credits at standard API rates. The plan's limit is already full and stays so until it resets, so there's nothing more for its bar to show. The message says when it comes back: “Now using credits. Your plan limit resets [day] at [time]”.
+
+Credits can also be in use while your limits still have room. Anthropic's Fable page says that on Pro and on standard Team seats, Fable models aren't included in the plan's usage limits and run on usage credits instead, so working with Fable there doesn't move the plan's bars at all.
 
 Anthropic's error-messages page adds that the approaching-limit warning may still be showing at the moment your usage switches to credits. In Claude Code, `/usage` shows a usage-credits row while credits are on. {{live:/blog/claude-now-using-credits/}}More on [what “now using credits” means](/blog/claude-now-using-credits/).{{/live}}
 
 ## Claude usage still not updating?
 
-Look again in a few minutes, and close and reopen the place you're reading it, whether that's the Usage page, the Claude Code session or the desktop app. Anthropic's pages don't describe a known delay or a fix for usage that doesn't update. If two places disagree on the same account for longer than that, Claude's own Settings ▸ Usage page is the one to go by, and Anthropic's support is the place to ask.
+Anthropic's pages don't describe a known delay or a fix for usage that doesn't update. Our suggestion: look again after a short while, and close and reopen the place you're reading it, whether that's the Usage page, the Claude Code session or the desktop app. If two places still disagree on the same account, go by Settings ▸ Usage in Claude and ask Anthropic's support.
 
 ## Seeing several accounts at once
 
