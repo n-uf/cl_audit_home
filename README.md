@@ -55,7 +55,7 @@ Claude window, Dock icon, profile settings, General settings, New profile, Remov
 ```bash
 npm install
 npm run dev      # http://localhost:5190
-npm run build    # static site in dist/, then scripts/check-links.mjs (no live page may link to a missing page)
+npm run build    # static site in dist/, then site_kit's tools/check-links.mjs (no live page may link to a missing page)
 npm test         # scripts/publish-due.mjs on a fixture folder
 ```
 
@@ -96,7 +96,8 @@ To link to a page that is still a draft, wrap the sentence in the markdown body 
 [some page](/blog/some-page/).{{/live}}`: it shows once that page is built (live, or a draft in dev and previews) and
 production removes it until the flip day (`src/data/live.ts`). Wrap whole sentences or list items, in the body only
 (not in headings or front matter, which fail the build), so nothing is left dangling when a block is removed. The build fails on a target that is no page, a nested or
-stray marker, or a block that spans paragraphs; a bare link to a draft fails `scripts/check-links.mjs`.
+stray marker, or a block that spans paragraphs; a bare link to a draft fails the link check
+(`packages/site_kit/tools/check-links.mjs`).
 
 ---
 
