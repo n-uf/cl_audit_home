@@ -12,7 +12,7 @@ takeaways:
   - "You can run multiple Claude Code sessions at once: one per terminal, or as background sessions you watch from agent view with claude agents."
   - "Give parallel sessions their own worktree with claude --worktree, so they don't edit the same files, and a name with claude -n so you can find them again."
   - "Don't resume the same session in two terminals at once: Anthropic says both write to one transcript and messages can go missing. Add --fork-session for a copy."
-  - "Every session draws on the same account's 5-hour and weekly limits, so four sessions use them up about four times as fast as one."
+  - "Every session draws on the same account's 5-hour and weekly limits, so several busy sessions use them up much faster than one."
   - "To see which session needs you: agent view's Needs input group, a Notification hook, or cl_audit's Waiting on you list per profile."
 faq:
   - q: "Can you run multiple Claude Code sessions at once?"
@@ -65,31 +65,31 @@ related:
   - /use-cases/multiple-claude-accounts/
 ---
 
-You can run multiple Claude Code sessions at once in two ways: start `claude` in several terminals, or start background sessions and watch them from one screen with `claude agents`. The work goes faster. The catch is knowing which session is waiting on you, and keeping them from editing the same files or eating the same limit. This page covers the setup first, then the ways to see which one needs you. The Claude Code facts come from Anthropic's docs, read on 3 December 2026.
+You can run multiple Claude Code sessions at once in a few ways: start `claude` in several terminals, start background sessions and watch them from one screen with `claude agents`, or open several in the desktop app. The catch is knowing which session is waiting on you, and keeping them from editing the same files or eating the same limit. This page covers the setup first, then the ways to see which one needs you. The Claude Code facts come from Anthropic's docs, read on 3 December 2026.
 
-## Ways to run several sessions
+## Ways to run multiple Claude Code sessions
 
 **Several terminals.** Each `claude` you start is its own session with its own context. Name them so you can tell them apart later: Anthropic's sessions page says to start one with `claude -n auth-refactor`, or use `/rename` inside it, and that naming matters most when you work on several tasks in parallel.
 
-**A worktree each.** Two sessions in the same folder can change the same files. Anthropic's common-workflows page runs parallel sessions in separate git worktrees: `claude --worktree feature-auth` in one terminal, the same command with a different name in a second terminal, and each gets an isolated copy of the repository. The repository needs at least one commit first.
+**A worktree each.** Two sessions in the same folder can change the same files. Anthropic's common-workflows page runs parallel sessions in separate git worktrees: `claude --worktree feature-auth` in one terminal, the same command with a different name in a second terminal, and each gets its own working copy. The repository needs at least one commit first.
 
-**Background sessions.** Agent view, opened with `claude agents`, is Claude Code's own screen for background sessions: what's running, what needs your input, and what's done. Type a prompt there and press Enter to start a new session, or run `claude --bg "<prompt>"` from the shell. In a regular session, press `←` on an empty prompt, or type `/bg`, to send it to the background. Anthropic says background sessions don't need any terminal open to keep working. Agent view is in research preview, so the interface and shortcuts may change.
+**Background sessions.** Agent view, opened with `claude agents`, is Claude Code's own screen for background sessions: what's running, what needs your input, and what's done. To start one from the shell, run `claude --bg "<prompt>"`. In a regular session, press `←` on an empty prompt, or type `/bg`, to send it to the background. Anthropic says background sessions don't need any terminal open to keep working. Agent view is in research preview, so the interface and shortcuts may change.
 
 **The desktop app.** Anthropic's desktop page says the Code tab's sidebar lists your sessions and lets you run several in parallel, each with its own context. `Cmd N` opens a new one and `Ctrl Tab` switches between them.
 
-## Two things to avoid
+## What to avoid
 
 **Resuming one session in two places.** Anthropic's sessions page is direct: if you resume the same session in two terminals at the same time, both write to one transcript, and when you resume it later, messages from one of them can be missing. To keep both conversations, add `--fork-session`, which gives the copy its own session ID.
 
-**Forgetting the limits are shared.** Every session on an account draws on the same 5-hour and weekly limits, and so do claude.ai and Claude Desktop. Anthropic's agent view page says each session uses your subscription quota independently, so four busy sessions fill a limit about four times as fast as one. [Claude usage limits explained](/blog/claude-usage-limits/) covers both limits.
+**Forgetting the limits are shared.** Every session on an account draws on the same 5-hour and weekly limits, and so do claude.ai and Claude Desktop. Anthropic's agent view page says each session uses your subscription quota independently. As a rough estimate of ours, not Anthropic's, four sessions all working hard fill a limit in roughly a quarter of the time of one. [Claude usage limits explained](/blog/claude-usage-limits/) covers both limits.
 
 ## Which session needs you?
 
-With one session you watch the terminal. With four, a permission prompt in one of them can sit unanswered for an hour. There are three ways to find out.
+With one session you watch the terminal. When you run multiple Claude Code sessions, a permission prompt in one of them can sit unanswered for an hour. You can find out which one is waiting in any of the following ways.
 
 ### Agent view
 
-For background sessions, agent view does it. It groups them into Needs input, Working and Completed, and Needs input means Claude is waiting on something only you can provide, such as an answer or a permission decision. In a regular session, the footer shows a hint like `← 2 agents` while background sessions wait on you, and the terminal tab title reads `2 awaiting input · claude agents`. Anthropic says that while agent view is open, Claude Code also sends a notification when a background session needs input, finishes or fails. Those notifications don't fire with agent view closed.
+For background sessions, agent view does it. It groups them into Needs input, Working, Completed and Ready for review, and Needs input means Claude is waiting on something only you can provide, such as an answer or a permission decision. In a regular session, the footer shows a hint like `← 2 agents` for background sessions, and the terminal tab title reads `2 awaiting input · claude agents`. Anthropic says that while agent view is open, Claude Code also sends a notification when a background session needs input, finishes or fails. Those notifications don't fire with agent view closed.
 
 ### A Notification hook
 
@@ -103,14 +103,14 @@ cl_audit, our free Mac app, has a list for this since release 26.12.0: Waiting o
 - **In the menu bar,** a small amber count sits after the profile's icon while something needs you, and the rows are in its menu.
 - **Notifications,** per profile, for sessions that need you, and if you choose, for finished turns too.
 
-It's off until you turn it on in Settings ▸ the profile, needs Claude Code 2.1.326 or later, and adds a small helper to that profile's Claude Code settings, which turning it off removes. It lists only sessions on this Mac that have waited 6 seconds or more; Cloud and SSH sessions aren't in it. What it keeps is a small log of each wait's session id, folder and reason, never what a session says.
+It's off until you turn it on in Settings ▸ the profile, needs Claude Code 2.1.326 or later, and adds a small helper to that profile's Claude Code settings, which turning it off removes. It lists only sessions on this Mac that have waited 6 seconds or more; Cloud and SSH sessions aren't in it. What it keeps is a small log of each wait's session id, folder path, reason and time, never what a session says, and the list and notifications show only the folder's last name.
 
 ### Which to use
 
-Agent view is built in and covers background sessions, but its notifications need it open, and it's still a research preview. A hook needs some setup and fires per event. Waiting on you covers sessions in any terminal on this Mac and shows them next to each profile's limits, which helps most when you run [several Claude accounts as profiles](/use-cases/multiple-claude-accounts/). Using more than one is fine.
+Agent view is built in and covers background sessions, but its notifications need it open, and it's still a research preview. A hook needs some setup and fires per event. Waiting on you covers Claude Code sessions on this Mac, whichever terminal or app they run in, once you turn it on with Claude Code 2.1.326 or later, and shows them next to each profile's limits, which helps most when you run [several Claude accounts as profiles](/use-cases/multiple-claude-accounts/). Using more than one is fine.
 
 ## Several accounts, several folders
 
-If your parallel sessions belong to different accounts, a work seat and a personal plan say, each account needs its own Claude Code folder. [Claude Code multiple accounts](/blog/claude-code-multiple-accounts/) shows how, with `CLAUDE_CONFIG_DIR`. A hook set in one folder's `settings.json` doesn't fire for sessions in another, so put it in each.
+If your parallel sessions belong to different accounts, a work seat and a personal plan say, each account needs its own Claude Code folder. [Claude Code multiple accounts](/blog/claude-code-multiple-accounts/) shows how, with `CLAUDE_CONFIG_DIR`. Each folder has its own `settings.json`, so put a notification hook in each.
 
 cl_audit keeps those setups apart as profiles and shows each one's 5-hour and weekly limits in the Dock, with an optional [menu bar icon per profile](/use-cases/claude-usage-menu-bar-mac/) that carries the waiting count. It's an independent tool, not affiliated with Anthropic, and it doesn't change any limit.
