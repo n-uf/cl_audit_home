@@ -73,7 +73,7 @@ related:
 
 Claude Max vs Pro comes down to usage and price. Anthropic's Max page says Max gives five times the Pro plan's usage every five hours and every week, and costs $100 a month on the web. Pro is $20 a month in the US, or $17 a month on the yearly plan ($200 billed up front), per Anthropic's pricing page. Both include Claude Code, which draws on the same limits as chat. Anthropic gives no message counts, so the way to choose is to look at your own usage: how often you hit the 5-hour limit, and how close you get to the weekly one.
 
-Every figure below comes from Anthropic's help pages, Claude Code docs and pricing page, read on 2 November 2026. The pricing page shows prices before tax, and they can change. If a page doesn't say something, we don't either. How the limits themselves work, with [Claude limits by plan](/blog/claude-usage-limits/#limits-by-plan), is a separate article; this page is only about choosing between the two plans. cl_audit is an independent tool, not affiliated with Anthropic.
+Every figure below comes from Anthropic's help pages, Claude Code docs and pricing page, read on 2 November 2026. The pricing page shows prices before tax, and they can change. If a page doesn't say something, we don't either. For how the limits work, plan by plan, see [Claude limits by plan](/blog/claude-usage-limits/#limits-by-plan); this page is only about choosing between the two. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Claude Max vs Pro at a glance
 
