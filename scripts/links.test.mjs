@@ -1,26 +1,21 @@
-// Tests for the external-link rule (src/data/links.mjs, src/data/external-links-plugin.mjs, ExtLink.astro; run: npm test).
+// This site's checks of the external-link rule (run: npm test). The rule's pieces are site_kit's (content/links.mjs, the
+// Sätteri plugin, ExtLink.astro) and tested there (packages/site_kit/test/links.test.mjs); these check the site's use:
+// its host, the real Sätteri render it builds with, its templates and its CSS.
 // The rule (operator, 2026-11-11): a link to another host opens in a new tab with rel="noopener" and a screen-reader
-// note; internal links and links to this site stay in the tab; the visible text is not changed.
+// note; internal links and links to this site stay in the tab; the visible text is not changed (no arrow here).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { markdownToHtml } from "satteri";
-import { externalCheck, newTabNote, relWith } from "../src/data/links.mjs";
-import externalLinksPlugin from "../src/data/external-links-plugin.mjs";
+import { externalCheck, newTabNote, relWith } from "site_kit/content/links.mjs";
+import externalLinksPlugin from "site_kit/content/external-links-plugin.mjs";
 
 const isExternal = externalCheck("https://cl-audit.n-uf.com");
 
-test("another host is external; this site, relative links, anchors and mail are not", () => {
-  for (const href of ["https://n-uf.com", "https://github.com/n-uf/cl_audit/releases/latest/download/cl_audit.dmg", "http://example.com", "https://code.claude.com/docs/en/setup", "https://www.cl-audit.n-uf.com/"]) assert.equal(isExternal(href), true, href);
-  for (const href of ["/faq/", "install/", "#a", "https://cl-audit.n-uf.com/faq/", "mailto:a@b.c", "tel:123"]) assert.equal(isExternal(href), false, href);
-});
-
-test("relWith adds noopener and keeps the rel it finds, as a string or a list", () => {
-  assert.deepEqual(relWith(undefined), ["noopener"]);
-  assert.deepEqual(relWith("nofollow"), ["nofollow", "noopener"]);
-  assert.deepEqual(relWith(["nofollow", "ugc"]), ["nofollow", "ugc", "noopener"]);
-  assert.deepEqual(relWith("noopener nofollow"), ["noopener", "nofollow"]);
+test("this site's host: the download and other hosts are external, its own pages (www. aside) are not", () => {
+  for (const href of ["https://n-uf.com", "https://github.com/n-uf/cl_audit/releases/latest/download/cl_audit.dmg", "https://www.cl-audit.n-uf.com/"]) assert.equal(isExternal(href), true, href);
+  for (const href of ["/faq/", "https://cl-audit.n-uf.com/faq/"]) assert.equal(isExternal(href), false, href);
 });
 
 const render = (md) => markdownToHtml(md, { hastPlugins: [externalLinksPlugin({ isExternal, note: newTabNote, relWith })] }).html;
