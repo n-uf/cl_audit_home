@@ -1,7 +1,7 @@
-// The kit's own tests: look/ must not import content/, and same-as.sh must tell equal kits from different ones.
+// The kit's own tests: look/ must not import content/, the kit imports no site file, and same-as.sh must tell equal kits from different ones.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { test } from 'node:test';
@@ -57,6 +57,56 @@ test('the lint catches a look/ file that imports content/', () => {
     writeFileSync(join(tmp, 'look', 'sub', 'bad.astro'), "---\nimport { a } from '../../content/a.mjs';\n---\n");
     writeFileSync(join(tmp, 'look', 'bad2.mjs'), "const m = await import('site_kit/content/b.mjs');\n");
     assert.equal(lookImportsContent(join(tmp, 'look'), join(tmp, 'content')).length, 2);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// The kit imports only kit files and npm packages, never a site file. Problems found under `dir` (test/ is skipped:
+// its fixtures hold sample imports): a relative import that leaves the package or names no file, a `site_kit/...`
+// import of a missing kit file, an absolute or site-alias path (/src/..., src/..., @/..., ~/...), and astro:content
+// (it reads the site's collections).
+const SCANNED = /\.(?:[cm]?js|ts|astro|css)$/;
+function kitImportProblems(dir) {
+  const problems = [];
+  const exists = (p) => [p, `${p}.ts`, `${p}.mjs`, `${p}.js`, join(p, 'index.ts'), join(p, 'index.mjs')].some((c) => {
+    try { return statSync(c).isFile(); } catch { return false; }
+  });
+  for (const file of files(dir)) {
+    if (!SCANNED.test(file) || file.startsWith(join(dir, 'test') + sep)) continue;
+    const shown = file.slice(dir.length + 1);
+    for (const raw of specifiers(readFileSync(file, 'utf8'))) {
+      const spec = raw.split(/[?#]/)[0];
+      if (spec.startsWith('.')) {
+        const target = resolve(dirname(file), spec);
+        if (target !== dir && !target.startsWith(dir + sep)) problems.push(`${shown}: ${raw} leaves the kit`);
+        else if (!exists(target)) problems.push(`${shown}: ${raw} names no file in the kit`);
+      } else if (spec === 'site_kit' || spec.startsWith('site_kit/')) {
+        if (spec !== 'site_kit' && !exists(join(dir, spec.slice('site_kit/'.length)))) problems.push(`${shown}: ${raw} names no file in the kit`);
+      } else if (/^(?:\/|src\/|@\/|~\/)/.test(spec) || spec === 'astro:content') {
+        problems.push(`${shown}: ${raw} is a site path`);
+      }
+    }
+  }
+  return problems;
+}
+
+test('every import under the kit is a kit file or an npm package, never a site file', () => {
+  assert.deepEqual(kitImportProblems(kit), []);
+});
+
+test('the kit import check catches imports of site files', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'kit-imports-'));
+  try {
+    const dir = join(tmp, 'site_kit');
+    mkdirSync(join(dir, 'content'), { recursive: true });
+    mkdirSync(join(tmp, 'src'));
+    writeFileSync(join(tmp, 'src', 'site.ts'), 'export const x = 1;\n');
+    writeFileSync(join(dir, 'content', 'dates.ts'), 'export const d = 1;\n');
+    writeFileSync(join(dir, 'content', 'ok.ts'), "import { d } from './dates';\nimport s from 'site_kit/content/dates.ts';\nimport fs from 'node:fs';\nimport a from 'astro';\nexport { d, s, fs, a };\n");
+    assert.deepEqual(kitImportProblems(dir), []);
+    writeFileSync(join(dir, 'content', 'bad.astro'), "---\nimport { x } from '../../src/site';\nimport { y } from './missing';\nimport z from 'site_kit/content/gone.ts';\nimport { getCollection } from 'astro:content';\nimport w from '/src/data/w.ts';\n---\n");
+    assert.equal(kitImportProblems(dir).length, 5);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
