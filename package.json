@@ -8,13 +8,17 @@
     "dev": "astro dev --port 5190",
     "build": "astro build && node scripts/check-links.mjs",
     "preview": "astro preview --port 5190",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs packages/site_kit/test/*.test.mjs"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.5",
     "@astrojs/sitemap": "^3.7.4",
     "@vercel/analytics": "2.0.1",
-    "astro": "^7.4.2"
+    "astro": "^7.4.2",
+    "site_kit": "*"
   },
   "devDependencies": {
     "satteri": "0.10.5"
