@@ -3,8 +3,8 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { satteri } from "@astrojs/markdown-satteri";
-import externalLinksPlugin from "./src/data/external-links-plugin.mjs";
-import { externalCheck, newTabNote, relWith } from "./src/data/links.mjs";
+import externalLinksPlugin from "site_kit/content/external-links-plugin.mjs";
+import { externalCheck, newTabNote, relWith } from "site_kit/content/links.mjs";
 
 const site = "https://cl-audit.n-uf.com";
 
