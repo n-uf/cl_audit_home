@@ -1,6 +1,6 @@
 # CI for pull requests: unit tests, then a plain production build (drafts hidden, as on main).
 # Why a plain build: Vercel's PR preview shows drafts, so a live page linking to a draft passes there; only a build
-# without drafts (npm run build -> astro build + scripts/check-links.mjs) fails on it. Without this check the first
+# without drafts (npm run build -> astro build + packages/site_kit/tools/check-links.mjs) fails on it. Without this check the first
 # failing build would be production on main, which blocks every later deploy, the daily publish included.
 name: ci
 
