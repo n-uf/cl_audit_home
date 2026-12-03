@@ -7,7 +7,7 @@ kind: how-to
 published: 2026-12-03
 updated: 2026-12-03
 author: n-uf
-draft: true
+draft: false
 actions: false
 takeaways:
   - "claude-transplant is a community tool, MIT-licensed and not made by Anthropic or by us, that moves the Claude app's Code-tab session records from one of your accounts to another. Its README says it works on macOS 13 or newer with Node 22 or newer."
