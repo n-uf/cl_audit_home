@@ -20,7 +20,7 @@ faq:
   - q: "How do I fix “Please run /login” in Claude Code?"
     a: "Run /login at the Claude Code prompt, or claude auth login from your shell, and finish the sign-in in the browser. If it still fails, run /logout, close Claude Code, start claude again and sign in. In non-interactive mode, sign in with claude first, then rerun your command."
   - q: "How do I check when my Claude Code login expires?"
-    a: "Run claude auth status --text in your shell. Anthropic says it prints a line such as “Sign-in ends: between 2026-11-20 and 2026-11-23”, and that you should sign in again before the earlier date. Claude Code also warns at startup, for example “Your login expires in 3 days · run /login to renew”."
+    a: "Run claude auth status --text in your shell. On v2.1.318 or later, Anthropic says it prints a line such as “Sign-in ends: between 2026-11-20 and 2026-11-23”, and that you should sign in again before the earlier date. Claude Code also warns at startup, for example “Your login expires in 3 days · run /login to renew”."
   - q: "Why does Claude Code keep asking me to log in?"
     a: "Anthropic's troubleshooting page points to the system clock, because token validation depends on correct timestamps. Older versions before v2.1.211 could also revoke the login after the Mac woke from sleep. On macOS, a locked Keychain or one out of sync with your account password can stop the login from being saved."
   - q: "How do I see which account Claude Code is logged in to?"
@@ -53,6 +53,10 @@ sources:
     url: "https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code"
     checked: 2026-12-03
     supports: "Claude Code prioritizes environment variable API keys over authenticated subscriptions; run /status to verify the authentication method; unset ANTHROPIC_API_KEY."
+  - title: "cl_audit README at v26.12.0 (Renew sign-in)"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/README.md"
+    checked: 2026-12-03
+    supports: "Renew sign-in, opt-in: when the saved access key has run out, cl_audit runs Claude Code once with a tiny prompt so Claude Code fetches a fresh one itself."
   - title: "cl_audit CHANGELOG, 26.11.16 and 26.11.33"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
     checked: 2026-12-03
@@ -63,7 +67,7 @@ related:
   - /use-cases/switch-claude-accounts/
 ---
 
-A Claude Code login expired message means Claude Code can no longer use the sign-in it saved, and it wants you to sign in again. Most of the time, `/login` fixes it in a minute. When it keeps coming back, the cause is usually something around the sign-in: the clock, the Keychain, or another credential that outranks it. This page goes through the messages, the fix, and the checks, from Anthropic's Claude Code docs read on 3 December 2026.
+A Claude Code login expired message means Claude Code can no longer use the sign-in it saved, and it wants you to sign in again. Most of the time, `/login` fixes it in a minute. When it keeps coming back, the cause can be something around the sign-in: the clock, the Keychain, or another credential that outranks it. This page goes through the messages, the fix, and the checks, from Anthropic's Claude Code docs read on 3 December 2026.
 
 ## What the messages mean
 
@@ -72,9 +76,10 @@ Anthropic's error reference lists several messages around an expired or missing 
 | Message | What it means |
 |---|---|
 | Login expired · Please run /login | The OAuth service rejected the stored refresh token, so Claude Code cleared the saved credentials |
-| Login reached its time limit · Please run /login | The same thing, worded this way from v2.1.318 |
+| Login reached its time limit · Please run /login | The login reached its end date (see below). From v2.1.318, this wording replaces “Login expired” in that case |
 | Not logged in · Please run /login | No valid credential is available for this session |
-| OAuth token revoked · Please run /login | The saved login is no longer valid: you signed out everywhere, an admin removed access, or the automatic refresh failed mid-session |
+| OAuth token revoked · Please run /login | The saved login is no longer valid: you signed out everywhere, or an admin removed access |
+| Please run /login · API Error: 401 OAuth access token has expired | The automatic refresh failed mid-session |
 | Please run /login · API Error: 401 Invalid authentication credentials | The account or organization behind the credential was rejected. Anthropic says an expired token isn't the cause |
 | Failed to authenticate: OAuth session expired and could not be refreshed | The login-expired error in non-interactive mode (`claude -p`) and the Agent SDK |
 
@@ -86,7 +91,7 @@ A claude.ai login has an end date. Anthropic's authentication page is plain abou
 claude auth status --text
 ```
 
-It prints a line such as “Sign-in ends: between 2026-11-20 and 2026-11-23”, and Anthropic says to sign in again before the earlier date. Claude Code also warns at startup when the end is close, with “Your login expires in 3 days · run /login to renew”, and `/status` shows a Login row reading “Expired — log in again” once it has run out.
+On Claude Code v2.1.318 or later, it prints a line such as “Sign-in ends: between 2026-11-20 and 2026-11-23”, and Anthropic says to sign in again before the earlier date. If the line says “any day now” or “may have ended”, sign in now; for other kinds of credential, or when no date is known, there's no such line. Claude Code also warns at startup when the end is close, with “Your login expires in 3 days · run /login to renew”, and `/status` shows a Login row reading “Expired — log in again” once it has run out.
 
 A login can also stop early. A revoked token means you signed out everywhere or an admin removed access. And on versions before v2.1.211, waking the machine from sleep could make two sessions renew with the same token, which revoked the saved login and asked every open session to log in again at once.
 
@@ -106,7 +111,7 @@ In non-interactive mode there's no prompt to sign in at. Anthropic's fix: run `c
 
 **Your Claude Code version.** The sleep problem above is fixed from v2.1.211. If you're on something older, update Claude Code.
 
-**The macOS Keychain.** On a Mac, Claude Code saves the login to the login Keychain. When the Keychain refuses the write, for example when it's locked in an SSH session or its password is out of sync with your account password, Claude Code falls back to a plaintext `~/.claude/.credentials.json` file. Anthropic's steps: unlock it with `security unlock-keychain ~/Library/Keychains/login.keychain-db`, run `claude doctor` again, and if needed resync the Keychain's password in Keychain Access.
+**The macOS Keychain.** On a Mac, Claude Code saves the login to the login Keychain. When the Keychain refuses the write, for example when it's locked in an SSH session or its password is out of sync with your account password, Claude Code falls back to a plaintext `~/.claude/.credentials.json` file. The troubleshooting page's steps: run `claude doctor` and look for a warning that starts “macOS Keychain is not writable”; unlock it with `security unlock-keychain ~/Library/Keychains/login.keychain-db` and run `claude doctor` again; if needed, resync the Keychain's password in Keychain Access; then run `/logout` and `/login` to move the login back into the Keychain.
 
 **A credential that outranks your sign-in.** Anthropic ranks credentials, and a `/login` sign-in comes last. Above it, among others: cloud provider settings, `ANTHROPIC_AUTH_TOKEN`, an approved `ANTHROPIC_API_KEY`, an `apiKeyHelper` script, and `CLAUDE_CODE_OAUTH_TOKEN`. Anthropic notes that an `ANTHROPIC_API_KEY` from a disabled or expired organization can cause authentication failures even with an active subscription. Run `unset ANTHROPIC_API_KEY` to fall back to your subscription, and check `/status`.
 
@@ -123,6 +128,6 @@ If the account is the wrong one, [switching the account in Claude Code](/blog/cl
 
 ## Several folders, several logins
 
-Each Claude Code folder set with `CLAUDE_CONFIG_DIR` has its own settings, session history and claude.ai login, so each one can expire on its own day. Parallel sessions on one machine share a saved login, and Anthropic says they take turns renewing it. The Claude desktop app and cloud sessions use OAuth and don't read `ANTHROPIC_API_KEY` or the other variables above. [Claude Code multiple accounts](/blog/claude-code-multiple-accounts/) shows how the folders are set up.
+Each Claude Code folder set with `CLAUDE_CONFIG_DIR` has its own settings, session history and claude.ai login, so each one can expire on its own day. Parallel sessions on one machine share a saved login, and Anthropic says they take turns renewing it. The Claude desktop app and cloud sessions use OAuth: they don't call `apiKeyHelper` or read `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`. [Claude Code multiple accounts](/blog/claude-code-multiple-accounts/) shows how the folders are set up.
 
-With a few of those folders, an expired login is easy to miss until a session refuses to start. cl_audit, our free Mac app, keeps each folder as a profile. When a profile's sign-in has expired, its card says so in red instead of showing old numbers, and its **Sign in** key opens Claude Code's own sign-in for that folder in Terminal. [What the card says when it shows no numbers](/use-cases/switch-claude-accounts/#what-the-card-says-when-it-shows-no-numbers) lists each case. cl_audit is an independent tool, not affiliated with Anthropic; it doesn't stop a login from expiring, and it can't fix a sign-in Anthropic refuses.
+With a few of those folders, a Claude Code login expired on one of them is easy to miss until a session refuses to start. cl_audit, our free Mac app, keeps each folder as a profile. When a profile's sign-in has expired, its card says so in red instead of showing old numbers, and its **Sign in** key opens Claude Code's own sign-in for that folder in Terminal. [What the card says when it shows no numbers](/use-cases/switch-claude-accounts/#what-the-card-says-when-it-shows-no-numbers) lists each case. Its opt-in **Renew sign-in** only has Claude Code refresh its short-lived key; cl_audit can't extend a login's end date, and it can't fix a sign-in Anthropic refuses. It's an independent tool, not affiliated with Anthropic.
