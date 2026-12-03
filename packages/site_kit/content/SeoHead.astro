@@ -1,0 +1,69 @@
+---
+// The search and share part of an n-uf home site's <head>: charset, viewport, title, description, robots, canonical,
+// theme colour, sitemap link, Open Graph and Twitter tags, the JSON-LD scripts and the query-stripping function of
+// Vercel Web Analytics. A site's layout puts it inside its own <head>, adds the rest of the head (icons, scripts) through
+// the slots, and renders the analytics component itself, last in the <body>.
+//
+// Slots (both optional):
+//   icons  the site's icon <link>s, placed after the theme colour and before the sitemap link
+//   head   the site's own head content, placed after the JSON-LD and before the analytics function and its note
+//
+// The analytics function's script is written at the indentation the sites' pages have always had, because an inline
+// script's text goes into the page as it is.
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: object[];
+  /** the share image (og:image, 1200x630) as a site path; use-case pages and articles have their own in /og/ */
+  ogImage?: string;
+  /** a draft shown in dev or a preview: keep it out of search results */
+  noindex?: boolean;
+  /** the site's name, for og:site_name */
+  siteName: string;
+  /** the colour of the browser's toolbar (theme-color); no tag when left out */
+  themeColor?: string;
+  /** the robots meta of an indexable page, e.g. "index, follow"; no tag when left out (a noindex page always has one) */
+  robotsMeta?: string;
+  /** keep the canonical and og:url on a noindex page (default: a noindex page has neither) */
+  canonicalOnNoindex?: boolean;
+  /** the text of an HTML comment right above the analytics function (the site's own words; it is part of the page's output); none when left out */
+  analyticsNote?: string;
+}
+const { title, description, jsonLd = [], ogImage: ogPath = "/og.png", noindex = false, siteName, themeColor, robotsMeta, canonicalOnNoindex = false, analyticsNote } = Astro.props;
+// the canonical is the page's own address in the sitemap's form (trailing slash)
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(ogPath, Astro.site);
+const showCanonical = !noindex || canonicalOnNoindex;
+const robots = noindex ? "noindex" : robotsMeta;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{robots && <meta name="robots" content={robots} />}
+{showCanonical && <link rel="canonical" href={canonical} />}
+{themeColor && <meta name="theme-color" content={themeColor} />}
+<slot name="icons" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{showCanonical && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+<slot name="head" />
+{analyticsNote && <Fragment set:html={`<!-- ${analyticsNote} -->`} />}
+<script is:inline>
+      window.webAnalyticsBeforeSend = function (e) {
+        try { var u = new URL(e.url); u.search = ""; return Object.assign({}, e, { url: u.toString() }); } catch (err) { return e; }
+      };
+    </script>
