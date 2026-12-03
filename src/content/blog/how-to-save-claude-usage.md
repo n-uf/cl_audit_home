@@ -96,7 +96,7 @@ How to save Claude usage, in short: keep each conversation to one job and start 
 Everything below about Claude comes from Anthropic's help pages and Claude Code docs, read on 28 November 2026 and listed at the end. Where those pages give no figure, this article gives none either.
 ## What uses up your Claude usage
 
-Anthropic says your usage depends on the length and complexity of your conversations, the features you use, the model and the effort level. Its best-practices page lists the parts: message length and attached files, the length of the current conversation, tool use such as Research and web search, model choice, creating artifacts, and multi-step tasks like running code or browsing. The two limits themselves are in [Claude usage limits explained](/blog/claude-usage-limits/).
+Anthropic says your usage depends on the length and complexity of your conversations, the features you use, the model and the effort level. Its best-practices page lists the parts: message length and attached files, the length of the current conversation, tool use such as Research and web search, model choice, creating artifacts, and multi-step tasks like running code or browsing. The two limits themselves are covered in [Claude's usage limits](/blog/claude-usage-limits/).
 
 Claude and Claude Code share them. Anthropic's Claude Code plan page says the limits are shared across Claude and Claude Code, and its help page says claude.ai, Claude Code and Claude Desktop count toward the same limit. A long afternoon in Terminal comes out of the same allowance as your chats.
 

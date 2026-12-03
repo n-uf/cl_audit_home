@@ -59,7 +59,7 @@ cl_audit is a Mac app, so this is a macOS widget only, with no iPhone, Android o
 
 For each profile, the widget draws the two limits paid Claude plans have: the 5-hour limit and the weekly limit. (A **profile** is one Claude setup in cl_audit: a Claude Code folder with its sign-in and, if you want them, a Claude window and a Dock icon.) When a limit is full, the widget says when it's back, in the same words as the rest of cl_audit: "back at 15:28".
 
-Anthropic's help page says paid plans have a session limit, whose five hours start with your first message, and weekly limits that reset once a week. Another of its pages says these limits are shared across Claude and Claude Code. So one row covers what you used in the Claude app and in Claude Code on that profile, and there's no separate Claude Code row to add.
+Anthropic's help page says paid plans have a session limit, whose five hours start with your first message, and weekly limits that reset once a week (more on [the 5-hour and weekly limits](/blog/claude-usage-limits/)). Another of its pages says these limits are shared across Claude and Claude Code. So one row covers what you used in the Claude app and in Claude Code on that profile, and there's no separate Claude Code row to add.
 
 Ultra is the exception. Anthropic's page on Claude Code with paid plans says Ultra plans have a weekly limit, and verified Ultra accounts don't have a five-hour session limit. For a profile on Ultra the widget shows the week alone, without an empty 5-hour row.
 
