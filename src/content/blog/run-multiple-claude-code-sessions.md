@@ -56,7 +56,7 @@ sources:
   - title: "cl_audit CHANGELOG, 26.12.0"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
     checked: 2026-12-03
-    supports: "Waiting on you: a profile's Claude Code sessions that need an OK or an answer, or finished a turn, listed under its usage; off until turned on in Settings ▸ the profile; a count on the card and the menu bar; notifications per profile for sessions that need you, optionally also finished turns; needs Claude Code 2.1.326 or later; only sessions on this Mac that have waited 6 s or more; Cloud and SSH sessions aren't listed; a small helper added to the profile's Claude Code settings, removed when it's turned off; only the folder's last name is shown, never what a session says."
+    supports: "Waiting on you: a profile's Claude Code sessions on this Mac that need an OK or an answer, listed under its usage; off until turned on in Settings ▸ the profile; a count on the menu bar icon; needs Claude Code 2.1.326 or later."
     quote: "Off until you turn it on in Settings ▸ the profile."
 related:
   - /blog/claude-code-multiple-accounts/
@@ -101,7 +101,7 @@ cl_audit, our free Mac app, has a list for this: Waiting on you, which shows a p
 
 ### Which to use
 
-Agent view is built in and covers background sessions, but its notifications need it open, and it's still a research preview. A hook needs some setup and fires per event, and you write it yourself. Waiting on you covers sessions on this Mac in any terminal or app, once it's on, which helps most when you run [several Claude accounts as profiles](/use-cases/multiple-claude-accounts/). Using more than one is fine. {{live:/blog/claude-code-notification-when-done/}}When several sessions on several profiles can call you, [which one is calling](/blog/claude-code-notification-when-done/#several-sessions-several-profiles-which-one-is-calling) covers telling them apart.{{/live}}
+Agent view is built in and covers background sessions, but its notifications need it open, and it's still a research preview. A hook needs some setup and fires per event, and you write it yourself. Waiting on you covers Claude Code sessions on this Mac, once it's on, which helps most when you run [several Claude accounts as profiles](/use-cases/multiple-claude-accounts/). Using more than one is fine. {{live:/blog/claude-code-notification-when-done/}}When several sessions on several profiles can call you, [which one is calling](/blog/claude-code-notification-when-done/#several-sessions-several-profiles-which-one-is-calling) covers telling them apart.{{/live}}
 
 ## Several accounts, several folders
 
