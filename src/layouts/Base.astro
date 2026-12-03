@@ -3,6 +3,7 @@ import "../styles/app.css";
 import "../styles/faces.css";
 import { ClientRouter } from "astro:transitions";
 import Analytics from "@vercel/analytics/astro";
+import SeoHead from "site_kit/content/SeoHead.astro";
 
 interface Props {
   title: string;
@@ -13,45 +14,31 @@ interface Props {
   /** a draft shown in dev or a preview: keep it out of search results */
   noindex?: boolean;
 }
-const { title, description, jsonLd = [], ogImage: ogPath = "/og.png", noindex = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(ogPath, Astro.site);
+const { title, description, jsonLd = [], ogImage = "/og.png", noindex = false } = Astro.props;
+// The search and share head (meta, canonical, Open Graph, JSON-LD, the analytics function) is the kit's SeoHead: a
+// draft (noindex) keeps its canonical and og:url here. Astro drops an HTML comment written inside a component's slot,
+// so the comments in the slots go through set:html.
+const analyticsNote = `Vercel Web Analytics: cookieless; in dev it loads Vercel's debug script, which sends nothing. The Astro component takes no
+         beforeSend prop; it reads window.webAnalyticsBeforeSend, so this strips the query string from every event's URL
+         (a query can carry ids or tokens).`;
+const macNote = `<!-- cl_audit runs only on Macs with Apple silicon. Before the first paint, mark the page when the browser says it
+         isn't on a Mac (an iPad says it is a Mac, but has a touch screen); Chrome and Edge can also tell an Intel Mac.
+         CSS then shows the Download keys as unlit "Mac only" keys and the hero display gives the reason. -->`;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#212121" />
-    <!-- made by scripts/render-favicons.py; search results want a square that's a multiple of 48 px -->
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="cl_audit" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-
-    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
-    <ClientRouter fallback="swap" />
-    <!-- cl_audit runs only on Macs with Apple silicon. Before the first paint, mark the page when the browser says it
-         isn't on a Mac (an iPad says it is a Mac, but has a touch screen); Chrome and Edge can also tell an Intel Mac.
-         CSS then shows the Download keys as unlit "Mac only" keys and the hero display gives the reason. -->
+    <SeoHead {title} {description} {jsonLd} {ogImage} {noindex} siteName="cl_audit" themeColor="#212121" canonicalOnNoindex {analyticsNote}>
+      <Fragment slot="icons">
+        <Fragment set:html="<!-- made by scripts/render-favicons.py; search results want a square that's a multiple of 48 px -->" />
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+        <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+      </Fragment>
+      <Fragment slot="head">
+        <ClientRouter fallback="swap" />
+        <Fragment set:html={macNote} />
     <script is:inline>
       (function () {
         var w = window, root = document.documentElement;
@@ -103,14 +90,8 @@ const ogImage = new URL(ogPath, Astro.site);
         document.addEventListener("astro:after-swap", apply);
       })();
     </script>
-    <!-- Vercel Web Analytics: cookieless; in dev it loads Vercel's debug script, which sends nothing. The Astro component takes no
-         beforeSend prop; it reads window.webAnalyticsBeforeSend, so this strips the query string from every event's URL
-         (a query can carry ids or tokens). -->
-    <script is:inline>
-      window.webAnalyticsBeforeSend = function (e) {
-        try { var u = new URL(e.url); u.search = ""; return Object.assign({}, e, { url: u.toString() }); } catch (err) { return e; }
-      };
-    </script>
+      </Fragment>
+    </SeoHead>
   </head>
   <body>
     <slot />
