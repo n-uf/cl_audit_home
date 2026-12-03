@@ -1,0 +1,24 @@
+{
+  "name": "site_kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Source-only kit shared by the n-uf home sites: content helpers, the look, and the acceptance tools. No build step.",
+  "exports": {
+    "./package.json": "./package.json",
+    "./content/*": "./content/*",
+    "./look/*": "./look/*"
+  },
+  "files": [
+    "content",
+    "look",
+    "tools",
+    "test"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.2"
+  }
+}
