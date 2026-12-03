@@ -30,3 +30,30 @@ test("each target is looked up once, with a trailing slash, and the block follow
 test("a target the site does not know fails, naming the file", async () => {
   await assert.rejects(() => withLiveBlocks("<p>{{live:/nowhere/}}x{{/live}}</p>", file), (e) => e.message.startsWith(`${file}: `) && /is no page/.test(e.message));
 });
+
+test("the error for an unknown target says it is not a page of this site", async () => {
+  await assert.rejects(() => withLiveBlocks("<p>{{live:/nowhere/}}x{{/live}}</p>", file), /\/nowhere\/ is no page: not a page of this site$/);
+});
+
+test("a pageStatus that throws fails with its own error", async () => {
+  const boom = new Error("lookup failed");
+  const failing = makeLiveBlocks({ pageStatus: async () => { throw boom; } });
+  await assert.rejects(() => failing("<p>{{live:/a/}}x{{/live}}</p>", file), (e) => e === boom);
+  const failingSync = makeLiveBlocks({ pageStatus: () => { throw boom; } });
+  await assert.rejects(() => failingSync("<p>{{live:/a/}}x{{/live}}</p>", file), (e) => e === boom);
+});
+
+test("a pageStatus that answers without a Promise works the same", async () => {
+  const asked = [];
+  const sync = makeLiveBlocks({ pageStatus: (p) => { asked.push(p); return PAGES[p] ?? "none"; } });
+  assert.equal(await sync("<p>A. {{live:/blog/live-page/}}Kept.{{/live}} B. {{live:/blog/draft-page/}}Dropped.{{/live}}</p>", file), "<p>A. Kept. B.</p>");
+  assert.deepEqual(asked, ["/blog/live-page/", "/blog/draft-page/"]);
+  await assert.rejects(() => sync("<p>{{live:/nowhere/}}x{{/live}}</p>", file), /is no page/);
+});
+
+test("pageStatus gets the marker's text as written plus a slash, even when it is no site path (that is then a build error)", async () => {
+  const asked = [];
+  const odd = makeLiveBlocks({ pageStatus: (p) => { asked.push(p); return "none"; } });
+  await assert.rejects(() => odd("<p>{{live:/Blog}}x{{/live}}</p>", file), /is not a site path/);
+  assert.deepEqual(asked, ["/Blog/"]);
+});

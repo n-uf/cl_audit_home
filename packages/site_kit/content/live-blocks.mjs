@@ -3,7 +3,7 @@
 // live, with no second commit. In production a draft is not built, so its block is removed; in dev and Vercel
 // previews drafts are built, so the block stays.
 //
-// This file is plain JS with no Astro imports so that test/live-blocks.test.mjs can run it; live.ts (next to it)
+// This file is plain JS with no Astro imports so that test/live-blocks.test.mjs can run it; live.mjs (next to it)
 // adds the lookup through a site's `pageStatus` and is what a site's src/data/live.ts wraps.
 //
 // Build errors (each names `where`, the file, and the reason): a target that is no page at all; a nested block;
@@ -46,7 +46,7 @@ export function applyLiveBlocks(html, status, where) {
     const unbalanced = unbalancedInlineTag(inner);
     if (unbalanced) fail(`the live block for ${open.path} cuts through formatting (${unbalanced}): put the markers inside or outside the whole **bold**, *italic* or link, not across its edge`);
     const s = status(open.path);
-    if (s === "none") fail(`the live block target ${open.path} is no page: not a use case, an article or a fixed page of this site`);
+    if (s === "none") fail(`the live block target ${open.path} is no page: not a page of this site`);
     out += html.slice(pos, open.start);
     pos = m.index + m[0].length;
     if (s === "built") {

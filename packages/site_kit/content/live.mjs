@@ -13,8 +13,10 @@ import { applyLiveBlocks } from "./live-blocks.mjs";
 
 /**
  * Binds a site's page lookup to the live-block resolver.
- * @param {{ pageStatus: (path: string) => PageStatus | Promise<PageStatus> }} site `pageStatus` gets a site path
- *   that ends in a slash, like /blog/some-page/
+ * @param {{ pageStatus: (path: string) => PageStatus | Promise<PageStatus> }} site `pageStatus` gets whatever text a
+ *   marker holds, plus a "/" if it has none at the end, so it is not always a site path (it may be `{{x}}/`, or `/Blog/`).
+ *   It must return "none" for anything that is not a page of the site, not throw. A throw (or a rejection) fails the
+ *   build with that error.
  * @returns {(html: string, file: string) => Promise<string>} the rendered HTML with its live blocks resolved; `file`
  *   (the entry's file) names the page in a build error
  */
