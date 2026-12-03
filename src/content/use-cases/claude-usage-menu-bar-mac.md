@@ -143,7 +143,7 @@ If your Dock is full, or you'd rather glance up than down, the menu bar is there
 
 ## What each icon shows
 
-Each icon shows one profile's 5-hour limit and weekly limit. A **profile** is one Claude setup in cl_audit: a Claude Code folder with its sign-in and, if you want them, a Claude window and a Dock icon. cl_audit's background agent reads the figures from Anthropic for that profile, with its Claude Code sign-in. Anthropic's help page says the 5-hour period starts with your first message and resets in full five hours later, and that weekly limits reset at a fixed time each week.
+Each icon shows one profile's 5-hour limit and weekly limit. A **profile** is one Claude setup in cl_audit: a Claude Code folder with its sign-in and, if you want them, a Claude window and a Dock icon. cl_audit's background agent reads the figures from Anthropic for that profile, with its Claude Code sign-in. Anthropic's help page says the 5-hour period starts with your first message and resets in full five hours later, and that weekly limits reset at a fixed time each week. What each plan gets is in [Claude usage limits by plan](/blog/claude-usage-limits/#limits-by-plan).
 
 A plan without a 5-hour limit (Ultra) shows the week alone, with no empty 5-hour row.
 
