@@ -8,7 +8,7 @@
 // topic. With no anchor there, take the end of the section before the next ## heading. Never in the opening answer
 // (first 300 words), never in the last 250 words (the Download card follows), at least 400 words apart, at most 3.
 import { download } from "./site";
-import { newTabNote } from "./links.mjs";
+import { newTabNote } from "site_kit/content/links.mjs";
 
 const WPM = 230;
 const MEAN = 2.5 * WPM;
