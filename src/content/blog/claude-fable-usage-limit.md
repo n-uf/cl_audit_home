@@ -9,7 +9,7 @@ updated: 2026-12-03
 draft: false
 author: n-uf
 takeaways:
-  - "On Max, Ultra and premium Team seats, up to 50% of your weekly usage limits can go on Fable models at no extra cost. That share comes out of the weekly limit, not on top of it."
+  - "On Max, Ultra and premium Team seats, up to 50% of your weekly usage limits can go on Fable models at no extra cost. Anthropic says other models draw from the same limits, so the share isn't on top of your week."
   - "On Pro and standard Team seats, Fable isn't part of the plan's limits: it runs on usage credits from the first request."
   - "Fable uses your limits faster than other Claude models, so the same work fills the week sooner."
   - "When the Fable share is used up, you can keep using Fable on usage credits or switch to another model. Claude Code asks which; unanswered, the turn ends with “Fable limit reached”."
@@ -67,7 +67,7 @@ sources:
     url: "https://platform.claude.com/docs/en/about-claude/pricing"
     checked: 2026-12-03
     supports: "Claude Fable 5.2: $8 per million input tokens and $40 per million output tokens."
-  - title: "cl_audit CHANGELOG, 26.11.0 (Fable's weekly limit)"
+  - title: "cl_audit CHANGELOG at v26.12.0, entry 26.11.0 (Fable's weekly limit)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
     checked: 2026-12-03
     supports: "cl_audit reads Fable's weekly limit from Anthropic's reply and shows it as a third row; alerts “Fable weekly limit full · Back Thu 09:00” and “Fable is back”; Profile ▸ Fable's limit can leave it out."
@@ -82,7 +82,7 @@ related:
   - /use-cases/claude-usage-limit-alerts/
 ---
 
-The Claude Fable usage limit is the share of your weekly limit that can go on Fable models. On Max, Ultra and premium Team seats, Anthropic says up to 50% of your weekly usage limits can be spent on Fable at no extra cost. On Pro and standard Team seats there's no such share: Fable runs on usage credits from the first request. This page goes plan by plan, then covers what happens when the Fable share runs out. The Claude facts come from Anthropic's help, pricing and docs pages, read on 3 December 2026; offers around Fable change, so check the date.
+The Claude Fable usage limit is the share of your weekly limit that can go on Fable models. On Max, Ultra and premium Team seats, Anthropic says up to 50% of your weekly usage limits can be spent on Fable at no extra cost, from the same limits your other models use. On Pro and standard Team seats there's no such share: Fable runs on usage credits from the first request. This page goes plan by plan, then covers what happens when the Fable share runs out. The Claude facts come from Anthropic's help, pricing and docs pages, read on 3 December 2026; offers around Fable change, so check the date.
 
 ## Claude Fable usage limit by plan
 
@@ -93,26 +93,26 @@ The Claude Fable usage limit is the share of your weekly limit that can go on Fa
 | Max | Included | Up to half of the weekly limit, then usage credits or another model |
 | Ultra | Included | Up to half of the weekly limit, then usage credits or another model |
 | Team, standard seat | Available | Usage credits |
-| Team, premium seat | Included | Up to half of the weekly limit |
+| Team, premium seat | Included | Up to half of the weekly limit, then usage credits or another model |
 
-Anthropic's pricing page puts it in two lines: Pro has “Fable, paid with usage credits”, Max has “Fable included, up to half your weekly limit”. Its Fable page adds premium seats on legacy seat-based Enterprise plans to the included group, and standard seats there to the credits group. Fable 5.2, Fable 5.1 and Fable 5 are all available on paid plans.
+Anthropic's pricing page puts it in two lines: Pro has “Fable, paid with usage credits”, Max has “Fable included, up to half your weekly limit”. The Fable page adds premium seats on legacy seat-based Enterprise plans to the included group, and standard seats there to the credits group. Fable 5.2, Fable 5.1 and Fable 5 are all available on paid plans (on Enterprise, Fable 5.2 stays off until an admin turns it on).
 
-## How the 50% share works
+## How the 50% share of the Claude Fable usage limit works
 
-Anthropic describes the same limit in two ways. Its Max and Ultra pages say each plan has a weekly limit across all models and “a separate weekly limit for Fable”. Its Fable page says Fable models draw from your plan's regular weekly usage limits, and that up to 50% of those limits can go on Fable.
+Anthropic's pages describe Fable's limit in two ways. The Max and Ultra pages say each plan has a weekly limit across all models and “a separate weekly limit for Fable”. The Fable page says Fable models draw from your plan's regular weekly usage limits, that up to 50% of those limits can go on Fable, and that your use of other models draws from the same limits.
 
-Our reading of the two together, not Anthropic's wording: Fable usage counts toward your normal weekly limit, and the Fable limit caps how much of that week can go on Fable. So the half isn't extra usage on top of your week. If you spend half the week on Fable, the other half is left for every other model.
+So the half isn't extra usage on top of your week: if you spend half the week on Fable, the other half is left for every other model. Our reading of the two descriptions together, not Anthropic's wording: the “separate weekly limit for Fable” is that 50% cap, tracked on its own.
 
 Two more things make the share go faster than it looks:
 
-- **Fable uses limits faster.** Anthropic says Fable models use your limits faster than other Claude models, so the same task takes a bigger bite of the week on Fable than on Sonnet or Opus.
-- **The five-hour limit still applies.** Claude Code's error reference says the session and weekly limits are shared across all models, so on Max, Fable counts toward the five-hour limit too. Verified Ultra accounts have no five-hour limit, so for them only the weekly limits apply.
+- **Fable uses limits faster.** Fable models use your limits faster than other Claude models, so the same task takes a bigger bite of the week on Fable.
+- **The five-hour limit still applies.** Claude Code's error reference says the session and weekly limits are shared across all models. Our inference: on Max, Fable work counts toward the five-hour limit too. Verified Ultra accounts have no five-hour limit, so for them only the weekly limits apply.
 
-## When the Fable limit is used up
+## When the Fable usage limit is used up
 
-On Max, Ultra and premium seats, Anthropic's Fable page gives two ways on: keep using Fable with usage credits, or switch to another model. Your other models keep working as long as the weekly limit across all models has room.
+On Max, Ultra and premium seats, Anthropic's Fable page gives two ways on: keep using Fable with usage credits, or switch to another model to stay within your plan's limits. As we read it, your other models keep working as long as the weekly limit across all models has room.
 
-In Claude Code, an interactive session asks first. Anthropic's model docs say you can continue on Fable using usage credits or switch to your default model, or dismiss the prompt. If you dismiss it, or it closes unanswered (after five minutes by default in some sessions, such as background ones or with Remote Control connected), the turn ends without sending anything, with a message like:
+In Claude Code, an interactive session can ask first. The model docs say you can continue on Fable using usage credits or switch to your default model, or dismiss the prompt. If you dismiss it, or it closes unanswered (after five minutes by default in some sessions, such as background ones or with Remote Control connected), the turn ends without sending anything, with a message that names your session's Fable model, like:
 
 “Fable limit reached · continuing on Fable 5.2 uses usage credits, and the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change”
 
@@ -122,16 +122,16 @@ Send another message and answer the prompt when it comes back, or run `/model` t
 
 On Pro and standard Team seats, Fable isn't part of the plan's usage limits, so there's no Fable share to use up. Every Fable request is billed to usage credits at standard API rates. On Anthropic's API pricing page, Claude Fable 5.2 is $8 per million input tokens and $40 per million output tokens. In Claude Code, the `/model` picker shows “Requires usage credits” on the Fable row. [Claude usage credits](/blog/claude-usage-credits/) covers turning them on, the monthly spend limit and what they cost.
 
-Pro and standard Team seats had a one-week exception after the Fable 5.2 launch: Fable was included from 9 to 16 November 2026. That week is over, and Fable is back on credits for them.
+Pro and standard Team seats had a one-week exception after the Fable 5.2 launch: Fable was included, up to 50% of the weekly limits, from 9 to 16 November 2026. That week is over, and Fable is back on credits for them.
 
 ## When the Fable limit resets
 
 Anthropic says weekly limits reset at a fixed time each week that is assigned to your account, and that Settings ▸ Usage shows your next reset. Its plan pages don't give the Fable limit a reset time of its own, so check Settings ▸ Usage for yours. [Claude limit reset time](/blog/claude-limit-reset-time/) explains how the weekly reset works.
 
-Separate from the weekly reset, Anthropic sometimes gives a **Fable limit reset**. Using one gives back the weekly usage you've spent on Fable models, while usage on other models stays where it is; if your account has a five-hour limit, that's fully refilled too. With the Fable 5.2 launch, Max, Ultra and premium seats with paid billing before 9 November 2026 got one to three of them by how long they'd subscribed, and those expire on 8 March 2027 at 11:59 pm PT. A reset doesn't raise your limits, and the **Reset for free** button isn't available in Claude Code in the terminal or an IDE. {{live:/blog/claude-limit-reset-for-free/}}More in [Claude limit reset for free](/blog/claude-limit-reset-for-free/).{{/live}}
+Separate from the weekly reset, Anthropic sometimes gives a **Fable limit reset**. Using one gives back the weekly usage you've spent on Fable models, while usage on other models stays where it is; if your account has a five-hour limit, that's fully refilled too. With the Fable 5.2 launch, Max, Ultra and premium seats with paid billing before 9 November 2026 at 10:00 am PT got one to three of them by how long they'd subscribed, and those expire on 8 March 2027 at 11:59 pm PT. A reset doesn't raise your limits, and the **Reset for free** button isn't available in Claude Code in the terminal or an IDE. {{live:/blog/claude-limit-reset-for-free/}}More in [Claude limit reset for free](/blog/claude-limit-reset-for-free/).{{/live}}
 
 ## Where to see your Fable usage
 
 Anthropic's Fable page says you can track your weekly usage and your Fable usage in your usage settings, in Claude at Settings ▸ Usage. In Claude Code, `/usage` shows your plan's windows and when each resets; the docs we read don't say whether the Fable share is one of them.
 
-If you run several Claude setups on one Mac, cl_audit, our free app, shows Fable's weekly limit as a third row, “Fable”, on each profile's card, its panels and its menu bar icon's menu, where Anthropic's reply has one. When it's full, the row turns crimson and says when it's back, and it can [alert you](/use-cases/claude-usage-limit-alerts/) with “Fable weekly limit full” and “Fable is back”. Profile ▸ Fable's limit leaves the row out for a profile. cl_audit is an independent tool, not affiliated with Anthropic, and it doesn't change any limit or spend any credits.
+If you run several Claude setups on one Mac, cl_audit, our free app, shows each profile's Claude Fable usage limit, Fable's weekly limit, as a third row, “Fable”, on each profile's card, its panels and its menu bar icon's menu, where Anthropic's reply has one. When it's full, the row turns crimson and says when it's back, and it can [alert you](/use-cases/claude-usage-limit-alerts/) with “Fable weekly limit full” and “Fable is back”. Profile ▸ Fable's limit leaves the row out for a profile. cl_audit is an independent tool, not affiliated with Anthropic, and it doesn't change any limit or spend any credits.
