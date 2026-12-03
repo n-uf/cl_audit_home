@@ -1,0 +1,34 @@
+/* The look tokens both sites share: the colours, type, key and window finishes of the hi-fi front panel. A site imports
+   this file first in its layout, before its own CSS, and keeps in its own :root only what is its own: --bg (the two
+   sites' backgrounds differ), color-scheme, and any token only that site uses (cl_audit: --card, --line, the accent
+   colours and so on). A faceplate or a theme restyles a part by redefining one of these in a more specific :root rule. */
+:root {
+  --window: #1c1c1e;
+  --text: #ececee;
+  --soft: rgba(236, 236, 238, 0.82);
+  --muted: #9a9aa0;
+  --faint: #6e6e74;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --orange: #d97757;
+  --radius: 10px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* front-panel parts */
+  --led: 255, 122, 61;                 /* the orange LED */
+  --glow: 127, 249, 234;               /* the display windows' cyan */
+  --grain: repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, rgba(0,0,0,.035) 1px 2px);
+  --alu: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, rgba(0,0,0,.06) 1px 2px), linear-gradient(180deg, #74746f, #52524e);      /* gunmetal keys */
+  --alu-down: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.06) 1px 2px), linear-gradient(180deg, #6a6a65, #4a4a46);
+  --key-up: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.35), 0 0 0 1px #2e2e2c, 0 2px 0 #121211, 0 3px 7px rgba(0,0,0,.45);
+  --key-down: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.3), 0 0 0 1px #2e2e2c, 0 1px 0 #121211, 0 2px 4px rgba(0,0,0,.45);
+  --legend: #f1f1f0;
+  --well: inset 0 1px 3px rgba(0,0,0,.75), 0 1px 0 rgba(255,255,255,.05);   /* a recess in the plate */
+  --win-bg: rgba(0,0,0,.27);
+  --win-shadow: var(--well);
+  --code-bg: rgba(0,0,0,.32); --code-text: #d4d4d8; --code-shadow: var(--well);
+  --prose: #b4b4ba;
+  --chip: rgba(255,255,255,.07);
+  --link: #e8a07f;
+}

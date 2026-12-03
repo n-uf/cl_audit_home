@@ -153,3 +153,27 @@ test('the kit stylesheets draw no left accent stripe', () => {
     .flatMap((f) => readFileSync(f, 'utf8').split('\n').filter((l) => /border-left\s*:\s*[^;]*\b\d+px\s+solid\b/.test(l)).map((l) => `${f.slice(kit.length + 1)}: ${l.trim()}`));
   assert.deepEqual(found, []);
 });
+
+// tokens.css is one :root block of custom properties and nothing else, and it leaves --bg to the sites (their
+// backgrounds differ); parts.css draws with the tokens but never defines one, and neither file imports anything, so a
+// site's own CSS imported after them can always override.
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+test('look/tokens.css holds only custom properties in one :root block, and no --bg', () => {
+  const css = stripComments(readFileSync(join(kit, 'look', 'tokens.css'), 'utf8'));
+  const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  assert.equal(blocks.length, 1);
+  assert.equal(blocks[0][1].trim(), ':root');
+  const decls = blocks[0][2].split(';').map((d) => d.trim()).filter(Boolean);
+  assert.ok(decls.length > 0);
+  assert.deepEqual(decls.filter((d) => !d.startsWith('--')), []);
+  assert.deepEqual(decls.filter((d) => /^--bg\s*:/.test(d)), []);
+  assert.ok(!/@import/.test(css));
+});
+
+test('look/parts.css defines no custom property and no :root rule, and imports nothing', () => {
+  const css = stripComments(readFileSync(join(kit, 'look', 'parts.css'), 'utf8'));
+  assert.ok(!/(^|[;{\s])--[\w-]+\s*:/.test(css), 'a custom property is defined in parts.css');
+  assert.ok(!/:root/.test(css));
+  assert.ok(!/@import/.test(css));
+});
