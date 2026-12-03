@@ -34,6 +34,16 @@ test("the host is required: no --host, or a --host with no value, exits 2 and sa
   }
 });
 
+test("a --host that is not a bare host (a scheme, a path, a trailing slash) exits 2 and says so", () => {
+  const d = dist("");
+  for (const bad of ["https://home.example", "https://home.example/", "home.example/", "home.example/a", "home example"]) {
+    const r = check(d, bad);
+    assert.equal(r.status, 2, bad);
+    assert.match(r.stderr, /--host must be a bare host/);
+  }
+  assert.equal(check(d, "home.example:4321").status, 0);
+});
+
 test("--host may come after the dist folder", () => {
   const r = spawnSync("node", [script, dist(a("https://home.example/a/")), "--host", HOST], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);

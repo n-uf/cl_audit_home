@@ -6,7 +6,8 @@
 //   node packages/site_kit/tools/check-links.mjs --host <host> [dist-dir]     (dist-dir default: dist)
 //
 // <host> is the site's own host, the one in `site` of astro.config.mjs (e.g. cl-quick.n-uf.com); the site's
-// package.json passes it, so this file is the same in every site. Exit 2 when it is missing.
+// package.json passes it, so this file is the same in every site. Exit 2 when it is missing or is not a bare host
+// (letters, digits, dots, hyphens and an optional :port; no https://, no path, no trailing slash).
 //
 // Walks every .html file in the folder, collects every internal href (starting with "/", not "//", or an absolute link
 // to this site's own host, https://<host>/..., which counts as the same path; "#..." and links to other
@@ -20,6 +21,10 @@ const at = args.indexOf("--host");
 const SITE_HOST = at >= 0 ? args.splice(at, 2)[1] : undefined;
 if (!SITE_HOST || SITE_HOST.startsWith("-")) {
   console.error("check-links: --host <host> is required (the site's own host, e.g. cl-quick.n-uf.com)");
+  process.exit(2);
+}
+if (!/^[a-z0-9.-]+(:\d+)?$/i.test(SITE_HOST)) {
+  console.error(`check-links: --host must be a bare host such as cl-quick.n-uf.com (no scheme, no path, no slash), got "${SITE_HOST}"`);
   process.exit(2);
 }
 const ownHost = new RegExp(`^(?:https?:)?//${SITE_HOST.replace(/\./g, "\\.")}(?=[/?#]|$)`, "i");
