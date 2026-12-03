@@ -26,6 +26,11 @@ faq:
   - q: "Can Claude Code wait for a limit to reset by itself?"
     a: "Yes. In an interactive session signed in with a claude.ai subscription, Claude Code can wait in the open session and continue the interrupted task shortly after the reset. In the Desktop app's Code tab, the session-limit card has an Auto-continue when limits reset checkbox. In the terminal the setting is Continue automatically at usage limit in /config."
 sources:
+  - title: "Anthropic announcement of 6 May 2026: Claude Code limits and peak hours (Anthropic news)"
+    url: "https://www.anthropic.com/news/higher-limits-spacex"
+    checked: 2026-12-03
+    supports: "On 6 May 2026 Anthropic doubled Claude Code's five-hour rate limits for Pro, Max, Team and seat-based Enterprise plans and removed the peak-hours limit reduction on Claude Code for Pro and Max, effective that day; the page gives no end date and doesn't mention weekly limits."
+    quote: "we're doubling Claude Code's five-hour rate limits for Pro, Max, Team, and seat-based Enterprise plans"
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
     checked: 2026-11-20
@@ -88,6 +93,8 @@ This article is about how those limits work in Claude Code, plan by plan, what h
 On a plan with usage limits, Claude Code has no allowance of its own. Anthropic's help pages say usage in claude.ai, Claude Code and Claude Desktop counts toward the same limit, and that Claude Code in an IDE counts too. A long coding session and a long chat spend from one budget.
 
 Two windows run at once. The session limit, the "5-hour limit", starts with your first message and resets in full five hours later; the weekly limit applies across all models and resets at a fixed time assigned to your account. Anthropic's error reference says usage counts against both at the same time, and that a single burst of heavy activity, such as a large workflow fanout, can use up the weekly allowance before the session window resets. [Claude usage limits explained](/blog/claude-usage-limits/) goes through both windows in full.
+
+Claude Code's 5-hour limit is twice what it was before May. On 6 May 2026 Anthropic doubled Claude Code's five-hour limits for Pro, Max, Team and seat-based Enterprise plans, and removed the peak-hours limit reduction on Claude Code for Pro and Max. The announcement is about the five-hour limit in Claude Code: it doesn't mention weekly limits, and it gives no end date. None of the Anthropic pages we read on 3 December 2026 said it had ended.
 
 What you get depends on the sign-in:
 
