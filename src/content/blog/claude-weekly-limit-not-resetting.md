@@ -4,9 +4,9 @@ description: "Claude weekly limit not resetting when you expected? Why the reset
 h1: "Claude weekly limit not resetting? What to check"
 mainKeyword: "claude weekly limit not resetting"
 kind: how-to
-published: 2026-12-17
-updated: 2026-12-17
-draft: true
+published: 2026-12-03
+updated: 2026-12-03
+draft: false
 author: n-uf
 takeaways:
   - "The Claude weekly limit resets at a fixed time each week assigned to your account, not on a shared day, and Settings ▸ Usage shows when yours is."
