@@ -1,69 +1,72 @@
 ---
-title: "Claude usage limits explained: 5-hour and weekly (2026)"
-description: "How Claude usage limits work: the 5-hour and weekly limits, what counts toward them, what Anthropic says each plan gets, and where to see your usage."
+title: "Claude usage limits 2026: 5-hour, weekly and every plan"
+description: "Claude usage limits by plan, from Free to Ultra: the 5-hour and weekly limits, what counts, Claude Code's doubled 5-hour limit and how to check yours."
 h1: "Claude usage limits explained: the 5-hour and weekly limits"
 mainKeyword: "claude usage limits"
 kind: what-is
 published: 2026-11-02
-updated: 2026-11-20
+updated: 2026-12-03
 author: n-uf
 takeaways:
   - "Paid Claude plans have two usage limits: a session limit that resets every five hours and a weekly limit that resets once a week."
   - "The 5-hour period starts with your first message; the weekly reset happens at a fixed time assigned to your account."
   - "claude.ai, Claude Code and Claude Desktop all count toward the same limit."
-  - "Anthropic gives plan sizes as multiples of Pro (Max five times, Ultra ten times a week), not as message counts."
+  - "Anthropic gives plan sizes as multiples of Pro (Max five times, Ultra ten times a week), not as message counts. In May 2026 it doubled Claude Code's five-hour limits, not the weekly ones."
   - "Your exact figures and next reset are in Settings ▸ Usage, or in Claude Code with /usage."
 faq:
   - q: "What is the Claude 5-hour limit?"
     a: "It's the session limit on paid plans: how much you can use Claude within a five-hour period. The period starts when you send your first message, and the limit resets in full five hours later. Settings ▸ Usage shows the time remaining under \"Current session\"."
   - q: "What is the Claude weekly limit?"
-    a: "It's a second cap that applies across all models and resets once a week, at a fixed time assigned to your account. Max and Ultra also have a separate weekly limit for Fable. Settings ▸ Usage shows your next reset time, and starting late in the week doesn't move it."
+    a: "It's a second cap that applies across all models and resets once a week, at a fixed time assigned to your account. Max and Ultra also have a separate weekly limit for Fable: up to half of the weekly limit can go on Fable models. Settings ▸ Usage shows your next reset time, and starting late in the week doesn't move it."
   - q: "Is there a daily Claude limit?"
     a: "No. Anthropic's usage-limits page and plan pages describe a 5-hour session limit and a weekly limit, and none of them mentions a daily one. The usage-limits page adds that Anthropic may also apply weekly or monthly caps, and usage credits have a monthly spend limit of their own. Settings ▸ Usage shows your current session and next weekly reset."
-  - q: "How many tokens do I get per 5 hours on Claude Pro?"
-    a: "Anthropic gives no token number, and no message count either. Its Pro page says the number of messages varies with message length, attached files, conversation length and the model or feature you use, and its Max page gives only a multiple of Pro. A figure quoted elsewhere isn't Anthropic's. Settings ▸ Usage shows how much you've used."
+  - q: "Did Anthropic double Claude's limits?"
+    a: "For Claude Code, yes. On 6 May 2026 Anthropic doubled Claude Code's five-hour limits for Pro, Max, Team and seat-based Enterprise plans, and removed the peak-hours limit reduction on Claude Code for Pro and Max. The announcement covers the five-hour limit in Claude Code only: it says nothing about weekly limits or about chats on claude.ai and in Claude Desktop, and it gives no end date."
   - q: "Is the Claude Code limit per developer or shared by the team?"
     a: "Per developer. On Team and Enterprise seats, each member's Claude Code usage draws on their own seat allowance, with five-hour and weekly windows shared with Claude chat. On the Claude Console API, rate limits belong to the organization, so one developer can briefly use more than an even share; there, only the Claude Code workspace caps spend per user."
 sources:
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "Usage limit best practices (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
     checked: 2026-11-20
   - title: "Get started with Claude, Free plan limits (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8114491-get-started-with-claude"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "What is the Pro plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "What is the Ultra plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "What is the Team plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9266767-what-is-the-team-plan"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "Use Claude Code with your Pro, Max, or Ultra plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
     checked: 2026-11-20
   - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "Claude Fable models on your plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
-    checked: 2026-11-20
+    checked: 2026-12-03
+  - title: "Anthropic announcement of 6 May 2026: Claude Code limits and peak hours (Anthropic news)"
+    url: "https://www.anthropic.com/news/higher-limits-spacex"
+    checked: 2026-12-03
   - title: "What is a limit reset? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "Commands (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/commands"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "Error reference, Usage limits (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/errors"
-    checked: 2026-11-20
+    checked: 2026-12-03
   - title: "Manage costs effectively, for Teams and Enterprise and the Claude Console (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
     checked: 2026-11-20
@@ -76,9 +79,18 @@ related:
   - /use-cases/claude-usage-limit-alerts/
 ---
 
-Claude usage limits cap how much you can use Claude in a given stretch of time. A paid plan has two: a session limit, the "5-hour limit", that resets five hours after your first message, and a weekly limit that resets once a week at a time fixed for your account. Anthropic's help page also says claude.ai, Claude Code and Claude Desktop draw on the same limit, so a long coding session and a long chat spend from one budget.
+Claude usage limits cap how much you can use Claude in a given stretch of time. A paid plan has two: a session limit, the "5-hour limit", that resets five hours after your first message, and a weekly limit that resets once a week at a time fixed for your account. Anthropic's help page also says claude.ai, Claude Code and Claude Desktop draw on the same limit, so a long coding session and a long chat spend from one budget. How much each limit holds depends on your plan, from Free to Ultra, and Claude Code's five-hour limit was doubled in May 2026.
 
-Everything below about Claude comes from Anthropic's own help and docs pages as of November 2026, listed at the end. Where those pages give no figure, we don't give one either. {{live:/blog/claude-session-limit/}}The first of the two limits has an article of its own: what [the Claude session limit](/blog/claude-session-limit/) is, and how it differs from the weekly one.{{/live}}
+Everything below about Claude comes from Anthropic's own help and docs pages as of December 2026, listed at the end. Where those pages give no figure, we don't give one either. {{live:/blog/claude-session-limit/}}The first of the two limits has an article of its own: what [the Claude session limit](/blog/claude-session-limit/) is, and how it differs from the weekly one.{{/live}}
+
+## What changed in 2026
+
+Anthropic's pages, read again on 3 December 2026, show four changes this year.
+
+- **Claude Code's five-hour limit doubled.** On 6 May 2026 Anthropic doubled Claude Code's five-hour limits for Pro, Max, Team and seat-based Enterprise plans, and removed the peak-hours limit reduction on Claude Code for Pro and Max. The announcement is about the five-hour limit in Claude Code. It doesn't mention weekly limits or chats on claude.ai and in Claude Desktop, and it gives no end date.
+- **Max 20x is now Ultra.** Anthropic's Ultra page says the Max 20x plan is now called Ultra.
+- **Fable has a share of its own.** On Max, Ultra and premium Team seats, up to half of the weekly limit can go on Fable models at no extra cost. On Pro and standard Team seats, Fable runs on usage credits.
+- **Usage credits expire.** Credits bought on or after 7 December 2026 expire 12 months after purchase. Earlier ones don't.
 
 ## What are Claude's usage limits?
 
@@ -89,6 +101,8 @@ Two details are easy to miss.
 Usage limits are not length limits. A length limit is about the context window: how much text one chat can hold. You can hit a length limit with plenty of usage left, and the other way round. Anthropic treats them as separate things, and this article is only about usage. {{live:/blog/claude-conversation-length-limit/}}The length side, from the context window sizes to the fixes, is in [our guide to the conversation length limit](/blog/claude-conversation-length-limit/).{{/live}}
 
 The limits can also change. The help page says Anthropic may adjust usage limits at its discretion to manage capacity, for example with weekly and monthly caps or limits on certain models and features, and that it doesn't guarantee uninterrupted service. A number from a forum post last spring is a snapshot, nothing more.
+
+Peak hours come up a lot. Anthropic publishes no peak-hour times. Its Pro page promises "priority access to Claude during high-traffic periods" and says additional usage limits may apply to manage capacity. The 6 May 2026 change removed the peak-hours reduction for Claude Code on Pro and Max; the announcement says nothing about chats.
 
 ## The 5-hour limit
 
@@ -104,11 +118,57 @@ For how to read the exact reset time, see [when Claude limits reset](/blog/claud
 
 ## The weekly limit
 
-The weekly limit is the slower cap. It applies across all models, and Anthropic's Max and Ultra pages add a separate weekly limit for Fable. It resets at a fixed time each week that is assigned to your account.
+The weekly limit is the slower cap. It applies across all models, and Anthropic's Max and Ultra pages add a separate weekly limit for Fable: its Fable page says up to half of your weekly limit can go on Fable models. It resets at a fixed time each week that is assigned to your account.
 
 Anthropic's help page says your reset day and time stay the same no matter when you start using Claude or when your subscription begins, and you get your full weekly allowance each cycle. So waiting a day to start doesn't move the reset. Settings ▸ Usage shows your next reset time.
 
 Both limits run at once. Claude Code's error reference says usage counts against the session and weekly allowances at the same time, and that one burst of heavy activity, such as a large workflow fanout, can use up the weekly allowance before the session window resets. Roughly: the 5-hour limit stops you on a busy afternoon, the weekly one on a busy week.
+
+## Limits by plan
+
+Anthropic doesn't publish message counts or token figures. Its plan pages say which kinds of limit each plan has and, for some plans, give a multiple of Pro. The table holds only what those pages state; "not stated" means the page says nothing on that point. For prices and how to tell which plan your own usage needs, see [Claude Max vs Pro](/blog/claude-max-vs-pro/).
+
+| Plan | Session (5-hour) limit | Weekly limit | How much, per Anthropic |
+|---|---|---|---|
+| Free | Yes, resets every five hours | Not stated | No number; varies with demand |
+| Pro | Yes | Yes, across all models | No number; more per session than Free |
+| Max | Yes | Yes, across all models; up to half of it on Fable | 5x Pro, every five hours and every week |
+| Ultra | None once verified; a temporary limit until then | Yes, across all models; up to half of it on Fable | 10x Pro, every week |
+| Team, Standard seat | Yes, a per-session allowance | Yes, across all models | 1.25x Pro's per-session allowance |
+| Team, Premium seat | Yes, a per-session allowance | Yes, across all models | 6.25x Pro's per-session allowance |
+
+Enterprise isn't in the table. Anthropic's usage page splits it in two: seat-based Enterprise plans can buy usage credits like other paid plans, and usage-based Enterprise plans are billed by consumption.
+
+### Claude Free plan limits
+
+Anthropic's getting-started page says the Free plan has a session-based usage limit that resets every five hours. It gives no message count, only that the number varies with demand, and it doesn't mention a weekly limit. There's no daily figure either: the limit is per five hours, not per day. The page adds that Anthropic may apply other kinds of limits to keep access fair, and that Claude tells you when you reach one. That is why the table says "not stated" for Free's weekly limit. Fable models aren't available on Free.
+
+### Claude Pro usage limits
+
+Anthropic's Pro page says Pro gives more usage per session than Free, and that the number of messages you can send varies with message length (attached files included), the length of the current conversation, and the model or feature you use. Pro has a five-hour limit and a weekly limit across all models. The page gives no message count and no token figure, so a "Pro gets N messages" or "N tokens per five hours" figure you see elsewhere isn't Anthropic's. Fable isn't part of Pro's limits: it runs on usage credits.
+
+### Claude Max usage limits
+
+Max is set as a multiple: five times Pro's usage every five hours and every week. It has a five-hour limit, a weekly limit across all models and a separate weekly limit for Fable, up to half of the weekly limit.
+
+The names have changed. Anthropic's Ultra page says the Max 20x plan is now called Ultra, and existing Max 20x subscribers moved to it automatically with no price change. An older guide that talks about "Max 5x and Max 20x" means today's Max and Ultra.
+
+### Ultra: no 5-hour limit once verified
+
+Ultra includes ten times Pro's usage every week. Verified accounts have no five-hour limit. Anthropic verifies Ultra accounts automatically, and until then a temporary limit applies. To check yours, open Settings ▸ Usage: no "Current session" bar means you're verified.
+
+### Claude Team: the 5-hour and weekly limits, per member
+
+On Team plans, limits are per member, not shared by the team. Anthropic's Claude Code costs page says each member draws on their own seat allowance, which resets on a rolling five-hour window and a weekly window, is shared with chat and Cowork, and is sized by seat tier, Standard or Premium. One person reaching their limit doesn't affect anyone else, and usage can't be moved between members, because each seat is for one named person. A Team seat and a personal plan on one email are two separate accounts with their own limits; [Claude team and personal account on one Mac](/blog/claude-team-and-personal-account/) shows how to keep them apart.
+
+### Claude Code limits per developer, on Team and the API
+
+Which Claude Code limit a developer meets depends on how they sign in. This is from Anthropic's Claude Code costs page, read again on 20 November 2026. {{live:/blog/claude-code-usage-limits/}}[Claude Code usage limits](/blog/claude-code-usage-limits/) goes through it plan by plan, with what happens at the limit.{{/live}}
+
+- **On a Team or Enterprise seat,** each member's Claude Code usage draws from their own seat allowance: the five-hour and weekly windows, shared with Claude chat and Cowork and sized by seat tier, Standard or Premium. It isn't a team pool. Past it, [usage credits](/blog/claude-usage-credits/) carry on if an admin turned them on, with spend limits for the organization, a group or one member.
+- **On the Claude Console (API),** there's no seat allowance. Usage is billed per token to the organization, and an admin can set spend limits per workspace. Rate limits belong to the organization, so one developer can briefly use more than an even share while the others are idle. Anthropic's workspaces page says the automatically created Claude Code workspace is the only one that supports per-user monthly spend limits.
+
+A developer who sees "You've hit your session limit" or "You've hit your weekly limit" has reached a seat window. It covers all models, so switching with `/model` doesn't help.
 
 ## What counts toward Claude usage limits
 
@@ -127,66 +187,7 @@ Long chats cost more. With code execution on, Claude summarizes earlier messages
 
 The budget is shared across surfaces. Usage on claude.ai, Claude Code and Claude Desktop counts toward the same limit, and Anthropic's Claude Code plan page says IDE usage does too. On a Pro or Max plan, your terminal sessions and your chats come out of one allowance. Seeing where those tokens go is a different job from reading the limit bars; [checking Claude usage on a Mac](/blog/check-claude-usage-mac/) goes through the options.
 
-Claude Code also has limits for one model family. Its error reference lists "You've hit your Opus limit" and "You've hit your Sonnet limit", which apply only to requests to that family, so switching to a model outside it with `/model` keeps you working. The session and weekly limits are shared across all models, and switching doesn't help there.
-
-## Limits by plan
-
-Anthropic doesn't publish message counts. Its plan pages say which kinds of limit each plan has and, for some plans, give a multiple of Pro. The table holds only what those pages state; "not stated" means the page says nothing on that point.
-
-| Plan | Session (5-hour) limit | Weekly limit | How much, per Anthropic |
-|---|---|---|---|
-| Free | Yes, resets every five hours | Not stated | No number; varies with demand |
-| Pro | Yes | Yes, across all models | No number; more per session than Free |
-| Max | Yes | Yes, across all models, plus one for Fable | 5x Pro, every five hours and every week |
-| Ultra | None once verified; a temporary limit until then | Yes, across all models, plus one for Fable | 10x Pro, every week |
-| Team, Standard seat | Yes, a per-session allowance | Yes, across all models | 1.25x Pro's per-session allowance |
-| Team, Premium seat | Yes, a per-session allowance | Yes, across all models | 6.25x Pro's per-session allowance |
-
-Enterprise isn't in the table. Anthropic's usage page splits it in two: seat-based Enterprise plans can buy usage credits like other paid plans, and usage-based Enterprise plans are billed by consumption.
-
-### Claude Free plan limits
-
-Anthropic's getting-started page says the Free plan has a session-based usage limit that resets every five hours. It gives no message count, only that the number varies with demand, and it doesn't mention a weekly limit. The page adds that Anthropic may apply other kinds of limits to keep access fair, and that Claude tells you when you reach one. That is why the table says "not stated" for Free's weekly limit.
-
-### Claude Pro usage limits
-
-Anthropic's Pro page says Pro gives more usage per session than Free, and that the number of messages you can send varies with message length (attached files included), the length of the current conversation, and the model or feature you use. Pro has a five-hour limit and a weekly limit across all models. The page gives no message count, so a "Pro gets N messages" figure you see elsewhere isn't Anthropic's.
-
-### Claude Max usage limits
-
-Max is set as a multiple: five times Pro's usage every five hours and every week. It has a five-hour limit, a weekly limit across all models and a separate weekly limit for Fable.
-
-The names have changed. Anthropic's Ultra page says the Max 20x plan is now called Ultra, and existing Max 20x subscribers moved to it automatically with no price change. An older guide that talks about "Max 5x and Max 20x" means today's Max and Ultra. For prices, Fable and how to tell which plan your own usage needs, see [Claude Max vs Pro](/blog/claude-max-vs-pro/).
-
-### Ultra: no 5-hour limit once verified
-
-Ultra includes ten times Pro's usage every week. Verified accounts have no five-hour limit. Anthropic verifies Ultra accounts automatically, and until then a temporary limit applies. To check yours, open Settings ▸ Usage: no "Current session" bar means you're verified.
-
-### Claude Team: the 5-hour and weekly limits, per member
-
-On Team plans, limits are per member, not shared by the team. Anthropic's Claude Code costs page says each member draws on their own seat allowance, which resets on a rolling five-hour window and a weekly window, is shared with chat and Cowork, and is sized by seat tier, Standard or Premium. One person reaching their limit doesn't affect anyone else, and usage can't be moved between members, because each seat is for one named person. A Team seat and a personal plan on one email are two separate accounts with their own limits; [Claude team and personal account on one Mac](/blog/claude-team-and-personal-account/) shows how to keep them apart.
-
-### Claude Code limits per developer, on Team and the API
-
-Which Claude Code limit a developer meets depends on how they sign in. This is from Anthropic's Claude Code costs page, read again on 20 November 2026. {{live:/blog/claude-code-usage-limits/}}[Claude Code usage limits](/blog/claude-code-usage-limits/) goes through it plan by plan, with what happens at the limit.{{/live}}
-
-- **On a Team or Enterprise seat,** each member's Claude Code usage draws from their own seat allowance: the five-hour and weekly windows, shared with Claude chat and Cowork and sized by seat tier, Standard or Premium. It isn't a team pool. Past it, [usage credits](/blog/claude-usage-credits/) carry on if an admin turned them on, with spend limits for the organization, a group or one member.
-- **On the Claude Console (API),** there's no seat allowance. Usage is billed per token to the organization, and an admin can set spend limits per workspace. Rate limits belong to the organization, not to each developer, but Anthropic's workspaces page says the automatically created Claude Code workspace is the only one that supports per-user monthly spend limits.
-
-For the API case Anthropic gives rough token-per-minute and request-per-minute figures per user, by team size, to use when asking for higher organization limits:
-
-| Team size | Tokens per minute, per user | Requests per minute, per user |
-|---|---|---|
-| 1-5 users | 200k-300k | 5-7 |
-| 5-20 users | 100k-150k | 2.5-3.5 |
-| 20-50 users | 50k-75k | 1.25-1.75 |
-| 50-100 users | 25k-35k | 0.62-0.87 |
-| 100-500 users | 15k-20k | 0.37-0.47 |
-| 500+ users | 10k-15k | 0.25-0.35 |
-
-Anthropic says these limits apply to the whole organization, so one developer can briefly use more than an even share while the others are idle.
-
-A developer who sees "You've hit your session limit" or "You've hit your weekly limit" has reached a seat window. It covers all models, so switching with `/model` doesn't help.
+Claude Code can also stop you on one model family ("You've hit your Opus limit"), where switching models with `/model` keeps you working; the session and weekly limits are shared across all models, and switching doesn't help there.
 
 ## How to see your usage
 
@@ -204,7 +205,7 @@ Anthropic's help page gives two choices: wait for the reset, or upgrade. If you 
 
 ![Dashboard card with a full 5-hour Claude limit](/img/guides/card-limit-full.webp "In cl_audit, a full 5-hour limit shows how long until it's back, and at what time. Sample data.")
 
-Paid plans have a third. With usage credits enabled, your requests switch to pay-as-you-go pricing when you use up a limit, and your work continues. Anthropic says that usage is billed at standard API pricing rates, separately from your subscription, until you reach your monthly spend limit or your balance runs out. Session limits still reset every five hours and weekly limits once a week. You turn credits on in Settings ▸ Usage. {{live:/blog/claude-usage-credits/}}Some models, such as Fable on Pro, bill to credits from the first request; [usage credits explained](/blog/claude-usage-credits/) has the details.{{/live}} {{live:/blog/claude-spend-limit/}}A monthly spend limit caps what credits can bill, and [the Claude spend limit](/blog/claude-spend-limit/) explains the messages and how to raise it.{{/live}}
+Paid plans have a third. With usage credits enabled, your requests switch to pay-as-you-go pricing when you use up a limit, and your work continues. Anthropic says that usage is billed at standard API pricing rates, separately from your subscription, until you reach your monthly spend limit or your balance runs out. Session limits still reset every five hours and weekly limits once a week. You turn credits on in Settings ▸ Usage. Credits bought on or after 7 December 2026 expire 12 months after purchase. {{live:/blog/claude-usage-credits/}}Some models, such as Fable on Pro, bill to credits from the first request; [usage credits explained](/blog/claude-usage-credits/) has the details.{{/live}} {{live:/blog/claude-spend-limit/}}A monthly spend limit caps what credits can bill, and [the Claude spend limit](/blog/claude-spend-limit/) explains the messages and how to raise it.{{/live}}
 
 ### MTD spend: your usage credits this month
 
@@ -216,6 +217,6 @@ In Claude Code, the message says when to come back: "You've hit your session lim
 
 - If you reach your session limit while Claude Code is partway through a response, it may keep working briefly to finish the step in progress, and you'll see "Usage limit reached · wrapping up". That allowance is small and capped, counts toward your weekly limit, and is rolling out gradually, so your account may not have it yet.
 - In an interactive session signed in with a claude.ai subscription, Claude Code can wait in the open session and continue the interrupted task shortly after the reset. In the Desktop app's Code tab, the session-limit card has an "Auto-continue when limits reset" checkbox.
-- Now and then Anthropic gives eligible plans a limit reset, which puts your session or weekly limit back to full, or gives back weekly usage spent on Fable, when you choose to use it. That's not the same as a window's [reset time](/blog/claude-limit-reset-time/); weekly limits still reset on their usual day and time. The button is "Reset for free" in Settings ▸ Usage.
+- Now and then Anthropic gives eligible plans a limit reset, which puts your session or weekly limit back to full, or gives back weekly usage spent on Fable, when you choose to use it. That's not the same as a window's [reset time](/blog/claude-limit-reset-time/); weekly limits still reset on their usual day and time. The button is "Reset for free" in Settings ▸ Usage; it isn't available in Claude Code in the terminal or an IDE.
 
 If you'd rather not watch the clock, cl_audit can notify you at a level you choose and again when a profile is back (Notify when back), and while a limit is full its Dock icon turns into the countdown. [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) shows how, and the [cl_audit](/) page covers the rest of the app.
