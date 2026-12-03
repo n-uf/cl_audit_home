@@ -46,7 +46,7 @@ sources:
     checked: 2026-11-05
   - title: "What is a limit reset? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset"
-    checked: 2026-11-05
+    checked: 2026-12-03
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
     checked: 2026-12-03
@@ -139,10 +139,10 @@ Credits bought on or after 7 December 2026 expire. Anthropic's help page, checke
 
 ## How to buy more Claude usage
 
-On a paid plan, buying more usage means one of two things.
+On Pro, Max or Ultra, buying more usage means one of two things.
 
 - **Usage credits.** You buy them in Settings ▸ Usage with **Buy usage credits**, in the steps below, and auto-reload can top the balance up. They carry you past a full limit at standard API rates, up to the monthly spend limit you set.
-- **A bigger plan.** Anthropic's plan pages give Max five times Pro's usage every five hours and every week, and Ultra ten times Pro's every week, and its usage-limits page says a new plan's limits apply right away when you upgrade. [Claude Max vs Pro](/blog/claude-max-vs-pro/) compares them.
+- **A bigger plan.** It raises the included limits, and Anthropic's usage-limits page says a new plan's limits apply right away when you upgrade. [Claude Max vs Pro](/blog/claude-max-vs-pro/) compares the plans, and [credits vs a bigger plan](#claude-usage-credits-vs-plan-limits-and-vs-a-bigger-plan), below, weighs the two.
 
 Anthropic's pages describe no way to buy more of the plan's own 5-hour or weekly limit; credits run alongside it. A limit reset, which puts a limit back to full, is something Anthropic offers to eligible plans for free, not something you buy.
 

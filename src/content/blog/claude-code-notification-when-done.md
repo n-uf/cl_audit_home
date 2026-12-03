@@ -130,16 +130,14 @@ If you want both "needs permission" and "finished", put the two events side by s
 
 To get only the waiting-for-you pings, set the matcher instead of leaving it empty. Anthropic's reference shows a configuration with one matcher for `permission_prompt` and a different one for `idle_prompt`, each running its own command.
 
-## Waiting, permission, input needed or idle: which matcher
+## Which matcher for input needed or a finished background session?
 
-People search for these by what they see, not by event names. Here's how each one maps to Anthropic's hooks reference, read on 3 December 2026:
+Waiting for permission and idle are `permission_prompt` and `idle_prompt`, in the table above. Anthropic's hooks reference, read on 3 December 2026, has a few more `Notification` types for the other cases people search for:
 
-- **Waiting for permission.** The `Notification` matcher `permission_prompt` fires when Claude needs you to approve a tool use or a sandboxed command's network request, and the prompt has waited about six seconds. For a hook that runs the moment Claude is about to ask, use the `PermissionRequest` event instead.
-- **Input needed.** There's no event for a plain question in the chat. The notification types that come closest are `elicitation_dialog` and `elicitation_url_dialog`, when an MCP server opens a form or asks you to open a link and you haven't typed for about six seconds, and `agent_needs_input`, when a background session starts waiting on your input while agent view is open in a terminal.
-- **Idle.** `idle_prompt` fires when Claude finished responding about 60 seconds ago and you haven't typed since. It's the "done and waiting" case from the table above.
-- **A background session finished.** `agent_completed` fires when a background session finishes or fails, but only while agent view is open in a terminal.
+- **Input needed.** Anthropic's reference lists no Notification type for a plain question in the chat. The closest are `elicitation_dialog` and `elicitation_url_dialog`, when an MCP server opens a form or asks you to open a link and you haven't typed for about six seconds, and `agent_needs_input`, when a background session starts waiting on your input while agent view is open in a terminal.
+- **A background session finished.** `agent_completed` fires when a background session finishes or fails, again only while agent view is open in a terminal.
 
-Each goes in the `matcher` of a `Notification` hook, with the same `osascript` command as above and its own text.
+Each type goes in the `matcher` of a `Notification` hook, with the same `osascript` command as above and its own text.
 
 ## Why no notification appears
 
