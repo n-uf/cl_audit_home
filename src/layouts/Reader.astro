@@ -5,7 +5,7 @@
 import Desktop from "./Desktop.astro";
 import "../styles/reader.css";
 import { download, version, requires } from "../data/site";
-import ScheduledBadge from "../components/ScheduledBadge.astro";
+import ScheduledBadge from "site_kit/content/ScheduledBadge.astro";
 import ExtLink from "../components/ExtLink.astro";
 import { sections, pathOf, dateText, pageInfo, kindLabel, isLive, showDrafts, type Entry, type Section } from "../data/content";
 import { orgNode, webPage, article, breadcrumbs, faqPage } from "../data/schema";
@@ -44,7 +44,7 @@ const jsonLd = [
         <li aria-current="page">{d.h1}</li>
       </ol>
     </nav>
-    <p class="byline"><span class="kind">{kindLabel[d.kind]}</span> <span class="divider" aria-hidden="true"></span> Updated <time datetime={d.updated.toISOString().slice(0, 10)}>{dateText(d.updated)}</time> · by <ExtLink href="https://n-uf.com">n-uf</ExtLink>{scheduled && <><span class="divider" aria-hidden="true"></span><ScheduledBadge date={d.published} /></>}</p>
+    <p class="byline"><span class="kind">{kindLabel[d.kind]}</span> <span class="divider" aria-hidden="true"></span> Updated <time datetime={d.updated.toISOString().slice(0, 10)}>{dateText(d.updated)}</time> · by <ExtLink href="https://n-uf.com">n-uf</ExtLink>{scheduled && <><span class="divider" aria-hidden="true"></span><ScheduledBadge date={d.published} text={dateText(d.published)} /></>}</p>
 
     <div class="card takeaways">
       <h4>Key takeaways</h4>
