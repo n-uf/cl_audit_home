@@ -4,7 +4,7 @@ import { render } from "astro:content";
 import Desktop from "../../layouts/Desktop.astro";
 import Reader from "../../layouts/Reader.astro";
 import "../../styles/reader.css";
-import ScheduledBadge from "../../components/ScheduledBadge.astro";
+import ScheduledBadge from "site_kit/content/ScheduledBadge.astro";
 import { getPosts, pathOf, dateText, kindLabel, isLive, showDrafts } from "../../data/content";
 import { orgNode, webPage, breadcrumbs } from "../../data/schema";
 import { withActions } from "../../data/actions";
@@ -50,7 +50,7 @@ const jsonLd = [
             <h2><a href={pathOf("blog", e.id)}>{e.data.h1}</a></h2>
             <p>{e.data.description}</p>
             <span class="when">Updated {dateText(e.data.updated)}</span>
-            {showDrafts && !isLive(e) && <ScheduledBadge date={e.data.published} />}
+            {showDrafts && !isLive(e) && <ScheduledBadge date={e.data.published} text={dateText(e.data.published)} />}
           </div>
         ))}
       </div>
