@@ -31,7 +31,7 @@ sources:
     checked: 2026-11-30
   - title: "Hooks reference, Notification and Stop (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/hooks"
-    checked: 2026-11-30
+    checked: 2026-12-03
   - title: "Terminal configuration, Get a terminal bell or notification (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/terminal-config"
     checked: 2026-11-30
@@ -129,6 +129,17 @@ Anthropic's docs have no ready-made `Stop` notification. The block below is our 
 If you want both "needs permission" and "finished", put the two events side by side under `hooks`.
 
 To get only the waiting-for-you pings, set the matcher instead of leaving it empty. Anthropic's reference shows a configuration with one matcher for `permission_prompt` and a different one for `idle_prompt`, each running its own command.
+
+## Waiting, permission, input needed or idle: which matcher
+
+People search for these by what they see, not by event names. Here's how each one maps to Anthropic's hooks reference, read on 3 December 2026:
+
+- **Waiting for permission.** The `Notification` matcher `permission_prompt` fires when Claude needs you to approve a tool use or a sandboxed command's network request, and the prompt has waited about six seconds. For a hook that runs the moment Claude is about to ask, use the `PermissionRequest` event instead.
+- **Input needed.** There's no event for a plain question in the chat. The notification types that come closest are `elicitation_dialog` and `elicitation_url_dialog`, when an MCP server opens a form or asks you to open a link and you haven't typed for about six seconds, and `agent_needs_input`, when a background session starts waiting on your input while agent view is open in a terminal.
+- **Idle.** `idle_prompt` fires when Claude finished responding about 60 seconds ago and you haven't typed since. It's the "done and waiting" case from the table above.
+- **A background session finished.** `agent_completed` fires when a background session finishes or fails, but only while agent view is open in a terminal.
+
+Each goes in the `matcher` of a `Notification` hook, with the same `osascript` command as above and its own text.
 
 ## Why no notification appears
 
