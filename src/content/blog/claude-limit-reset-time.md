@@ -27,7 +27,7 @@ faq:
 sources:
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
-    checked: 2026-11-16
+    checked: 2026-12-03
   - title: "What is the Pro plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan"
     checked: 2026-11-02
@@ -114,7 +114,7 @@ Max and Ultra plans also have a separate weekly limit for Fable. Anthropic's pla
 
 ### The Claude Code weekly limit reset
 
-Claude Code has no weekly limit of its own: it draws on the same one as claude.ai and Claude Desktop, with the same reset time. When it stops you, the message names that time. Anthropic's error reference gives "You've hit your weekly limit · resets Mon 12:00am" as an example, and says Claude Code blocks further requests until then. The session and weekly limits are shared across all models, so switching with `/model` doesn't bring the week back. Run `/usage` to see your plan limits and when they reset.
+Claude Code has no weekly limit of its own: Anthropic's usage-limits page says claude.ai, Claude Code and Claude Desktop count toward the same limit, so the reset time is the same one. When Claude Code stops you, the message names it. Anthropic's error reference shows the format with "You've hit your weekly limit · resets Mon 12:00am"; that's an example of the message, not a day for everyone, since your time is assigned to your account. Claude Code blocks further requests until then, and the session and weekly limits are shared across all models, so switching models doesn't bring the week back. Run `/usage` to see your plan limits and when they reset.
 
 ## Can you reset the Claude weekly limit early?
 
