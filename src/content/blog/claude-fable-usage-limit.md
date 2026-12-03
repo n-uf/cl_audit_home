@@ -16,7 +16,7 @@ takeaways:
   - "Settings ▸ Usage shows your usage and next reset. A Fable limit reset, if Anthropic gave you one, gives back the weekly usage you spent on Fable."
 faq:
   - q: "What is the Claude Fable usage limit?"
-    a: "On Max, Ultra and premium Team seats, Anthropic says you can use up to 50% of your weekly usage limits on Fable models at no extra cost. Its Max and Ultra pages call this a separate weekly limit for Fable. On Pro and standard Team seats, Fable runs on usage credits instead."
+    a: "On Max, Ultra and premium Team seats, Anthropic says you can use up to 50% of your weekly usage limits on Fable models at no extra cost. Its Max and Ultra pages also list a separate weekly limit for Fable. On Pro and standard Team seats, Fable runs on usage credits instead."
   - q: "Is Fable included in Claude Max?"
     a: "Yes. Anthropic's pricing page says “Fable included, up to half your weekly limit” for Max. Fable draws from Max's regular weekly limits and uses them faster than other models. Past that half, you can continue on usage credits or switch model."
   - q: "Does Claude Pro include Fable?"
