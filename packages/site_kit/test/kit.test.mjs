@@ -145,3 +145,11 @@ test('same-as.sh passes on equal kits and names the differences', () => {
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+// House rule: no coloured stripe on an element's left edge (a quote gets a light background instead).
+test('the kit stylesheets draw no left accent stripe', () => {
+  const found = files(join(kit, 'look'))
+    .filter((f) => f.endsWith('.css'))
+    .flatMap((f) => readFileSync(f, 'utf8').split('\n').filter((l) => /border-left\s*:\s*[^;]*\b\d+px\s+solid\b/.test(l)).map((l) => `${f.slice(kit.length + 1)}: ${l.trim()}`));
+  assert.deepEqual(found, []);
+});

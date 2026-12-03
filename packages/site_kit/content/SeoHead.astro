@@ -8,6 +8,9 @@
 //   icons  the site's icon <link>s, placed after the theme colour and before the sitemap link
 //   head   the site's own head content, placed after the JSON-LD and before the analytics function and its note
 //
+// The JSON-LD is JSON.stringify with every `<` written as < (the same JSON to a parser), so no string in it can
+// close the script tag.
+//
 // The analytics function's script is written at the indentation the sites' pages have always had, because an inline
 // script's text goes into the page as it is.
 interface Props {
@@ -59,7 +62,7 @@ const robots = noindex ? "noindex" : robotsMeta;
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 
-{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, "\\u003c")} />)}
 <slot name="head" />
 {analyticsNote && <Fragment set:html={`<!-- ${analyticsNote} -->`} />}
 <script is:inline>
