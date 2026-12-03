@@ -1,0 +1,7 @@
+---
+// "Scheduled for 12 Nov 2026": marks a draft page in dev and in Vercel previews (never in production, where drafts aren't built).
+// `text` is the date as the site writes it (its own dateText(date)): the kit imports nothing from a site.
+interface Props { date: Date; text: string }
+const { date, text } = Astro.props;
+---
+<span class="sched">Scheduled for <time datetime={date.toISOString().slice(0, 10)}>{text}</time></span>
