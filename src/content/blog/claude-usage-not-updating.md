@@ -4,9 +4,9 @@ description: "Claude usage not updating, or not showing at all? Check the accoun
 h1: "Claude usage not updating or not showing? What to check"
 mainKeyword: "claude usage not updating"
 kind: how-to
-published: 2026-12-22
-updated: 2026-12-22
-draft: true
+published: 2026-12-03
+updated: 2026-12-03
+draft: false
 author: n-uf
 takeaways:
   - "When Claude usage seems stuck, first check you're looking at the right account: Claude Code keeps its own sign-in, and /status shows which one it uses."
@@ -112,7 +112,7 @@ With usage credits on, a full limit doesn't stop you: your requests switch to cr
 
 Credits can also be in use while your limits still have room. Anthropic's Fable page says that on Pro and on standard Team seats, Fable models aren't included in the plan's usage limits and run on usage credits instead, so working with Fable there doesn't move the plan's bars at all.
 
-Anthropic's error-messages page adds that the approaching-limit warning may still be showing at the moment your usage switches to credits. In Claude Code, `/usage` shows a usage-credits row while credits are on. {{live:/blog/claude-now-using-credits/}}More on [what “now using credits” means](/blog/claude-now-using-credits/).{{/live}}
+Anthropic's error-messages page adds that the approaching-limit warning may still be showing at the moment your usage switches to credits. In Claude Code, `/usage` shows a usage-credits row while credits are on. The messages you may see while credits are in use are listed in [our usage credits guide](/blog/claude-usage-credits/#messages-you-may-see).
 
 ## Claude usage still not updating?
 
