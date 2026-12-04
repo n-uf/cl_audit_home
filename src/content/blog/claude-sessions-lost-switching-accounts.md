@@ -6,7 +6,7 @@ h1: "Claude Code sessions lost switching accounts? They're likely still on disk"
 mainKeyword: "claude code sessions lost switching accounts"
 kind: how-to
 published: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-04
 author: n-uf
 takeaways:
   - "Claude Code keeps each session's transcript as a file under ~/.claude/projects, tied to a project folder. User reports say switching accounts in the Claude app leaves those files where they are."
@@ -61,6 +61,21 @@ sources:
     checked: 2026-11-07
     supports: "/status shows version, model, account and connectivity; /resume resumes a conversation by ID or name or opens the picker."
     quote: "Open the Settings interface on the Status tab, showing version, model, account, and connectivity."
+  - title: "Preserved thinking (Claude API Docs)"
+    url: "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking"
+    checked: 2026-12-04
+    supports: "Thinking blocks from Claude Fable 5.2, Claude Mythos 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5 work only in the account that produced them or a linked one; in any other account the API drops them with no error and Claude answers without that reasoning; on the Claude API the account is the organization; a move to another account works like a model switch, so keep sending the full history; dropped blocks are read again once back where they can be used; reasoning is lost permanently only if your code removes it."
+    quote: "work only in the account that produced them or a linked one"
+  - title: "Fix a thinking block bound to a different conversation, What dropping thinking costs (Claude API Docs)"
+    url: "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation"
+    checked: 2026-12-04
+    supports: "Claude can spend more output tokens working out reasoning it can no longer read; dropping the blocks invalidates the prompt cache from the first dropped block onward; thinking_dropped with organization_binding_mismatch means another account produced the block."
+    quote: "Claude can spend more output tokens working out reasoning it can no longer read."
+  - title: "Claude Code docs: Error reference, sign-in messages"
+    url: "https://code.claude.com/docs/en/errors"
+    checked: 2026-12-04
+    supports: "The error index lists 'This conversation ran under organization' and 'This conversation ran under more than one organization', pointing to the Log in to Claude Code section of the authentication docs."
+    quote: "This conversation ran under more than one organization"
   - title: "Anthropic Usage Policy"
     url: "https://www.anthropic.com/legal/aup"
     checked: 2026-11-07
@@ -189,6 +204,24 @@ A resumed session continues the conversation with its saved history. It runs on 
 Anthropic's docs warn that resuming the same session in two terminals mixes their messages into one transcript. If the Claude app still has that session open, close it there first, or add `--fork-session` to work on a copy.
 
 This won't put the session back in the sidebar. The reporter in #74662 says a resumed session never shows in the other account's list. Anthropic documents ways into Desktop for sessions started in a terminal: `/desktop` inside a CLI session, `claude --desktop --resume <session-id>` from the shell (Claude Code v2.1.285 or later), and `/resume` in Desktop's prompt box, which lists sessions you started from the CLI. The docs don't say how any of them treats a session that began in the Code tab under another account. Comments on #74662 disagree: one user found the link behind `claude --desktop --resume` brought sessions across, and another, with two accounts, found it worked for sessions started in a terminal but not for ones started in Desktop. We haven't tried it. {{live:/blog/move-claude-code-session-to-another-account/}}To get Code-tab sessions into the new account's sidebar, see [how to move a Claude Code session to another account](/blog/move-claude-code-session-to-another-account/).{{/live}}
+
+## Claude can't use thinking from another organization
+
+You may see this message when you resume a Claude Code session after switching to an account in a different organization. It says Claude's earlier thinking was written while you were signed in to another organization, that it isn't deleted, and that the next replies may be slower and use more tokens.
+
+**Why it appears.** Anthropic's page on preserved thinking says thinking from Claude Fable 5.2, Claude Mythos 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5 works only in the account that produced it or a linked one. On the Claude API, that account is your organization. In any other one, the API drops those blocks with no error, and Claude answers without that reasoning.
+
+**What it means.** The thinking is still in the session's history. The same page says a move to another account works like a model switch: blocks dropped for one request are read again once the conversation is back where they can be used, and reasoning is lost for good only if something removes it. The cost is on the current account. Anthropic's page on dropped thinking says Claude can spend more output tokens working out reasoning it can no longer read, and that dropping blocks throws away the prompt cache from the first dropped block on. That's the slower, costlier rereading the message warns about.
+
+**What to do.**
+
+- To keep the earlier reasoning, sign Claude Code in to an account in the session's original organization and resume the session there, as the message says.
+- To carry on where you are, just continue. Expect the next replies to take longer and to use more of your limits or credits while Claude rereads the session.
+- If you don't need the history, a new session in the current account starts clean. That's our suggestion, not Anthropic's.
+
+**How to avoid it.** Before you switch, check which account a session runs under: `/status` in Claude Code shows the account. Resume sessions under the account they started in, and finish the ones you care about before moving to another organization. Anthropic's error reference also lists related sign-in messages, such as "This conversation ran under more than one organization".
+
+In cl_audit, each profile is on one account at a time, and Settings ▸ the profile ▸ **Accounts** marks it IN USE, so you can see which account a profile's sessions run under before you switch. A cl_audit switch to an account in another organization moves the sidebar records, not the thinking's tie to the old organization, so we'd expect a moved session to show this message when you continue it there. That's our reading; we haven't tested it.
 
 ## What not to do
 
