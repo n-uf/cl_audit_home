@@ -6,7 +6,7 @@ mainKeyword: "claude spend limit"
 kind: what-is
 published: 2026-12-04
 updated: 2026-12-04
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "A Claude spend limit is a monthly cap on pay-as-you-go spending: usage credits on a paid plan, or API usage in the Claude Console. It doesn't change your plan's 5-hour or weekly limits."
