@@ -85,11 +85,11 @@ Everything below about Claude comes from Anthropic's own help and docs pages, mo
 
 ## Claude limits at a glance
 
-What each plan's page says, read on 4 December 2026. "Not stated" means the page says nothing on that point.
+What Anthropic's pages say, read on 4 December 2026. "Not stated" means they say nothing on that point.
 
 | Plan | 5-hour limit | Weekly limit | What counts | How to check |
 |---|---|---|---|---|
-| Free | Yes, resets every five hours | Not stated | Your chats; how many messages varies with demand | Settings ▸ Usage |
+| Free | Yes, resets every five hours | Not stated | Your chats; how many messages varies with demand | Not stated; Claude tells you when you reach the limit |
 | Pro | Yes | Yes, across all models | All models; Fable runs on usage credits instead | Settings ▸ Usage, or `/usage` in Claude Code |
 | Max | Yes, 5x Pro's | Yes, 5x Pro's, plus a separate weekly limit for Fable | All models, with Fable also on its own limit | Settings ▸ Usage, or `/usage` |
 | Ultra | None once verified; a temporary limit until then | Yes, 10x Pro's, plus a separate weekly limit for Fable | All models, with Fable also on its own limit | Settings ▸ Usage, or `/usage`; no Current session bar means you're verified |
