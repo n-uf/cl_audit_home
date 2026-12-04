@@ -186,7 +186,7 @@ After setup, the pieces you'd otherwise script yourself are in the app (see [you
 
 The page on multiple Claude accounts on one Mac covers the Claude app side, where each extra account gets its own Claude window. cl_audit is free and source-available; if you want to try it you can [download cl_audit](/install/). It needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile.
 
-cl_audit doesn't pool limits: each account's limits are its own, and it shows what each seat has used. It can switch a profile between your own accounts when you ask, and the switch is meant to move the Code sessions with it, after a backup. Whether someone may use more than one Claude account is set by Anthropic's terms.
+cl_audit doesn't pool limits: each account's [Claude usage limits](/blog/claude-usage-limits/) are its own, and it shows what each seat has used. It can switch a profile between your own accounts when you ask, and the switch is meant to move the Code sessions with it, after a backup. Whether someone may use more than one Claude account is set by Anthropic's terms.
 
 {{experimental: switch}}
 

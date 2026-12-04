@@ -138,7 +138,7 @@ Below: what Anthropic's help pages say is separate, why a personal plan and a Te
 
 Anthropic's help pages, read again on 20 November 2026, keep these four things apart.
 
-**Usage limits.** Anthropic's Team plan page says limits are per member, not applied to the team as a whole, so one member hitting their limit doesn't stop the others. Limits can't be transferred or shared between members, and each seat is for one named individual. A Pro plan has its own 5-hour limit and weekly limit. Anthropic's usage-limits page and its Pro plan page both say you can see your next reset time under Settings ▸ Usage.
+**Usage limits.** Anthropic's Team plan page says limits are per member, not applied to the team as a whole, so one member hitting their limit doesn't stop the others. Limits can't be transferred or shared between members, and each seat is for one named individual. A Pro plan has its own 5-hour limit and weekly limit; [Claude limits by plan](/blog/claude-usage-limits/#claude-limits-at-a-glance) puts a Team seat and Pro side by side. Anthropic's usage-limits page and its Pro plan page both say you can see your next reset time under Settings ▸ Usage.
 
 The usage-limits page also says claude.ai, Claude Code and the Claude app all count toward the same limit, the one of the account you're signed in to. Work done under the Team seat uses the Team seat's limits. Personal work uses the personal plan's.
 

@@ -140,7 +140,7 @@ A Claude spending cap is the same thing as the spend limit: the monthly ceiling 
 
 ## Spend limit or plan limit?
 
-They're different meters. A plan limit, the 5-hour or the weekly one, refills on a schedule ([when each one resets](/blog/claude-limit-reset-time/)). A spend limit is a monthly ceiling on credits, and Anthropic says a member who reaches theirs has credits paused until the end of the month. If your message names a plan reset time, waiting for it is a valid answer. If it only mentions a spend limit, raising the limit is the quick way back.
+They're different meters. A plan limit, the 5-hour or the weekly one of your [Claude usage limits](/blog/claude-usage-limits/), refills on a schedule ([when each one resets](/blog/claude-limit-reset-time/)). A spend limit is a monthly ceiling on credits, and Anthropic says a member who reaches theirs has credits paused until the end of the month. If your message names a plan reset time, waiting for it is a valid answer. If it only mentions a spend limit, raising the limit is the quick way back.
 
 If you're weighing a bigger plan against paying for credits, [Claude Max vs Pro](/blog/claude-max-vs-pro/) sets the plans side by side. Which costs less depends on how often you hit your limits and how far past them you go. Anthropic gives no rule for it.
 
