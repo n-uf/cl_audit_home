@@ -207,21 +207,21 @@ This won't put the session back in the sidebar. The reporter in #74662 says a re
 
 ## Claude can't use thinking from another organization
 
-You may see this message when you resume a Claude Code session after switching to an account in a different organization. It says Claude's earlier thinking was written while you were signed in to another organization, that it isn't deleted, and that the next replies may be slower and use more tokens.
+You may see this message when you resume a Claude Code session after switching to an account in a different organization. It says Claude's earlier thinking was written while you were signed in to another organization, that it isn't deleted, and that the next replies may be slower and use more tokens. We didn't find the message on Anthropic's pages. The explanation below comes from Anthropic's API docs on preserved thinking, which don't mention Claude Code, so matching the two is our reading.
 
-**Why it appears.** Anthropic's page on preserved thinking says thinking from Claude Fable 5.2, Claude Mythos 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5 works only in the account that produced it or a linked one. On the Claude API, that account is your organization. In any other one, the API drops those blocks with no error, and Claude answers without that reasoning.
+**Why it appears.** Anthropic's page on preserved thinking says thinking from Claude Fable 5.2, Claude Mythos 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5 works only in the account that produced it or a linked one. On the Claude API, that account is your organization. In any other account, the API drops those blocks with no error, and Claude answers without that reasoning.
 
-**What it means.** The thinking is still in the session's history. The same page says a move to another account works like a model switch: blocks dropped for one request are read again once the conversation is back where they can be used, and reasoning is lost for good only if something removes it. The cost is on the current account. Anthropic's page on dropped thinking says Claude can spend more output tokens working out reasoning it can no longer read, and that dropping blocks throws away the prompt cache from the first dropped block on. That's the slower, costlier rereading the message warns about.
+**What it means.** As the message says, the thinking isn't deleted; it's still in the session's history. The same page says a move to another account works like a model switch: blocks dropped for one request are read again once the conversation is back where they can be used, and reasoning is lost for good only if something removes it. Anthropic's page on dropped thinking says Claude can spend more output tokens working out reasoning it can no longer read, and that dropping blocks throws away the prompt cache from the first dropped block on. That's the slower, costlier rereading the message warns about.
 
 **What to do.**
 
 - To keep the earlier reasoning, sign Claude Code in to an account in the session's original organization and resume the session there, as the message says.
-- To carry on where you are, just continue. Expect the next replies to take longer and to use more of your limits or credits while Claude rereads the session.
+- To carry on where you are, just continue. Expect the next replies to take longer and to use more tokens while Claude rereads the session.
 - If you don't need the history, a new session in the current account starts clean. That's our suggestion, not Anthropic's.
 
-**How to avoid it.** Before you switch, check which account a session runs under: `/status` in Claude Code shows the account. Resume sessions under the account they started in, and finish the ones you care about before moving to another organization. Anthropic's error reference also lists related sign-in messages, such as "This conversation ran under more than one organization".
+**How to avoid it.** Before you switch, check which account you're on: `/status` in Claude Code shows the account. Anthropic's docs don't say how to see which organization a past session ran under, so our suggestion is to note it yourself, and to finish the sessions you care about before moving to another organization. Anthropic's error reference also lists two similar-looking messages, "This conversation ran under organization" and "This conversation ran under more than one organization".
 
-In cl_audit, each profile is on one account at a time, and Settings ▸ the profile ▸ **Accounts** marks it IN USE, so you can see which account a profile's sessions run under before you switch. A cl_audit switch to an account in another organization moves the sidebar records, not the thinking's tie to the old organization, so we'd expect a moved session to show this message when you continue it there. That's our reading; we haven't tested it.
+cl_audit, our free Mac app (independent, not affiliated with Anthropic), keeps a profile on one account at a time: Settings ▸ the profile ▸ **Accounts** marks the account the profile is on as IN USE. That tells you which account a profile signs in with now, not which one an older session was written under. Its account switch is experimental. It moves the sidebar records, not the thinking's tie to the old organization, so we'd expect a moved session to show this message when you continue it in an account in another organization. That's our reading; we haven't tested it.
 
 ## What not to do
 
