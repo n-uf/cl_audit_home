@@ -5,7 +5,7 @@ h1: "Claude usage limit reached? Which limit it is, and what you can do now"
 mainKeyword: "claude usage limit reached"
 kind: how-to
 published: 2026-11-03
-updated: 2026-12-01
+updated: 2026-12-04
 author: n-uf
 takeaways:
   - "Claude usage limit reached means you've used up your 5-hour session limit, your weekly limit or, on Max and Ultra, the separate weekly limit for Fable."
@@ -27,19 +27,22 @@ faq:
 sources:
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
-    checked: 2026-11-03
+    checked: 2026-12-04
+  - title: "Get started with Claude, Free plan limits (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/8114491-get-started-with-claude"
+    checked: 2026-12-04
   - title: "Usage limit best practices (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
     checked: 2026-11-03
   - title: "Troubleshoot Claude error messages (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages"
-    checked: 2026-11-03
+    checked: 2026-12-04
   - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
     checked: 2026-11-05
   - title: "Manage usage credits for Team and seat-based Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
-    checked: 2026-11-03
+    checked: 2026-12-04
   - title: "What is a limit reset? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17007452-what-is-a-limit-reset"
     checked: 2026-12-01
@@ -66,7 +69,7 @@ sources:
     checked: 2026-11-03
   - title: "Error reference, Usage limits (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/errors"
-    checked: 2026-11-03
+    checked: 2026-12-04
   - title: "Wait for a usage limit to reset (Claude Code Docs, Interactive mode)"
     url: "https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset"
     checked: 2026-11-03
@@ -75,7 +78,7 @@ sources:
     checked: 2026-11-03
   - title: "Manage costs effectively (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
-    checked: 2026-11-03
+    checked: 2026-12-04
   - title: "Models, usage, and limits in Claude Code (Claude Help Center)"
     url: "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code"
     checked: 2026-11-03
@@ -103,14 +106,13 @@ sources:
     checked: 2026-12-01
 related:
   - /blog/claude-limit-reset-time/
-  - /blog/claude-usage-limits/
   - /use-cases/claude-usage-limit-alerts/
   - /blog/claude-max-vs-pro/
 ---
 
 Claude usage limit reached means you've used up one of the allowances in your plan: the 5-hour session limit, the weekly limit or, on Max and Ultra, the separate weekly limit for Fable. Claude stops answering until the time shown in the message. Right now you have three options: wait for that time, turn on usage credits and keep going at pay-as-you-go rates (paid plans only), or use a limit reset if Anthropic has given you one. A bigger plan works too, but that decision can wait.
 
-Everything below about Claude comes from Anthropic's own help and docs pages, read on 3 November 2026 and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything below about Claude comes from Anthropic's own help and docs pages, read on 3 November 2026 (for the organization, spend, display and daily messages, on 4 December) and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Which limit did you hit?
 
@@ -159,7 +161,7 @@ cl_audit doesn't change any of this. It shows each profile's own limits, and doe
 
 ## Why did Claude hit the limit so fast?
 
-Anthropic's pages can't explain your particular case, but they do say what counts. There's no fixed message count. It depends on the length and complexity of your conversations, the model, the features you use and the effort level ([what counts toward Claude usage limits](/blog/claude-usage-limits/) has the longer version). The best-practices page adds message length, attachment size, tools such as web search, artifacts, and multi-step tasks like running code or browsing.
+Anthropic's pages can't explain your particular case, but they do say what counts. There's no fixed message count. It depends on the length and complexity of your conversations, the model, the features you use and the effort level. The best-practices page adds message length, attachment size, tools such as web search, artifacts, and multi-step tasks like running code or browsing.
 
 If the limit was reached too fast, even after one message, that message was probably carrying more than it looked like. The usual reasons, from Anthropic's pages:
 
@@ -178,9 +180,46 @@ With usage credits on, the "approaching your limit" warning can still be on scre
 
 In Claude Code, check which sign-in is active. Anthropic's help page says that if an `ANTHROPIC_API_KEY` environment variable is set, Claude Code uses that key instead of your subscription. The error reference says "Request rejected (429)" is a rate limit on an API key or cloud project, and suggests `/status` to confirm the credential.
 
-And if `/usage` says something like "rate limited until 3:14am", that's about Claude Code fetching your plan limits, not about your work. It can't refresh the figures until then.
-
 If you suspect the meter itself, there is a user report about that. A GitHub issue on Claude Code's repository, "[BUG] Instantly hitting usage limits with Max subscription", opened on 3 January 2026, describes a Max subscriber hitting limits after about two hours of continuous use, having never hit them in the three months before. On 3 November 2026 it was still open, with about 1,500 comments. It's one user's report, and Anthropic's pages neither confirm nor explain it.
+
+## You've hit your org's monthly usage limit
+
+This one isn't about your own 5-hour or weekly window. It's Claude Code's message for an organization-wide cap on a Team or Enterprise plan. Anthropic's error reference gives the usual form as "You've hit your org's monthly spend limit", followed by a link to raise it, and says that organizations with usage-based billing see "usage limit" in place of "spend limit". Either way, the organization's monthly cap on spending is used up, for everyone in it.
+
+What you can do:
+
+- If you manage billing, raise the limit in Organization settings ▸ Usage.
+- If you don't, ask an admin. In Claude Code, `/usage-credits` sends that request to your admins for you.
+- If the message also names a plan reset time, Anthropic's costs page says you can wait until then instead.
+
+Anthropic's Team credits page says the limits stay in place until the next billing period, or until someone adjusts them. The other wordings, such as an individual limit or a team's shared budget, are in [which Claude spend limit you hit](/blog/claude-spend-limit/#which-claude-spend-limit-did-you-hit).
+
+## Org spend limit reached
+
+Anthropic's pages don't use this exact wording. Two documented messages come close, and which one you have decides what to do:
+
+- "You've hit your org's monthly spend limit" is the organization-wide cap above. An admin raises it in Organization settings ▸ Usage, or you wait for the plan reset time if the message gives one.
+- "spend limit reached", in lower case, as in "spend limit reached · resets Dec 1", comes from a Claude apps gateway that your company runs. The cap belongs to whoever runs the gateway, not to your plan. With a date, the error reference says the cap resets at 00:00 UTC on that day. With no date, the cap is $0 or the gateway runs an older version, and only the gateway's operator can raise it.
+
+For any other wording, the error reference says the words before the `·` name the limit that blocked you, and the text after it says how to get that limit raised.
+
+## Your usage limits could not be displayed. Try again later.
+
+We didn't find this message on Anthropic's help pages or in the Claude Code docs, as read on 4 December 2026. Going by its wording, your usage figures failed to load, and it doesn't say you've reached a limit. That's our reading, not Anthropic's.
+
+- Reload Settings ▸ Usage after a few minutes. If Claude still answers your messages, no limit has stopped you.
+- In Claude Code, `/usage` shows the same plan limits. Anthropic's costs page says that when that request fails, most often because the usage endpoint is rate limited, `/usage` shows the bars it loaded in the past 60 minutes with a "Showing last-known usage" note, and `r` retries. A message such as "rate limited until 3:14am" means Claude Code can't fetch the figures again until then, not that your work is limited.
+- If other Claude pages fail too, check status.claude.com for an incident.
+
+## Claude daily limit reached
+
+Claude has no daily limit. Anthropic's usage-limits page and plan pages describe a 5-hour session limit and a weekly limit, and none of them names a daily one; they add only that Anthropic may also apply weekly and monthly caps. "Claude daily limit reached" isn't a message on Anthropic's pages either. The Free plan has a session-based limit that resets every five hours, per Anthropic's getting-started page, not a daily count.
+
+If you were stopped until later in the day, we'd check these, in this order:
+
+- The 5-hour limit. It can feel like a daily one when it runs out in the afternoon, but the message gives the reset time, five hours after the first message of that window.
+- The weekly limit, if the reset is days away.
+- A Claude apps gateway at work. Anthropic's error reference says that between v2.1.225 and v2.1.319 of the gateway server, its message named the cap's period, as in "spend limit reached (daily; resets 2026-08-09 00:00 UTC)". That daily cap is set by whoever runs the gateway, not by your Claude plan.
 
 ## Next time, see it coming
 
