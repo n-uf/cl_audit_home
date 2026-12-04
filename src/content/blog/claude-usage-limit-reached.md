@@ -112,7 +112,7 @@ related:
 
 Claude usage limit reached means you've used up one of the allowances in your plan: the 5-hour session limit, the weekly limit or, on Max and Ultra, the separate weekly limit for Fable. Claude stops answering until the time shown in the message. Right now you have three options: wait for that time, turn on usage credits and keep going at pay-as-you-go rates (paid plans only), or use a limit reset if Anthropic has given you one. A bigger plan works too, but that decision can wait.
 
-Everything below about Claude comes from Anthropic's own help and docs pages, read on 3 November 2026 (for the organization, spend, display and daily messages, on 4 December) and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything below about Claude comes from Anthropic's own help and docs pages, read on 3 November 2026, and again on 4 December 2026 for the organization, spend, display and daily-limit messages, and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Which limit did you hit?
 
@@ -184,7 +184,7 @@ If you suspect the meter itself, there is a user report about that. A GitHub iss
 
 ## You've hit your org's monthly usage limit
 
-This one isn't about your own 5-hour or weekly window. It's Claude Code's message for an organization-wide cap on a Team or Enterprise plan. Anthropic's error reference gives the usual form as "You've hit your org's monthly spend limit", followed by a link to raise it, and says that organizations with usage-based billing see "usage limit" in place of "spend limit". Either way, the organization's monthly cap on spending is used up, for everyone in it.
+This one isn't about your own 5-hour or weekly window. It's Claude Code's message for an organization-wide cap on a Team or Enterprise plan. Anthropic's error reference gives the usual form as "You've hit your org's monthly spend limit", followed by a link to raise it, and says that organizations with usage-based billing see "usage limit" in place of "spend limit". Anthropic's pages don't print "org's monthly usage limit" word for word, so we read it as that variant. In both wordings, the organization's monthly cap on spending has been reached.
 
 What you can do:
 
@@ -192,7 +192,7 @@ What you can do:
 - If you don't, ask an admin. In Claude Code, `/usage-credits` sends that request to your admins for you.
 - If the message also names a plan reset time, Anthropic's costs page says you can wait until then instead.
 
-Anthropic's Team credits page says the limits stay in place until the next billing period, or until someone adjusts them. The other wordings, such as an individual limit or a team's shared budget, are in [which Claude spend limit you hit](/blog/claude-spend-limit/#which-claude-spend-limit-did-you-hit).
+Anthropic's Team credits page says that once a spend limit is reached, use stays paused until the next billing period, or until the limit is adjusted. The other wordings, such as an individual limit or a team's shared budget, are in [which Claude spend limit you hit](/blog/claude-spend-limit/#which-claude-spend-limit-did-you-hit).
 
 ## Org spend limit reached
 
@@ -207,13 +207,13 @@ For any other wording, the error reference says the words before the `·` name t
 
 We didn't find this message on Anthropic's help pages or in the Claude Code docs, as read on 4 December 2026. Going by its wording, your usage figures failed to load, and it doesn't say you've reached a limit. That's our reading, not Anthropic's.
 
-- Reload Settings ▸ Usage after a few minutes. If Claude still answers your messages, no limit has stopped you.
+- Our suggestion: reload Settings ▸ Usage after a few minutes. If Claude still answers your messages, no limit has stopped you.
 - In Claude Code, `/usage` shows the same plan limits. Anthropic's costs page says that when that request fails, most often because the usage endpoint is rate limited, `/usage` shows the bars it loaded in the past 60 minutes with a "Showing last-known usage" note, and `r` retries. A message such as "rate limited until 3:14am" means Claude Code can't fetch the figures again until then, not that your work is limited.
 - If other Claude pages fail too, check status.claude.com for an incident.
 
 ## Claude daily limit reached
 
-Claude has no daily limit. Anthropic's usage-limits page and plan pages describe a 5-hour session limit and a weekly limit, and none of them names a daily one; they add only that Anthropic may also apply weekly and monthly caps. "Claude daily limit reached" isn't a message on Anthropic's pages either. The Free plan has a session-based limit that resets every five hours, per Anthropic's getting-started page, not a daily count.
+Anthropic's pages describe no daily limit. Its usage-limits page and plan pages describe a 5-hour session limit and a weekly limit, and none of them names a daily one; they add only that Anthropic may also apply weekly and monthly caps. "Claude daily limit reached" isn't a message on Anthropic's pages either. The Free plan has a session-based limit that resets every five hours, per Anthropic's getting-started page, not a daily count.
 
 If you were stopped until later in the day, we'd check these, in this order:
 
