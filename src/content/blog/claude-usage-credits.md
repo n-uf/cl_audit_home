@@ -102,7 +102,7 @@ related:
 
 Claude usage credits are a pay-as-you-go balance on a paid Claude plan. When you use up a limit your plan includes, or pick a model your plan only pays for through credits, your requests are billed to that balance at standard API rates instead of being refused. The charges come apart from your subscription. On Pro, Max and Ultra you turn credits on in Settings ▸ Usage, or with `/usage-credits` in Claude Code, and you can cap them with a monthly spend limit. On Team and Enterprise an Owner turns them on.
 
-Everything about Claude below comes from Anthropic's help and docs pages, read on 5 November 2026 (buying, expiry and the Team steps again on 30 November) and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything about Claude below comes from Anthropic's help and docs pages, read on 5 November 2026 (buying, expiry and the Team steps again on 30 November, and the credits, Fable and Claude Code pages again on 4 December) and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Is Claude extra usage the same as usage credits?
 
@@ -127,15 +127,15 @@ Your limits keep their schedule. Anthropic says session limits still reset every
 
 ## Why was I charged for extra usage?
 
-A charge for usage credits (the older name is extra usage) comes from one of a few things, and only the first needs a full limit:
+A charge for usage credits (extra usage, as Anthropic's commands page shows they used to be called) comes from one of a few things, and only the first needs a full limit:
 
 - **A limit was full and credits were on.** Your requests switched to credits at standard API rates and kept going, up to your monthly spend limit.
 - **Fable on Pro or a standard Team seat.** Fable isn't part of those plans' limits, so it bills to credits from the first request, even with your bars nearly empty.
-- **1M context in Claude Code.** Anthropic calls this an entitlement check, not a used-up allowance: Sonnet 4.6 with 1M context needs usage credits on every plan, and Opus 4.6 with 1M context on Pro. It applies even while your session and weekly limits have room.
-- **Scripts and background runs.** In non-interactive mode (`claude -p`), Claude Code never asks before billing a Fable request to credits.
+- **1M context in Claude Code.** With credits on, these bill to them: Sonnet 4.6 with 1M context on every subscription plan, and Opus 4.6 with 1M context on Pro. Anthropic calls it an entitlement check, not a used-up allowance, so it applies even while your session and weekly limits have room.
+- **Scripts.** In non-interactive mode (`claude -p`), and in Agent SDK apps that don't show Claude Code's prompt, a Fable request that would bill to credits is billed without asking.
 - **Auto-reload.** If it's on, a purchase is made automatically whenever your balance falls below the threshold you set.
 
-Where to check: Settings ▸ Usage shows your balance, this month's usage credit costs and your past use, and Anthropic says credits appear on your bill as additional charges, separate from the subscription. In Claude Code, `/usage` shows a usage-credits row with this month's spend while credits are on; the session cost figure in `/usage` is an estimate for API users and not what you're billed. On Team and Enterprise, admins see each member's spend in the MTD Spend column.
+Where to check: Anthropic's Claude Code costs page says Settings ▸ Usage, which `/usage-credits` opens, is where you check your credit balance, this month's spend and your monthly spend limit. Its help page adds that you can monitor month-to-date costs and past use there, and that credits appear on your bill as additional charges, separate from the subscription. In Claude Code, `/usage` shows a usage-credits row with this month's spend while credits are on; Anthropic's costs page says the session cost figure in `/usage` is an estimate for API users and not relevant for billing. On Team and Enterprise, admins see each member's spend in the MTD Spend column.
 
 To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and [what resets it](/blog/claude-spend-limit/#claude-spending-cap-reached-what-resets-it), is in our spend limit article.
 
