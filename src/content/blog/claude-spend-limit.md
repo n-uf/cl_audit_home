@@ -64,7 +64,7 @@ related:
 
 A Claude spend limit is a monthly cap on money, not on messages. On a paid plan it caps the usage credits that pay for requests after a plan limit is full. For an organization it can be set for everyone, a seat tier or one member, and in the Claude Console it caps API usage. Which one stopped you is in the message: the plain "You've hit your monthly spend limit" is your own cap on Pro, Max or Ultra, and the others are set by an admin, whoever runs your gateway, or your API usage tier.
 
-Everything about Claude below comes from Anthropic's help and docs pages, read on 16 November 2026 (the credits pages and the error reference again on 4 December) and listed at the end. Where those pages give no figure, we don't give one either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything about Claude below comes from Anthropic's help and docs pages, read on 16 November 2026 (the credits pages, the error reference and the costs page again on 4 December) and listed at the end. Where those pages give no figure, we don't give one either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Which Claude spend limit did you hit?
 
@@ -134,8 +134,8 @@ Workspaces carry their own limits. Anthropic's workspaces page says you can't se
 
 A Claude spending cap is the same thing as the spend limit: the monthly ceiling on usage credits. When it's reached, any of these brings you back:
 
-- **Raising or removing it.** This works at once. On Pro, Max and Ultra, change it in Settings ▸ Usage or with `/usage-credits`; on Team and Enterprise, someone who manages billing changes it in Organization settings ▸ Usage.
-- **A new month.** The cap is monthly. For members of Team and seat-based Enterprise plans, Anthropic's help page says credits pause until the end of the month. For Pro, Max and Ultra, the pages we read say only that the limit is monthly, not the day it starts over. On the API, the tier cap pauses usage until 00:00 UTC on the first of the next month, as above.
+- **Raising or removing it.** On Pro, Max and Ultra, change it in Settings ▸ Usage or with `/usage-credits`. On Team and Enterprise, an Owner or Primary Owner changes it in Organization settings ▸ Usage, so ask an admin. Anthropic says an organization-wide change goes into effect immediately; for Pro, Max and Ultra the pages we read don't say how fast.
+- **A new month.** The cap is monthly. For members of Team and seat-based Enterprise plans, Anthropic's help page says credits pause until the end of the month (its FAQ says until the next billing period). For Pro, Max and Ultra, the pages we read say only that the limit is monthly, not the day it starts over. On the API, the tier cap pauses usage until 00:00 UTC on the first of the next month, as above.
 - **Your plan's window coming back.** When it's a 5-hour or weekly window that ran out, Claude Code's error reference says the message also gives that window's reset time, and you can wait for it instead. `/usage` shows each window and when it resets.
 
 ## Spend limit or plan limit?
