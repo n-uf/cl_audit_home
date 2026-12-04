@@ -5,7 +5,7 @@ h1: "Claude usage credits explained: when they start and what they cost"
 mainKeyword: "claude usage credits"
 kind: what-is
 published: 2026-11-10
-updated: 2026-12-03
+updated: 2026-12-04
 draft: false
 author: n-uf
 takeaways:
@@ -28,10 +28,10 @@ faq:
 sources:
   - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
-    checked: 2026-12-03
+    checked: 2026-12-04
   - title: "Manage usage credits for Team and seat-based Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
-    checked: 2026-11-30
+    checked: 2026-12-04
   - title: "View usage analytics for Team and Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans"
     checked: 2026-11-20
@@ -40,7 +40,7 @@ sources:
     checked: 2026-12-03
   - title: "Claude Fable models on your plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
-    checked: 2026-11-05
+    checked: 2026-12-04
   - title: "Use Claude Code with your Pro, Max, or Ultra plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
     checked: 2026-11-05
@@ -61,7 +61,7 @@ sources:
     checked: 2026-11-05
   - title: "Manage costs effectively: add usage credits to your subscription (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
-    checked: 2026-11-30
+    checked: 2026-12-04
   - title: "Commands (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/commands"
     checked: 2026-11-05
@@ -70,10 +70,10 @@ sources:
     checked: 2026-11-05
   - title: "Error reference: usage limits (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/errors"
-    checked: 2026-11-05
+    checked: 2026-12-04
   - title: "Model configuration: Fable and usage credits, extended context (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/model-config"
-    checked: 2026-12-03
+    checked: 2026-12-04
   - title: "Claude pricing (claude.com)"
     url: "https://claude.com/pricing"
     checked: 2026-12-03
@@ -124,6 +124,20 @@ Fable is the main example. On Pro, and on standard seats on Team and seat-based 
 Claude Code has a few more. Sonnet 4.6 with 1M context requires usage credits on every subscription plan, Max and Ultra included, and Opus 4.6 with 1M context requires them on Pro. Newer models, Sonnet 5 and later and Opus 4.7 and later among them, run with the 1M window by default and have no `[1m]` variant to pick. `/ultrareview` includes three free runs on Pro, Max and Ultra, then needs credits.
 
 Your limits keep their schedule. Anthropic says session limits still reset every five hours and weekly limits once a week, credits or not ([when each one resets](/blog/claude-limit-reset-time/)). [How the 5-hour and weekly limits work](/blog/claude-usage-limits/) is a separate article.
+
+## Why was I charged for extra usage?
+
+A charge for usage credits (the older name is extra usage) comes from one of a few things, and only the first needs a full limit:
+
+- **A limit was full and credits were on.** Your requests switched to credits at standard API rates and kept going, up to your monthly spend limit.
+- **Fable on Pro or a standard Team seat.** Fable isn't part of those plans' limits, so it bills to credits from the first request, even with your bars nearly empty.
+- **1M context in Claude Code.** Anthropic calls this an entitlement check, not a used-up allowance: Sonnet 4.6 with 1M context needs usage credits on every plan, and Opus 4.6 with 1M context on Pro. It applies even while your session and weekly limits have room.
+- **Scripts and background runs.** In non-interactive mode (`claude -p`), Claude Code never asks before billing a Fable request to credits.
+- **Auto-reload.** If it's on, a purchase is made automatically whenever your balance falls below the threshold you set.
+
+Where to check: Settings ▸ Usage shows your balance, this month's usage credit costs and your past use, and Anthropic says credits appear on your bill as additional charges, separate from the subscription. In Claude Code, `/usage` shows a usage-credits row with this month's spend while credits are on; the session cost figure in `/usage` is an estimate for API users and not what you're billed. On Team and Enterprise, admins see each member's spend in the MTD Spend column.
+
+To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and what resets it, is in [the Claude spend limit](/blog/claude-spend-limit/).
 
 ## What Claude usage credits cost
 
