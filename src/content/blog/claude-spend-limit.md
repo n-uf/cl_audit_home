@@ -28,16 +28,16 @@ faq:
 sources:
   - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
-    checked: 2026-11-30
+    checked: 2026-12-04
   - title: "Manage usage credits for Team and seat-based Enterprise plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans"
-    checked: 2026-11-30
+    checked: 2026-12-04
   - title: "Error reference, You've hit your monthly spend limit (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/errors"
-    checked: 2026-11-16
+    checked: 2026-12-04
   - title: "Manage costs effectively, usage credits and spend (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
-    checked: 2026-11-30
+    checked: 2026-12-04
   - title: "Rate limits, Spend limits (Claude API Docs)"
     url: "https://platform.claude.com/docs/en/api/rate-limits"
     checked: 2026-11-16
@@ -64,7 +64,7 @@ related:
 
 A Claude spend limit is a monthly cap on money, not on messages. On a paid plan it caps the usage credits that pay for requests after a plan limit is full. For an organization it can be set for everyone, a seat tier or one member, and in the Claude Console it caps API usage. Which one stopped you is in the message: the plain "You've hit your monthly spend limit" is your own cap on Pro, Max or Ultra, and the others are set by an admin, whoever runs your gateway, or your API usage tier.
 
-Everything about Claude below comes from Anthropic's help and docs pages, read on 16 November 2026 and listed at the end. Where those pages give no figure, we don't give one either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything about Claude below comes from Anthropic's help and docs pages, read on 16 November 2026 (the credits pages and the error reference again on 4 December) and listed at the end. Where those pages give no figure, we don't give one either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Which Claude spend limit did you hit?
 
@@ -129,6 +129,14 @@ Custom-tier organizations have no cap, with limits arranged through their accoun
 You can set a limit of your own below the cap: go to Spend limits in the Console, click **Adjust limit** or **Set limit** next to the monthly spend limit, and enter a value that doesn't exceed your tier's cap. When usage reaches a limit you set, requests return HTTP 400 with an `invalid_request_error` whose message starts "You have reached your specified API usage limits", or "…workspace API usage limits" for a workspace's limit, and says when access resumes. Raising or removing the limit restores access sooner.
 
 Workspaces carry their own limits. Anthropic's workspaces page says you can't set spend limits on the default workspace, and its rate-limits page adds that Claude Code requests over the Claude Code workspace's limit are checked separately and can come back as a 429 with a `retry-after` header.
+
+## Claude spending cap reached: what resets it?
+
+A Claude spending cap is the same thing as the spend limit: the monthly ceiling on usage credits. When it's reached, any of these brings you back:
+
+- **Raising or removing it.** This works at once. On Pro, Max and Ultra, change it in Settings ▸ Usage or with `/usage-credits`; on Team and Enterprise, someone who manages billing changes it in Organization settings ▸ Usage.
+- **A new month.** The cap is monthly. For members of Team and seat-based Enterprise plans, Anthropic's help page says credits pause until the end of the month. For Pro, Max and Ultra, the pages we read say only that the limit is monthly, not the day it starts over. On the API, the tier cap pauses usage until 00:00 UTC on the first of the next month, as above.
+- **Your plan's window coming back.** When it's a 5-hour or weekly window that ran out, Claude Code's error reference says the message also gives that window's reset time, and you can wait for it instead. `/usage` shows each window and when it resets.
 
 ## Spend limit or plan limit?
 
