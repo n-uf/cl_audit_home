@@ -137,7 +137,7 @@ A charge for usage credits (the older name is extra usage) comes from one of a f
 
 Where to check: Settings ▸ Usage shows your balance, this month's usage credit costs and your past use, and Anthropic says credits appear on your bill as additional charges, separate from the subscription. In Claude Code, `/usage` shows a usage-credits row with this month's spend while credits are on; the session cost figure in `/usage` is an estimate for API users and not what you're billed. On Team and Enterprise, admins see each member's spend in the MTD Spend column.
 
-To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and what resets it, is in [the Claude spend limit](/blog/claude-spend-limit/).
+To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and [what resets it](/blog/claude-spend-limit/#claude-spending-cap-reached-what-resets-it), is in our spend limit article.
 
 ## What Claude usage credits cost
 
