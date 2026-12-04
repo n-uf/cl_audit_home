@@ -119,9 +119,9 @@ The limits can also change. The help page says Anthropic may adjust usage limits
 
 Peak hours: we found no peak-hour times on Anthropic's pages. Its Pro page promises "Priority access to Claude during high-traffic periods" and says additional usage limits may apply to manage capacity. The 6 May change covers Claude Code only.
 
-## Claude session limit: how long does it last?
+## The 5-hour limit: how long it lasts and when it resets
 
-The Claude session limit is the 5-hour limit: how much you can use Claude within a five-hour period. In Anthropic's words, the period starts when you send your first message, and your limit resets in full five hours later. So a session lasts five hours on the clock from your first message, however much or little you use in it. Reach the limit sooner and you can use Claude again once it resets.
+The 5-hour limit, also called the session limit, is how much you can use Claude within a five-hour period. In Anthropic's words, the period starts when you send your first message, and your limit resets in full five hours later. So a session lasts five hours on the clock from your first message, however much or little you use in it. Reach the limit sooner and you can use Claude again once it resets.
 
 Say your first message goes out at 09:10. The window ends at 14:10. Use most of it by 11:00 and you wait until 14:10; use a little and you have room the whole time. (The times are our example, not Anthropic's.)
 
@@ -129,7 +129,7 @@ Settings ▸ Usage shows it under "Current session", with the time remaining.
 
 Verified Ultra accounts don't have a five-hour limit at all. More on that under the plans.
 
-For how to read the exact reset time, see [when Claude limits reset](/blog/claude-limit-reset-time/). {{live:/blog/claude-session-limit/}}The session limit also has an article of its own: [the Claude session limit](/blog/claude-session-limit/), and how it differs from the weekly one.{{/live}}
+For how to read the exact reset time, see [when Claude limits reset](/blog/claude-limit-reset-time/). {{live:/blog/claude-session-limit/}}The session limit also has an article of its own, on how it differs from the weekly one: [Claude session limit](/blog/claude-session-limit/).{{/live}}
 
 ## The weekly limit
 
