@@ -19,7 +19,7 @@ faq:
   - q: "What is the Claude weekly limit?"
     a: "It's a second cap that applies across all models and resets once a week, at a fixed time assigned to your account. Max and Ultra also have a separate weekly limit for Fable: up to half of the weekly limit can go on Fable models. Settings ▸ Usage shows your next reset time, and starting late in the week doesn't move it."
   - q: "Is there a daily Claude limit?"
-    a: "No. Anthropic's usage-limits page and plan pages describe a 5-hour session limit and a weekly limit, and none of them mentions a daily one. The usage-limits page adds that Anthropic may also apply weekly or monthly caps, and usage credits have a monthly spend limit of their own. Settings ▸ Usage shows your current session and next weekly reset."
+    a: "Anthropic's pages describe none. Its usage-limits page and plan pages describe a 5-hour session limit and a weekly limit, and none of them mentions a daily one. The usage-limits page adds that Anthropic may also apply weekly or monthly caps, and usage credits have a monthly spend limit of their own. Settings ▸ Usage shows your current session and next weekly reset."
   - q: "Did Anthropic double Claude's limits?"
     a: "For Claude Code, yes. On 6 May 2026 Anthropic doubled Claude Code's five-hour limits for Pro, Max, Team and seat-based Enterprise plans, and removed the peak-hours limit reduction on Claude Code for Pro and Max. The announcement covers the five-hour limit in Claude Code only: it says nothing about weekly limits or about chats on claude.ai and in Claude Desktop, and it gives no end date."
   - q: "Is the Claude Code limit per developer or shared by the team?"

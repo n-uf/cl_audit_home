@@ -112,7 +112,7 @@ related:
 
 Claude usage limit reached means you've used up one of the allowances in your plan: the 5-hour session limit, the weekly limit or, on Max and Ultra, the separate weekly limit for Fable. Claude stops answering until the time shown in the message. Right now you have three options: wait for that time, turn on usage credits and keep going at pay-as-you-go rates (paid plans only), or use a limit reset if Anthropic has given you one. A bigger plan works too, but that decision can wait.
 
-Everything below about Claude comes from Anthropic's own help and docs pages, read on 3 November 2026, and again on 4 December 2026 for the organization, spend, display and daily-limit messages, and listed at the end. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
+Everything below about Claude comes from Anthropic's own help and docs pages, read on 3 November 2026 and listed at the end; the organization, spend, display and daily-limit messages were read again on 4 December 2026. Where they give no number, we don't either. cl_audit is an independent tool, not affiliated with Anthropic.
 
 ## Which limit did you hit?
 
