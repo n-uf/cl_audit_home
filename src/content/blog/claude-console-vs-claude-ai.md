@@ -6,7 +6,7 @@ mainKeyword: "claude console vs claude ai"
 kind: comparison
 published: 2026-12-05
 updated: 2026-12-05
-draft: true
+draft: false
 actions: false
 author: n-uf
 takeaways:
