@@ -6,7 +6,7 @@ mainKeyword: "claude code notification when done"
 kind: how-to
 published: 2026-12-06
 updated: 2026-12-06
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "Add a Notification hook with an osascript command to ~/.claude/settings.json and macOS shows a banner when Claude Code is waiting for you. Anthropic's hooks guide has the exact JSON."
