@@ -24,7 +24,7 @@ faq:
   - q: "Is there a built-in way to keep two computers in step?"
     a: "Not for the whole setup, in Anthropic's pages we read; only skills and plugins tied to your claude.ai account follow you. A user asked for one on Claude Code's issue tracker (#36693, closed as not planned on 30 April 2026), a user report, not Anthropic's statement. The usual workaround: a private git repository of files you wrote."
   - q: "Does Move to another Mac in cl_audit carry my sign-in?"
-    a: "No. cl_audit's README says sign-ins never travel and cl_audit never reads the Keychain. You sign in to each account again on the new Mac with Sign in with another account…, and scheduled tasks arrive paused. Your code doesn't travel: clone it before or after the import, and since 26.11.12 you can pick its folder for moved sessions."
+    a: "No. cl_audit's README says sign-ins never travel and an import never reads the Keychain. You sign in to each account again with Sign in with another account…, and scheduled tasks arrive paused. Your code doesn't travel: clone it before or after the import, and since 26.11.12 you can pick a folder for any moved session whose folder is missing."
 sources:
   - title: "Claude Code docs: Explore the .claude directory"
     url: "https://code.claude.com/docs/en/claude-directory"

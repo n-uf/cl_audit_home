@@ -24,7 +24,7 @@ faq:
   - q: "Why doesn't claude --resume show the sessions I copied?"
     a: "Most often the folder name doesn't match: the picker starts with the sessions of the directory you're in, and a different project path gives a different folder name. Check ls ~/.claude/projects, press Ctrl+A in the picker to list every project on the Mac, or resume by session ID from any directory."
   - q: "Does Claude Code have a built-in export and import for sessions?"
-    a: "No. Anthropic's docs describe only /export and the session files, no built-in transfer. Users asked on Claude Code's issue tracker: #73639 was still open on 8 November 2026, #18645 closed as a duplicate. cl_audit, an independent Mac app, has Export, Import and Move to another Mac with Claude Code's setup, all experimental and can lose data."
+    a: "No. Anthropic's docs describe only /export and the session files, no built-in transfer. Users asked on Claude Code's issue tracker: #73639 was still open on 8 November 2026, #18645 closed as a duplicate. cl_audit, an independent Mac app, has Export, Import and Move to another Mac with Claude Code's setup; all three are experimental and can lose data."
 sources:
   - title: "Claude Code docs: Manage sessions (export and locate session data)"
     url: "https://code.claude.com/docs/en/sessions#export-and-locate-session-data"
