@@ -16,7 +16,7 @@ takeaways:
   - "Settings ▸ Usage in Claude, /usage in Claude Code and the desktop app's usage ring all read the same plan usage."
 faq:
   - q: "Why is my Claude usage not updating?"
-    a: "Check the account first: Claude Code has its own sign-in, and if it's on a different account than the Claude app, the two show different usage. Then check for an ANTHROPIC_API_KEY, which makes Claude Code bill the API instead of your plan. A custom status line can also look stuck, because it updates on events and can go quiet while a session is idle."
+    a: "Check the account: Claude Code has its own sign-in, and on a different account than the Claude app it shows different usage. Then look for an ANTHROPIC_API_KEY, which makes Claude Code bill the API instead of your plan. A custom status line can look stuck: it updates on events and may go quiet in an idle session."
   - q: "Why is my Claude Code usage not showing in /usage?"
     a: "For subscribers, /usage shows plan usage bars. If you signed in with an API key, Anthropic's costs page says its Session block shows API token usage instead, intended for API users. Run /status to check which authentication Claude Code is using."
   - q: "Where can I see my Claude usage?"
