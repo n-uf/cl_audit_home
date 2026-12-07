@@ -22,9 +22,9 @@ faq:
   - q: "Why can't I find claude_desktop_config.json?"
     a: "It may not exist yet: the Model Context Protocol's guide says the Claude app creates it when you click Edit Config on the Developer tab of its Settings. On a Mac it belongs in ~/Library/Application Support/Claude/. Connectors you add through your Claude account are a separate mechanism and don't go in that file."
   - q: "Does Claude Code read claude_desktop_config.json?"
-    a: "The standalone command line doesn't, per Anthropic's docs. The Claude app's Code tab does load its servers into local sessions. To copy them into Claude Code's own config on a Mac, run claude mcp add-from-claude-desktop."
+    a: "No, not the standalone command line, per Anthropic's docs. The Claude app's Code tab does load its servers into local sessions. To copy them into Claude Code's own config on a Mac, which is ~/.claude.json for servers you add for yourself, run claude mcp add-from-claude-desktop."
   - q: "How do I move my MCP servers to a new Mac?"
-    a: "Project servers come with the repository in .mcp.json. For the Claude app, copy the entries under mcpServers from the old claude_desktop_config.json into the new Mac's, keep that copy private, and fix any paths that change. For user and local servers, add them again with claude mcp add on the new Mac instead of copying ~/.claude.json, and install whatever programs they run."
+    a: "Project servers come with the repository in .mcp.json. For the Claude app, copy the entries under mcpServers from the old claude_desktop_config.json into the new Mac's, keep that copy private, and fix changed paths. For user and local servers, add them again with claude mcp add rather than copying ~/.claude.json, and install whatever programs they run."
 sources:
   - title: "Claude Code docs: MCP, installation scopes"
     url: "https://code.claude.com/docs/en/mcp#mcp-installation-scopes"
