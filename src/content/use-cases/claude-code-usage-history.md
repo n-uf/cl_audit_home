@@ -16,15 +16,15 @@ takeaways:
   - "Usage from claude.ai chats, other computers and cloud sessions isn't in it, because those don't write session files on this Mac."
 faq:
   - q: "Where does Claude Code store its usage history?"
-    a: "In plain-text session files on your Mac, one per session, under a projects folder in Claude Code's folder (~/.claude by default, or your CLAUDE_CONFIG_DIR folder). Anthropic's docs say Claude Code deletes most of them after 30 days by default, though from v2.1.248 it keeps sessions started or last continued in Claude Desktop or Cowork unless you set desktopSessionCleanupPeriodDays, your organisation's managed settings set cleanupPeriodDays, or HIPAA applies. cl_audit reads these files to draw the history."
+    a: "In plain-text session files on your Mac, under projects in Claude Code's folder (~/.claude, or your CLAUDE_CONFIG_DIR folder). Anthropic's docs say Claude Code deletes most of them after 30 days by default; from v2.1.248 it keeps sessions started or last continued in Claude Desktop or Cowork, with exceptions. cl_audit reads these files to draw the history."
   - q: "Can I see usage by project?"
     a: "Yes. The \"Where it goes\" chart splits the share of tokens in the period by project, by model and by surface, so you can see which project or which model used most. The profile chips next to the period keys filter it to one account or more."
   - q: "Does it count cache reads?"
     a: "Not in the tokens chart: it counts input, cache writes and output, and says on the chart that cache reads are not counted. The cost estimate in the totals does include them, priced apart at the API's cache-read rate. The CSV export lists each kind of token separately, cache reads included."
   - q: "Can I export the history?"
-    a: "Yes. The CSV key next to the period saves one row per day, profile and model, with each kind of token and the cost estimate, and it can split rows by project."
+    a: "Yes. The CSV key next to the 24 h, 7 d and 30 d choice saves one row per day, profile and model, with each kind of token and the cost estimate, and it can split rows by project. The estimate uses API list prices, so it isn't your bill."
   - q: "Is anything uploaded?"
-    a: "Not the history: it is read from files on your Mac. cl_audit has no server and no analytics. It asks Anthropic only for each profile's limits and which account it is signed in to."
+    a: "Not the history: it is read from Claude Code's session files on your Mac and stays there. cl_audit has no server and no analytics. It asks Anthropic only for each profile's limits and which account it is signed in to, using that profile's Claude Code sign-in."
 sources:
   - title: "Claude Code docs: Explore the .claude directory (Cleaned up automatically)"
     url: "https://code.claude.com/docs/en/claude-directory"
