@@ -22,9 +22,9 @@ faq:
   - q: "Do alerts work with the app closed?"
     a: "Yes. cl_audit's background agent reads every profile's usage and sends the alerts, so they arrive with the cl_audit window, the Dock icons and the Claude windows closed. macOS starts the agent at login and starts it again if it crashes, so you needn't open cl_audit first."
   - q: "Can each account have its own level?"
-    a: "Yes. In each profile's settings under Alerts, the level, the refresh interval and Notify when back are set per profile, so a work seat can warn you at 80% while a personal plan warns at 95% or stays quiet. Neither changes the other's alerts."
+    a: "Yes. The level, the refresh interval and Notify when back are set per profile, under Alerts in its settings, so a work seat can warn you at 80% while a personal plan warns at 95% or stays quiet. A profile without a Dock icon still gets its alerts."
   - q: "Does cl_audit alert me about Fable's limit, usage credits or Claude Code waiting for me?"
-    a: "Yes to all three. Fable's own weekly limit, where the plan has one, alerts like the other two unless turned off for that profile. cl_audit also says when a profile starts spending usage credits and when they run out. Waiting on you, turned on per profile, covers Claude Code sessions needing your OK or an answer."
+    a: "Yes. Fable's own weekly limit, where the plan has one, alerts unless turned off for that profile. Usage credits alert when a profile starts spending them and when they run out. Waiting on you, off until turned on per profile, alerts when a Claude Code session needs your OK or an answer, and with + Finished when a turn ends."
 sources:
   - title: "Anthropic Help Center: How do usage and length limits work?"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"

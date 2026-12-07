@@ -17,7 +17,7 @@ faq:
   - q: "How do I check my Claude usage?"
     a: "Open Settings > Usage in Claude (claude.ai/settings/usage in a browser). Under Current session it shows how much of your 5-hour limit you've used and how long is left, and it shows when your weekly limits reset. In Claude Code, type /usage."
   - q: "How do I check Claude usage in the terminal?"
-    a: "Start claude in Terminal and type /usage. On a Pro, Max, Ultra, Team or Enterprise plan it shows plan usage bars next to the session cost and activity stats. /cost and /stats are aliases for the same command, so any of the three opens the same view."
+    a: "Start claude in Terminal and type /usage. On a Pro, Max, Ultra, Team or Enterprise plan it shows plan usage bars, for the account Claude Code is signed in to, next to the session cost and activity stats. /cost and /stats are aliases for the same command, so any of the three opens the same view."
   - q: "Is there a widget for tracking Claude usage on macOS?"
     a: "cl_audit has one: \"Claude usage\" in the widget gallery on macOS 14 or later, with every profile's 5-hour and weekly limits. It's mainly a Dock app: each profile's limits are on its Dock icon and a dashboard, and a menu bar icon per profile is optional. Others live in the menu bar; see the best-trackers article."
   - q: "Does Claude Code use the same limit as claude.ai?"

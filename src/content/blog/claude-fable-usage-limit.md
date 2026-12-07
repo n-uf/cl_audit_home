@@ -20,7 +20,7 @@ faq:
   - q: "Is Fable included in Claude Max?"
     a: "Yes. Anthropic's pricing page says “Fable included, up to half your weekly limit” for Max. Fable draws from Max's regular weekly limits and uses them faster than other models. Past that half, you can continue on usage credits or switch model."
   - q: "Does Claude Pro include Fable?"
-    a: "Not in the plan's limits. Anthropic's Fable page says that on Pro, Fable models run on pay-as-you-go usage credits, billed at standard API rates, rather than on the plan's own limits. In Claude Code, the /model picker shows “Requires usage credits” on the Fable row, so you see it before you choose."
+    a: "Not in the plan's limits. Anthropic's Fable page says that on Pro, Fable models run on pay-as-you-go usage credits, billed at standard API rates. In Claude Code, the /model picker shows “Requires usage credits” on the Fable row, so you see it before you choose."
   - q: "When does the Claude Fable limit reset?"
     a: "Anthropic says weekly limits reset at a fixed time each week that is assigned to your account, and Settings ▸ Usage shows your next reset. Its pages don't give the Fable limit a reset time of its own. A Fable limit reset, if you have one, gives back the Fable usage right away."
   - q: "What happens when I hit the Fable limit in Claude Code?"
