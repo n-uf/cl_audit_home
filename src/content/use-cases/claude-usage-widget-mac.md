@@ -16,15 +16,15 @@ takeaways:
   - "The widget only reads what cl_audit saves: no network and no Keychain."
 faq:
   - q: "Is there a Claude usage widget for Mac?"
-    a: "Yes, in cl_audit, our own free Mac app. Once it's installed, \"Claude usage\" is in the macOS widget gallery (macOS 14 or later) and shows each profile's 5-hour and weekly limits."
+    a: "Yes, in cl_audit, our own free Mac app. Once it's installed, \"Claude usage\" is in the macOS widget gallery (macOS 14 or later) and shows each profile's 5-hour and weekly limits. It comes in three sizes and goes on the desktop or in Notification Center."
   - q: "How do I add the Claude usage widget?"
-    a: "Click the date in the menu bar, choose Edit Widgets and pick Claude usage from the gallery. Put it on the desktop or in Notification Center, in any of its three sizes. cl_audit has to be installed first."
+    a: "Click the date in the menu bar, choose Edit Widgets and pick Claude usage from the gallery. Put it on the desktop or in Notification Center, in any of its three sizes. cl_audit has to be installed first, and the widget needs macOS 14 or later. Its look is set in Settings ▸ General ▸ Widget."
   - q: "Does the widget show Claude Code usage?"
     a: "Yes, as part of the same limits. Anthropic's help page says Claude and Claude Code share one set of limits, so the 5-hour and weekly rows count both. For tokens by day, project and model, use cl_audit's usage history instead."
   - q: "Does the widget update live?"
     a: "Not second by second. cl_audit's background agent reads each profile's usage as often as that profile is set to, and macOS refreshes the widget every few minutes, and at once when you change its look. So the numbers are as fresh as the last read."
   - q: "Does the widget need the internet or my Claude login?"
-    a: "No. It only reads what cl_audit has saved (the profiles, their usage and its look) from cl_audit's own folder. It has no network access and doesn't touch the Keychain; the background agent does the reading."
+    a: "No. The widget only reads what cl_audit has saved (the profiles, their usage and its look) from cl_audit's own folder. It has no network access and doesn't touch the Keychain, so it never reads your Claude login. The background agent does the reading."
 sources:
   - title: "cl_audit README at v26.11.0, section Widget (n-uf)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.0/README.md#widget"

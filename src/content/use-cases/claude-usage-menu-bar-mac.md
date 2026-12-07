@@ -23,7 +23,7 @@ faq:
   - q: "What does the menu bar icon show when a limit is full?"
     a: "You pick it under When full on the Menu bar card: the countdown beside the icon (for example 1h 42m), or crimson only. With the System colour a full limit shows by its countdown, since System draws the icon in the menu bar's own colour."
   - q: "Does it show Claude Code usage in the menu bar?"
-    a: "It shows the limits Anthropic reports for the profile, read with that profile's Claude Code sign-in. Anthropic's help page says Claude and Claude Code count against the same limits, so one icon covers both."
+    a: "It shows the limits Anthropic reports for the profile, read with that profile's Claude Code sign-in. Anthropic's help page says Claude and Claude Code count against the same limits, so one icon covers both. Each profile can have its own menu bar icon."
 sources:
   - title: "cl_audit README at v26.11.88 (n-uf)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/README.md"
