@@ -16,7 +16,7 @@ takeaways:
   - "/status and claude auth status show which account and sign-in Claude Code is using, and each CLAUDE_CONFIG_DIR folder has a sign-in of its own."
 faq:
   - q: "Why does Claude Code say my login expired?"
-    a: "Anthropic's error reference says the OAuth service rejected the stored refresh token, so Claude Code cleared the saved credentials. A claude.ai login has an end date that using Claude Code doesn't extend. Run /login to sign in again."
+    a: "Anthropic's error reference gives the reason: the OAuth service rejected the stored refresh token, so Claude Code cleared the saved credentials. A claude.ai login has an end date, and using Claude Code doesn't extend it. Run /login inside Claude Code to sign in again."
   - q: "How do I fix “Please run /login” in Claude Code?"
     a: "Run /login at the Claude Code prompt, or claude auth login from your shell, and finish the sign-in in the browser. If it still fails, run /logout, close Claude Code, start claude again and sign in. In non-interactive mode, sign in with claude first, then rerun your command."
   - q: "How do I check when my Claude Code login expires?"

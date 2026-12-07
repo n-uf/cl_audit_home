@@ -21,9 +21,9 @@ faq:
   - q: "How do I switch accounts in Claude Code?"
     a: "Run the alias for the account you want, such as claude-work. There is no switch command: the folder you start claude with decides the account. Without folders you can use /logout and /login, but that signs the first account out."
   - q: "Where does Claude Code store its login on a Mac?"
-    a: "In the macOS Keychain. Anthropic's docs say that with CLAUDE_CONFIG_DIR set, Claude Code keys the Keychain entry to that directory. cl_audit's README gives the names: Claude Code-credentials for ~/.claude, and Claude Code-credentials plus eight characters for another folder."
+    a: "In the macOS Keychain. Anthropic's docs say that with CLAUDE_CONFIG_DIR set, Claude Code keys the Keychain entry to that directory, so each folder has its own login. cl_audit's README gives the names: Claude Code-credentials for ~/.claude, and Claude Code-credentials plus eight characters for another folder."
   - q: "Does this let me get more usage?"
-    a: "No. Each account has its own plan and its own limits, and cl_audit only shows them. It doesn't pool limits. A profile can switch to another of your own accounts, and its Code sessions are meant to move with it, after a backup, but switching is experimental and can lose data. Whether you may use more than one Claude account is set by Anthropic's terms."
+    a: "No. Each account has its own plan and limits, and cl_audit only shows them, never pools them. A profile can switch to another of your own accounts, with its Code sessions meant to move after a backup, but switching is experimental and can lose data. Anthropic's terms set whether you may use more than one Claude account."
 sources:
   - title: "Claude Code docs: Authentication (Log in with multiple accounts, Credential management)"
     url: "https://code.claude.com/docs/en/authentication"
