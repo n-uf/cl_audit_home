@@ -16,7 +16,7 @@ takeaways:
   - "Usage from claude.ai chats, other computers and cloud sessions isn't in it, because those don't write session files on this Mac."
 faq:
   - q: "Where does Claude Code store its usage history?"
-    a: "In plain-text session files on your Mac, under projects in Claude Code's folder (~/.claude, or your CLAUDE_CONFIG_DIR folder). Anthropic's docs say Claude Code deletes most of them after 30 days by default; from v2.1.248 it keeps sessions started or last continued in Claude Desktop or Cowork, with exceptions. cl_audit reads these files to draw the history."
+    a: "In plain-text session files on your Mac, under projects in Claude Code's folder (~/.claude, or your CLAUDE_CONFIG_DIR folder). Anthropic's docs say Claude Code deletes most after 30 days by default; from v2.1.248 it keeps sessions started or last continued in Claude Desktop or Cowork unless desktopSessionCleanupPeriodDays, a managed cleanupPeriodDays or HIPAA applies. cl_audit reads these files to draw the history."
   - q: "Can I see usage by project?"
     a: "Yes. The \"Where it goes\" chart splits the share of tokens in the period by project, by model and by surface, so you can see which project or which model used most. The profile chips next to the period keys filter it to one account or more."
   - q: "Does it count cache reads?"

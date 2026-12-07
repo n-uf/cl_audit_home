@@ -21,7 +21,7 @@ faq:
   - q: "Is there a daily Claude limit?"
     a: "Anthropic's pages describe none. Its usage-limits and plan pages describe a 5-hour session limit and a weekly limit, never a daily one. The usage-limits page adds that Anthropic may also apply weekly or monthly caps, and usage credits have a monthly spend limit of their own. Settings ▸ Usage shows your current session and next weekly reset."
   - q: "Did Anthropic double Claude's limits?"
-    a: "For Claude Code, yes. On 6 May 2026 Anthropic doubled Claude Code's five-hour limits for Pro, Max, Team and seat-based Enterprise plans, and removed the peak-hours reduction for Pro and Max. The announcement covers only the five-hour limit in Claude Code: nothing about weekly limits or chats on claude.ai and Claude Desktop, and no end date."
+    a: "For Claude Code, yes. On 6 May 2026 Anthropic doubled Claude Code's five-hour limits for Pro, Max, Team and seat-based Enterprise plans, and removed Claude Code's peak-hours reduction for Pro and Max. The announcement covers only the five-hour limit in Claude Code: nothing about weekly limits or chats on claude.ai and Claude Desktop, and no end date."
   - q: "Is the Claude Code limit per developer or shared by the team?"
     a: "Per developer. On Team and Enterprise seats, each member's Claude Code usage draws on their own seat allowance, with five-hour and weekly windows shared with Claude chat. On the Claude Console API, rate limits belong to the organization, so one developer can briefly use more than an even share; there, only the Claude Code workspace caps spend per user."
 sources:

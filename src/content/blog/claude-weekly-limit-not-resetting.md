@@ -17,8 +17,8 @@ takeaways:
 faq:
   - q: "Why is my Claude weekly limit not resetting?"
     a: "Check first whether the time you expected is your reset time. Anthropic says weekly limits reset at a fixed time each week assigned to your account; Settings ▸ Usage shows yours. Other causes: another limit is full (the 5-hour limit, or Fable's weekly limit on Max and Ultra), or Claude Code is signed in to another account."
-  - q: "Where do I see my own Claude weekly reset time?"
-    a: "In Settings ▸ Usage, which shows your next weekly reset, or in Claude Code with /usage. The weekly limit resets at a fixed day and time assigned to your account, and Anthropic says it stays the same whenever you start using Claude and whenever your subscription began."
+  - q: "Does upgrading or turning on usage credits move my weekly reset?"
+    a: "Usage credits don't: with them on, Claude keeps working past a full limit at standard API rates, and the limit keeps its schedule. Upgrading isn't documented either way: a new plan's limits apply right away, but Anthropic's pages don't say whether an upgrade changes the weekly reset time."
   - q: "Did my Claude weekly reset time change?"
     a: "Anthropic's pages say your reset day and time stay the same, and that a limit reset doesn't change them: weekly limits still reset on their usual day and time. They don't describe the reset time moving. If the time in Settings ▸ Usage differs from what you remember, go by Settings ▸ Usage."
   - q: "Can I reset the Claude weekly limit early?"
