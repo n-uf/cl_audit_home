@@ -16,7 +16,7 @@ takeaways:
   - "To see which session needs you: agent view's Needs input group, a Notification hook, or cl_audit's Waiting on you list per profile."
 faq:
   - q: "Can you run multiple Claude Code sessions at once?"
-    a: "Yes. Start claude in several terminals, or start background sessions and watch them from agent view (claude agents). Anthropic's docs suggest a separate git worktree for each parallel session, with claude --worktree, so they don't change the same files."
+    a: "Yes, you can. Start claude in several terminals, or start background sessions and watch them from agent view (claude agents). For parallel sessions in one repository, Anthropic's docs suggest a separate git worktree for each, with claude --worktree, so they don't change the same files."
   - q: "How do I see which Claude Code session needs my input?"
     a: "Agent view, opened with claude agents, groups background sessions into Needs input, Working and Completed, and Anthropic says it sends a notification when one needs input, finishes or fails while agent view is open. For sessions in separate terminals, a Notification hook can alert you, and cl_audit's Waiting on you lists them per profile."
   - q: "Do multiple Claude Code sessions share the usage limit?"
@@ -24,7 +24,7 @@ faq:
   - q: "Can two terminals use the same Claude Code session?"
     a: "Not safely. Anthropic's sessions page says that if you resume the same session in two terminals at the same time, both write to one transcript, and messages from one of them can be missing later. Add --fork-session to work on a copy instead."
   - q: "Is there a Claude Code session manager?"
-    a: "Claude Code's own is agent view: one screen for your background sessions, opened with claude agents. It's in research preview, so its interface may change. In the desktop app, the sidebar lists your sessions and runs several in parallel."
+    a: "Yes, Claude Code has its own: agent view, one screen for your background sessions, opened with claude agents. It's in research preview, so its interface may change. In the desktop app, the sidebar lists your sessions and runs several in parallel, so you can switch between them there."
 sources:
   - title: "Agent view (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/agent-view"

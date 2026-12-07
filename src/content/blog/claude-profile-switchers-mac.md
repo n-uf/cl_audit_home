@@ -21,9 +21,9 @@ faq:
   - q: "Do I need a tool to run two Claude accounts on one Mac?"
     a: "No. You can use a browser profile for the second account or launch a second copy of the Claude app with its own data folder by hand. A tool saves you the setup and adds a Dock icon or a launcher for each profile."
   - q: "Will Anthropic add account switching to the Claude app?"
-    a: "Anthropic hasn't announced it on the pages checked here. The request, anthropics/claude-code#18435, was still open on 2 November 2026. Our guess: if it ships, a switcher inside the app would replace most of what these tools do."
+    a: "Not that we've seen: Anthropic hasn't announced it on the pages checked here. The request, anthropics/claude-code#18435, was still open on 2 November 2026. Our guess, and only a guess: if it ships, a switcher inside the app would replace most of what these tools do."
   - q: "Do these tools get around Claude's usage limits?"
-    a: "No. Each account keeps its own limits, and none of the tools described here claims to combine them. Whether you may hold more than one Claude account is set by Anthropic's terms."
+    a: "No. Each account keeps its own limits, and none of the tools described here claims to combine them. They help you see or switch between accounts; they don't change what each account allows. Whether you may hold more than one Claude account is set by Anthropic's terms."
 sources:
   - title: "Log in to your Claude account (Claude Help Center)"
     url: "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account"

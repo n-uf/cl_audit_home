@@ -23,7 +23,7 @@ faq:
   - q: "Is Claude Max worth it for coding?"
     a: "Anthropic's pages don't answer that, because they give no session or message counts. Both plans include Claude Code on the same limits as chat, so the useful test is your own usage: how often the 5-hour limit fills, and how much of the weekly limit is left when it resets."
   - q: "Can I switch from Claude Pro to Max?"
-    a: "Yes, you can upgrade. Anthropic's help page says that when you upgrade, the new plan's limits apply right away. The Max page also covers what happens to an annual Pro plan, so read it before you switch."
+    a: "Yes, you can upgrade from Pro to Max. Anthropic's help page says that when you upgrade, the new plan's limits apply right away. The Max page also covers what happens to an annual Pro plan, so if you pay yearly, read that part of the page before you switch."
 sources:
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"

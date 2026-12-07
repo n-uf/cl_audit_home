@@ -16,7 +16,7 @@ takeaways:
   - "\"Extra usage\" is the older name: Anthropic's Claude Code commands page says /usage-credits was previously /extra-usage."
 faq:
   - q: "What are Claude usage credits, and do they expire?"
-    a: "A pay-as-you-go option on Pro, Max, Ultra, Team and seat-based Enterprise plans: with them on, a full plan limit doesn't stop you, and your requests are billed at standard API rates apart from your subscription. Credits bought on or after 7 December 2026 generally expire 12 months after purchase, and unused ones are then removed from your balance. Credits bought before that date don't expire."
+    a: "A pay-as-you-go option on Pro, Max, Ultra, Team and seat-based Enterprise plans: with them on, a full plan limit doesn't stop you, and requests are billed at standard API rates apart from your subscription. Credits bought on or after 7 December 2026 generally expire 12 months after purchase, and unused ones are removed. Earlier credits don't expire."
   - q: "Where can I see my Claude usage credits balance and extra usage history?"
     a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your current balance, this month's spend and your monthly spend limit; /usage-credits opens it. Anthropic's help page also lists a usage history for past consumption. It doesn't mention a negative balance: with auto-reload off, credit use stops when the balance runs out."
   - q: "How much do Claude usage credits cost?"
