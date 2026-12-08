@@ -6,7 +6,7 @@ mainKeyword: "claude conversation length limit"
 kind: what-is
 published: 2026-12-08
 updated: 2026-12-08
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "The Claude conversation length limit is the size of the context window: how much text one conversation can hold at once. It is separate from your usage limits, which count how much you use Claude over time."
