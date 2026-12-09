@@ -6,7 +6,7 @@ mainKeyword: "claude code session history"
 kind: how-to
 published: 2026-12-09
 updated: 2026-12-09
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "Claude Code session history is one JSONL file per session at ~/.claude/projects/<project>/<session-id>.jsonl, where <project> is the working directory with every character other than a letter or digit turned into a dash."
