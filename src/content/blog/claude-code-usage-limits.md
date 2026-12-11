@@ -6,7 +6,7 @@ mainKeyword: "claude code usage limits"
 kind: what-is
 published: 2026-12-11
 updated: 2026-12-11
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "On a Pro, Max or Ultra plan, Claude Code counts toward the same 5-hour and weekly limits as claude.ai and Claude Desktop (checked 20 November 2026)."

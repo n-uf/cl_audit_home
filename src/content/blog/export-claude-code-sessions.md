@@ -7,7 +7,7 @@ kind: how-to
 published: 2026-12-11
 updated: 2026-12-11
 author: n-uf
-draft: true
+draft: false
 takeaways:
   - "/export writes the current conversation as plain text, to the clipboard or a file. It's a copy to read or share, not the transcript file that claude --resume opens."
   - "Sessions are .jsonl files at ~/.claude/projects/<project>/<session-id>.jsonl, where <project> is the working directory path with every non-alphanumeric character replaced by a dash. So the project's path decides where a copied session has to go."
