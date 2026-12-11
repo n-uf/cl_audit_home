@@ -13,7 +13,7 @@ takeaways:
   - "Verified Ultra accounts have no 5-hour limit; Max has one. Until Anthropic verifies an Ultra account, a temporary limit applies."
   - "Both plans have a weekly limit across all models and a separate weekly limit for Fable, which can use up to half of the weekly limit."
   - "Ultra is the renamed Max 20x plan. The monthly API credits on both plans can't be used in Claude Code or the Claude apps."
-  - "Anthropic doesn't say which plan fits which person, so your own usage in Settings ▸ Usage is the evidence."
+  - "Anthropic's only advice is that Max users who consistently hit limits should consider Ultra; Settings ▸ Usage shows whether you do."
 faq:
   - q: "What is the difference between Claude Max and Ultra?"
     a: "Price, weekly usage and the 5-hour limit. Max is $100 a month with five times Pro's usage every five hours and every week. Ultra is $200 a month with ten times Pro's usage every week, and no five-hour limit once your account is verified. Both have a separate weekly Fable limit."
@@ -22,22 +22,18 @@ faq:
   - q: "Does Claude Ultra have a 5-hour limit?"
     a: "Not once verified. Anthropic says verified Ultra accounts have no five-hour limit, while an unverified account has a temporary limit that is removed automatically after verification. To check, open Settings ▸ Usage: if there is no \"Current session\" bar, your account is verified."
   - q: "Can I upgrade from Claude Max to Ultra?"
-    a: "Yes. Anthropic's Max page says that moving from Max to Ultra charges a prorated amount for the rest of your billing cycle. Prorated API credits are granted right away, and the higher monthly amount applies from the next cycle. The page doesn't describe moving down from Ultra."
+    a: "Yes. Anthropic's Max page says that moving from Max to Ultra charges a prorated amount for the rest of your billing cycle. If you've claimed the monthly API credits, you get prorated credits right away and the higher amount from the next cycle. The page doesn't describe moving down from Ultra."
   - q: "How much more usage does Claude Ultra have than Max?"
     a: "Anthropic's pricing page gives five times Pro's usage for Max and ten times Pro's weekly usage for Ultra, so Ultra's weekly allowance is twice Max's. That is our arithmetic on Anthropic's multiples. Anthropic gives no message counts for either plan, because usage depends on length, model and features."
 sources:
   - title: "Claude pricing (claude.com)"
     url: "https://claude.com/pricing"
     checked: 2026-12-11
-    supports: "Max $100 per month, 5x Pro usage every 5 hours and every week, Fable included up to half your weekly limit, $100 a month in API credits for the Claude Platform; Ultra $200 per month, everything in Max plus no 5-hour limit for verified accounts, 10x Pro usage every week and $200 a month in API credits, up from $100 on Max; prices exclude tax and may change."
-  - title: "Claude Max plan page (claude.com)"
-    url: "https://claude.com/pricing/max"
-    checked: 2026-12-11
-    supports: "Max is $100 per month, tagline For all-day work; Ultra is $200 per month, tagline For your longest tasks; Max 5x Pro usage every 5 hours and every week."
+    supports: "Max $100 per month, 5x Pro usage every 5 hours and every week, Fable included up to half your weekly limit, $100 a month in API credits for the Claude Platform; Ultra $200 per month, everything in Max plus no 5-hour limit for verified accounts, 10x Pro usage every week and $200 a month in API credits, up from $100 on Max; taglines For all-day work (Max) and For your longest tasks (Ultra); prices exclude tax and may change."
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
     checked: 2026-12-11
-    supports: "Max is $100 per month, monthly only, for individuals; five times the Pro plan's usage every five hours and every week; five-hour limit, weekly limit across all models and a separate weekly limit for Fable; fixed weekly reset time; Max to Ultra is prorated, with prorated API credits granted right away."
+    supports: "Max is $100 per month, monthly only, for individuals; five times the Pro plan's usage every five hours and every week; five-hour limit, weekly limit across all models and a separate weekly limit for Fable; fixed weekly reset time; Max to Ultra is prorated, and claimed monthly API credits are prorated right away."
   - title: "What is the Ultra plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
     checked: 2026-12-11
@@ -50,7 +46,7 @@ sources:
   - title: "Use Claude Code with your Pro, Max, or Ultra plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
     checked: 2026-12-11
-    supports: "Monthly API credits included with Max and Ultra can't be used in Claude Code or the Claude apps; limits are shared across Claude and Claude Code; the wrap-up allowance applies on Max each time a 5-hour limit is reached, not on verified Ultra, which has no five-hour limit; a temporary limit on Ultra works like Max until removed."
+    supports: "Monthly API credits included with Max and Ultra can't be used in Claude Code or the Claude apps; limits are shared across Claude and Claude Code; the wrap-up allowance applies on Max each time a 5-hour limit is reached, not on verified Ultra, which has no five-hour limit; with a temporary limit on Ultra, the wrap-up allowance works as on Max until the limit is removed; Max users who consistently hit limits are told to consider Ultra."
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
     checked: 2026-12-11
@@ -66,7 +62,7 @@ related:
   - /blog/claude-fable-usage-limit/
 ---
 
-Claude Max vs Ultra comes down to usage and one limit. Anthropic's pricing page lists Max at $100 a month, with five times the Pro plan's usage every five hours and every week. Ultra is $200 a month, with ten times Pro's usage every week and no five-hour limit once your account is verified. Everything below comes from Anthropic's own pages, read on 11 December 2026, and is limited to what they state. Prices exclude tax and can change.
+Claude Max vs Ultra comes down to usage and one limit. Anthropic's pricing page lists Max at $100 a month, with five times the Pro plan's usage every five hours and every week. Ultra is $200 a month, with ten times Pro's usage every week and no five-hour limit once your account is verified. Everything about the plans below comes from Anthropic's own pages, read on 11 December 2026; where we do the arithmetic, we say so. Prices exclude tax and can change.
 
 ## Claude Max vs Ultra at a glance
 
@@ -86,7 +82,7 @@ The prices are for web subscriptions; Anthropic says mobile pricing may differ b
 
 ## What Ultra adds to Max
 
-Anthropic's pricing page puts Ultra as "everything in Max, plus" three things: no 5-hour limit for verified accounts, ten times Pro's usage every week, and $200 a month in API credits, up from $100 on Max. Nothing else is listed as different. The features Anthropic names for both plans are the same: priority access to new models, features and products, Claude Code under one subscription, and longer background tasks.
+Anthropic's pricing page puts Ultra as "everything in Max, plus" three things: no 5-hour limit for verified accounts, ten times Pro's usage every week, and $200 a month in API credits, up from $100 on Max. Nothing else is listed as different there. The help pages name the same benefits for both plans: priority access to new models, features and products, Claude Code under one subscription, and longer background tasks. The Ultra page also lists a Claude profile (beta).
 
 ## Claude Max vs Ultra usage: five times or ten times Pro
 
@@ -98,11 +94,11 @@ Both plans keep a weekly limit across all models, and both reset it at a fixed t
 
 ## The 5-hour limit: what Ultra drops
 
-On Max, the 5-hour limit is a session limit: the period starts with your first message and the limit resets in full five hours later. Anthropic's Ultra page says verified Ultra accounts have no five-hour limit. Until verification, a temporary limit applies, and Anthropic's Claude Code plan page says that on Ultra it works like Max until it's removed.
+On Max, the 5-hour limit is a session limit: the period starts with your first message and the limit resets in full five hours later. Anthropic's Ultra page says verified Ultra accounts have no five-hour limit. Until verification, a temporary limit applies, and Anthropic removes it once the account is verified.
 
 Verification is automatic. The Ultra page says it's based on account and payment history, and that verifying a phone number at checkout doesn't remove the limit. To check yours, open Settings ▸ Usage. If there's no "Current session" bar, your account is verified.
 
-One consequence in Claude Code. If you reach the 5-hour limit while Claude Code is partway through a response, a wrap-up allowance may let it finish the step in progress; it shows "Usage limit reached · wrapping up". Anthropic's plan page says on Max this can apply each time you reach a 5-hour limit, within your weekly limit, and that on a verified Ultra account it doesn't apply, because there's no five-hour limit to reach. The allowance counts toward the weekly limit, and Anthropic says it's rolling out gradually.
+One consequence in Claude Code. If you reach the 5-hour limit while Claude Code is partway through a response, a wrap-up allowance may let it finish the step in progress; it shows "Usage limit reached · wrapping up". Anthropic's plan page says on Max this can apply each time you reach a 5-hour limit, within your weekly limit, and that on a verified Ultra account it doesn't apply, because there's no five-hour limit to reach. While an Ultra account still has its temporary limit, the allowance works as on Max. The allowance counts toward the weekly limit, and Anthropic says it's rolling out gradually.
 
 The weekly limit is still there on Ultra. What goes is the stop in the middle of an afternoon, not the cap on the week.
 
@@ -120,13 +116,13 @@ What does work past a limit is usage credits, which are separate: [Claude usage 
 
 ## Switching from Max to Ultra
 
-Anthropic's Max page says that moving from Max to Ultra charges a prorated amount for the rest of your billing cycle. Prorated API credits are granted right away, and the higher monthly amount applies each cycle after. The page doesn't describe moving back down, so check that before you upgrade if you might want to.
+Anthropic's Max page says that moving from Max to Ultra charges a prorated amount for the rest of your billing cycle. If you've claimed the monthly API credits, you get prorated credits right away, then the higher amount each cycle after. The page doesn't describe moving back down, so check that before you upgrade if you might want to.
 
-If you're still on "Max 20x" in an older guide, that's today's Ultra. Anthropic's Ultra page says the Max 20x plan was renamed, and existing subscribers moved over automatically at no price change.
+If an older guide talks about "Max 20x", that's today's Ultra. Anthropic's Ultra page says the Max 20x plan was renamed, and existing subscribers moved over automatically at no price change.
 
 ## Claude Max vs Ultra: which one do you need?
 
-Anthropic's pages don't say. They give multiples, not workloads, so the question is what actually stops you now. Look at your own numbers for a week or two, in Settings ▸ Usage, or with `/usage` in Claude Code, and write down two things.
+Anthropic's guidance is short. The pricing page calls Max "For all-day work" and Ultra "For your longest tasks", and its Claude Code plan page tells Max users to consider Ultra if they consistently hit limits. Beyond that, the question is what actually stops you now. Look at your own numbers for a week or two, in Settings ▸ Usage, or with `/usage` in Claude Code, and write down two things.
 
 - **How often the 5-hour limit fills.** On Max that's a wait. Ultra, once verified, has no such limit, and that's something Max can't give you at any usage.
 - **How much of the week is left at the reset.** If you reach the weekly limit well before the reset, ten times Pro's weekly usage is a different amount of room than five times. If you finish the week with a lot left, neither multiple is your problem.
