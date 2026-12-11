@@ -29,7 +29,7 @@ sources:
   - title: "Manage costs effectively, Why usage climbs in a long session (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs#why-usage-climbs-in-a-long-session"
     checked: 2026-12-11
-    supports: "Long context, cache misses after a break, session-scoped scheduled tasks, background command check-ins, cross-session messages, goal check-ins, subagents and workflows, agent teammates and compaction each add usage; /usage recommends a change for behaviors behind 10% or more of recent usage."
+    supports: "Long context, cache misses after a break, session-scoped scheduled tasks, background command check-ins, cross-session messages, goal check-ins, subagents and workflows, agent teammates and compaction each add usage; /usage recommends a change for behaviours behind 10% or more of recent usage."
   - title: "Manage costs effectively, Plan usage breakdown (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs#plan-usage-breakdown"
     checked: 2026-12-11
@@ -77,7 +77,7 @@ Why is my Claude usage so high? Usually because something is re-reading a lot of
 
 One budget covers every surface. Anthropic's help page says usage on claude.ai, Claude Code and Claude Desktop counts toward the same limit, and its Claude Code plan page adds that IDE usage does too. A chat on your phone and a coding session on your Mac come out of the same place. The [Claude usage limits](/blog/claude-usage-limits/) article has the limits themselves, plan by plan; this one is about where yours went.
 
-How much a message costs isn't fixed. Anthropic's help pages name the length of your messages and the size of attached files, the length of the conversation, tool use such as Research and web search, the model, the effort level, artifacts, and multi-step tasks such as running code or browsing. Long chats cost more: with code execution on, Claude summarizes earlier messages as a conversation nears the context window, and Anthropic says conversations that trigger this consume more of your limit.
+How much a message costs isn't fixed. Anthropic's help pages name the length of your messages and the size of attached files, the length of the conversation, tool use such as Research and web search, the model, the effort level, artifacts, and multi-step tasks such as running code or browsing. Long chats cost more: with code execution on, Claude summarises earlier messages as a conversation nears the context window, and Anthropic says conversations that trigger this consume more of your limit.
 
 ## Why is my Claude usage so high in a long Claude Code session?
 
@@ -89,7 +89,7 @@ A session that has been open for hours can use far more than your activity sugge
 - **Background command check-ins.** On some accounts, Claude checks on a background command that has stopped producing output while you're away. Each check-in is a turn that sends the full context.
 - **Subagents and workflows.** Every subagent, and every agent a workflow spawns, sends its own requests on top of the main conversation's.
 - **Agent teammates.** Each active teammate keeps consuming tokens until it exits.
-- **Compaction.** `/compact` reads the conversation it summarizes, so compacting a large context is itself a large request. `/clear`, per the page, costs nothing.
+- **Compaction.** `/compact` reads the conversation it summarises, so compacting a large context is itself a large request. `/clear`, per the page, costs nothing.
 
 The page adds three smaller sources: cross-session messages delivered to an idle session, goal check-ins while background work keeps a goal waiting, and, under "Background token usage", session recap, idle compaction and prompt suggestions, which can all run while you're idle. {{live:/blog/claude-code-token-usage/}}[Claude Code token usage](/blog/claude-code-token-usage/) shows how to count what a prompt costs before you send it.{{/live}}
 
