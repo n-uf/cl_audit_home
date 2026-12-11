@@ -67,7 +67,8 @@ export const ageMin = (a: Pick<Acc, "updated" | "oldMin">) => a.oldMin ?? (parse
 /** "43 min", "2 h 10 min", "14 h", "2 d": how old, as OldNumbers.span says it. */
 export function oldSpan(min: number) {
   if (min < 60) return `${min} min`;   // words: SEO (the app's, OldNumbers.span)
-  if (min < 1440) return min % 60 && min < 360 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${Math.floor(min / 60)} h`;
+  if (min < 600) return `${Math.floor(min / 60)} h ${min % 60} min`;   // (the app says "2 h 0 min" too)
+  if (min < 1440) return `${Math.floor(min / 60)} h`;
   return `${Math.floor(min / 1440)} d`;
 }
 /** "14:02": the clock time `min` minutes ago. */

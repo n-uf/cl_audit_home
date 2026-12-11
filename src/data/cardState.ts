@@ -202,6 +202,8 @@ export function renderCards() {
         age.textContent = held ? "reading…" : updatedBadge(a);   // words: SEO (the app's, CardAgo.words)
         age.title = held || a.oldMin != null ? "" : `${ageMin(a) < 1 ? "just now" : `${ageMin(a)} min ago`}`;
         age.classList.toggle("old", !held && a.oldMin != null);
+        // within the badge: "Updated 14:02" when it fits, else the time alone (PlanBadge's ViewThatFits)
+        if (!held && a.oldMin == null && age.clientWidth && age.scrollWidth > age.clientWidth + 1) age.textContent = age.textContent!.replace(/^Updated /, "");
       }
       const winOn = s.winBusy ? s.winBusy === "opening" : s.win;
       const dockOn = s.dockBusy ? s.dockBusy === "starting" : s.dock;
