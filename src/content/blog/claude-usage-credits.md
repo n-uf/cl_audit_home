@@ -93,6 +93,11 @@ sources:
     checked: 2026-12-01
     supports: "26.12.0 (2026-12-01): while credits are on, a Credits bar under the 5-hour and week bars on the card and in the Dock panel, and a third row in the menu bar menu; the five cases (cap and spent, no cap, cap without amount, no amounts or currency); amber from 80% of the cap, crimson at the cap or when credits run out; grey when old; hidden while credits are off; the 'Using usage credits' line stays."
     quote: "a Credits bar shows under the 5-hour and week bars"
+  - title: "cl_audit CHANGELOG, after 26.12.0 (n-uf/cl_audit): Credits look like the limits"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-11
+    supports: "After 26.12.0 (unreleased on main; pin to the new tag at release): on the card and the Dock icon's panel Credits is a row drawn like the limits, grey while the plan pays, amber once a limit is used up, red from 80% of the cap; alerts at 50%, 80% and the cap; the menu bar menu keeps the bar and the line."
+    quote: "Credits look like the limits"
 related:
   - /blog/claude-usage-limit-reached/
   - /blog/claude-max-vs-pro/
@@ -239,9 +244,9 @@ If you keep several Claude setups on one Mac, cl_audit, our free [Claude usage t
 
 ![cl_audit alert settings: Notify at and Notify when back](/img/guides/alert-settings.webp "cl_audit's Alerts: Notify at a level, and Notify when back for the reset. Sample data.")
 
-Since 26.12.0 (1 December 2026), cl_audit draws usage credits as a third bar. While credits are on for an account, a **Credits** bar sits under the 5-hour and week bars on the profile's card and in the Dock icon's panel, and it's a third row in the menu bar menu. It's hidden while credits are off.
+cl_audit draws usage credits as a row like the limits: on the card and in the Dock icon's panel it reads “of $164” and this month's spend; the menu bar menu keeps a bar of its own (“$6.40 of $10 this month”). It's hidden while credits are off.
 
-What it says depends on what Anthropic's usage reply gives:
+What the menu bar menu's bar says depends on what Anthropic's usage reply gives:
 
 | The reply has | The bar says |
 |---|---|
@@ -252,6 +257,6 @@ What it says depends on what Anthropic's usage reply gives:
 
 With a cap, the bar turns amber from 80% of it, and crimson once the cap is reached or the credits run out. cl_audit never makes an amount up. Credits read a while ago (the usual three missed reads) are drawn grey, as old numbers are. The menu bar icon and the Dock icon don't change.
 
-The older line is still there: while a profile is spending credits, its card and panels say "Using usage credits · $4.20 spent". With alerts on, cl_audit also sends a notification when a profile starts spending credits ("Claude Work is using usage credits · The 5-hour limit is full · $0.40 spent so far") and another when they run out. Your balance and spend limit stay in Settings ▸ Usage and `/usage`.
+The card and the panel no longer carry a separate “Using usage credits” line; the menu bar menu still says “Using usage credits · $4.20 spent”. With alerts on, you also hear at 50% and 80% of the cap and at the cap, and when credits are spent while the plan has room, and cl_audit sends a notification when a profile starts spending credits ("Claude Work is using usage credits · The 5-hour limit is full · $0.40 spent so far") and another when they run out. Your balance and spend limit stay in Settings ▸ Usage and `/usage`.
 
 [How the alerts work](/use-cases/claude-usage-limit-alerts/) covers both settings, and [the install steps](/install/) are short. The [cl_audit FAQ](/faq/) says what the Dock icon shows while a limit is full.

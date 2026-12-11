@@ -124,7 +124,7 @@ const jsonLd = [orgNode, {
     "A Dock icon per profile with its 5-hour and weekly usage limits, counting down to the reset when a limit is full",
     "Notifications at a set level, when a limit is full and when it resets",
     "A dashboard with a card per profile: switches for its Claude window and Dock icon, limits read from Anthropic, Claude Code usage history",
-    "A Credits bar for usage credits, under the 5-hour and weekly bars, while credits are on",
+    "A Credits row like the limits, with this month's spend against your cap, while usage credits are on",
     "Waiting on you (off by default): a profile's Claude Code sessions that need your OK or an answer, with an optional notification",
   ],
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -277,7 +277,7 @@ const jsonLd = [orgNode, {
           <div><b>Usage only</b><span>A profile with no Dock icon and no Claude window: one display instead of the switches. Its usage still shows on the dashboard, in the launcher and in alerts.</span></div>
           <div><b>Limit full</b><span>The card says when the profile is back (in 1h 42m, back at 15:28), the Dock icon counts down, and an alert comes when it's back. While the week is full, a green USE RESET key can open Terminal for Claude Code's week reset (menu bar: “Use a week reset…”). It shows only where Claude Code offers week resets on the folder.</span></div>
           <div><b>Waiting on you</b><span>Off until you turn it on per profile. A line under the bars counts the profile's Claude Code sessions that need your OK or an answer, and opens to up to 3 rows (folder, reason, how long). The menu bar icon gets a small amber count, and by default a notification comes when a session needs you. Needs Claude Code 2.1.326 or later.</span></div>
-          <div><b>Dock icon and Claude window</b><span>Profile settings. The Dock draws the usage, so the Dock icon app runs only when you click it. If the Dock can't draw it, Runs picks when the app starts: At login, With its window or When started. The Claude window can open and quit with the Dock icon.</span></div>
+          <div><b>Dock icon and Claude window</b><span>Profile settings. The Dock draws the usage, so the Dock icon app runs only when you click it. If the Dock can't draw it, Dock app runs picks when the app starts: At login, With Claude or When you start it. Open Claude decides whether a click goes on to open the Claude window.</span></div>
         </div>
         <a class="more" href="/dashboard/">Switches in the demo ›</a>
       </div>
@@ -297,8 +297,8 @@ const jsonLd = [orgNode, {
         <h4>Limits and cost</h4>
         <div class="list">
           <div><b>Fable's limit</b><span>Fable's own weekly limit (Max and Ultra plans, premium Team and Enterprise seats) shows as a third row, with its own alerts.</span></div>
-          <div><b>Credits bar</b><span>While usage credits are on, a third bar under the 5-hour and week bars: “$6.40 of $10” with “this month” under it where Anthropic's reply has a cap, “$6.40 this month” without one. Amber from 80% of the cap, crimson at it.</span></div>
-          <div><b>Usage credits</b><span>While a profile spends them, its card also says “Using usage credits · $4.20 spent”. An alert comes when it starts and when they run out.</span></div>
+          <div><b>Credits row</b><span>While usage credits are on, a third row drawn like the limits: “of $164” and this month's spend. Grey while the plan still pays, amber once a limit is used up, red from 80% of the cap.</span></div>
+          <div><b>Usage credits</b><span>While a profile spends them, its menu bar menu also says “Using usage credits · $4.20 spent”. Alerts come at 50% and 80% of the cap, at the cap, and when they run out.</span></div>
           <div><b>CSV and cost</b><span>The usage history saves as a CSV file. Its totals add what the same tokens would cost at API list prices. Not your bill.</span></div>
         </div>
         <a class="more" href="/dashboard/">The demo dashboard ›</a>

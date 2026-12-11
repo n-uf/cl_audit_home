@@ -241,7 +241,7 @@ There is no Add account. cl_audit finds your accounts on this Mac by itself: in 
 - **Sign in with another account…** runs Claude Code's own sign-in for an account that isn't on this Mac yet. The account that signs in becomes the one in use, and the one before goes on standby.
 - **Forget…**, in a standby account's address pop-up, takes it off the profile for good. Nothing on the Mac changes.
 
-An account can be in more than one profile, each with its own Claude Code folder. When another profile uses the account too, an amber line says so: "This account is also in use in “Work”. Both profiles show the same numbers."
+An account can be in more than one profile, each with its own Claude Code folder. When another profile uses the account too, the last line of the IN USE box says so in a calm blue: "Also in use in “Work”, so both show these numbers." It never blocks a sign-in or a switch.
 
 ## Where a switch starts
 
@@ -323,7 +323,7 @@ The folder had a sign-in, but it ran out. The card is red and gives the same sen
 
 ### Main and Work on the same account
 
-Terminal on Main's folder is signed in to ben@example.com, the account in use on your Work profile. An account can be in several profiles, so this is allowed: each profile keeps its own Claude Code folder, and both cards show ben@example.com's numbers. Main's Accounts card says so in one amber line, "This account is also in use in “Work”. Both profiles show the same numbers.", and that line never stops a sign-in or a switch. cl_audit reads a shared account once per read interval, and its limit alerts come once for the account, not from each profile. Before a switch to an account another profile's Claude window is on, the Switch page says that window shows the same sidebar.
+Terminal on Main's folder is signed in to ben@example.com, the account in use on your Work profile. An account can be in several profiles, so this is allowed: each profile keeps its own Claude Code folder, and both cards show ben@example.com's numbers. Main's IN USE box says so in its last line, in blue: "Also in use in “Work”, so both show these numbers." That line never stops a sign-in or a switch. cl_audit reads a shared account once per read interval, and its limit alerts come once for the account, not from each profile. Before a switch to an account another profile's Claude window is on, the Switch page says that window shows the same sidebar.
 
 ### Terminal is signed in to another account
 

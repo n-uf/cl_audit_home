@@ -24,7 +24,7 @@ faq:
   - q: "Can each account have its own level?"
     a: "Yes. The level, the refresh interval and Notify when back are set per profile, under Alerts in its settings, so a work seat can warn you at 80% while a personal plan warns at 95% or stays quiet. A profile without a Dock icon still gets its alerts."
   - q: "Does cl_audit alert me about Fable's limit, usage credits or Claude Code waiting for me?"
-    a: "Yes. Fable's own weekly limit, where the plan has one, alerts unless turned off for that profile. Usage credits alert when a profile starts spending them and when they run out. Waiting on you, off until turned on per profile, alerts when a Claude Code session needs your OK or an answer, and with + Finished when a turn ends."
+    a: "Yes. Fable's own weekly limit, where the plan has one, alerts unless turned off for that profile. Usage credits alert when a profile starts spending them and when they run out. Waiting on you, off until turned on per profile, alerts when a Claude Code session needs your OK or an answer, and with Finished too when a turn ends."
 sources:
   - title: "Anthropic Help Center: How do usage and length limits work?"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
@@ -105,7 +105,7 @@ Each alert fires once per limit and reset. A limit sitting at 92% won't ping you
 The same agent sends three more kinds of alert.
 
 - **Fable's weekly limit.** On Max and Ultra, and on premium Team and Enterprise seats, Fable has a weekly limit of its own. It alerts like the other two: "Claude Main: Fable weekly limit full · Back Thu 09:00", then "Claude Main: Fable is back". Its row on the card turns crimson, but the Dock icon doesn't become a countdown, since the other models still work. To leave it out for a profile, turn off Profile ▸ Fable's limit; then it's neither shown nor alerted.
-- **Usage credits.** They let a profile keep working past its plan limits, billed apart from the plan. With alerts on, you hear when a profile starts spending them ("Claude Work is using usage credits · The 5-hour limit is full · $0.40 spent so far") and when they run out. Meanwhile the card says "Using usage credits · $4.20 spent", and while credits are on, a Credits bar under the 5-hour and week bars shows what's spent this month.
+- **Usage credits.** They let a profile keep working past its plan limits, billed apart from the plan. With alerts on, you hear when a profile starts spending them ("Claude Work is using usage credits · The 5-hour limit is full · $0.40 spent so far") and when they run out. Meanwhile the card's Credits row shows what's spent this month against the cap, amber once a limit is used up and red from 80% of the cap. You also hear at 50% and 80% of the cap, and at the cap.
 - **A Claude window reopened.** Claude updates itself quietly, quitting every window and reopening only the standard one. cl_audit's agent reopens the profile windows the update closed, in the background, and tells you once: "Claude updated to 1.2.0 · Reopened Work's window". A window you closed yourself stays closed. Claude Code tasks the quit stopped aren't restarted.
 
 ## Claude Code waiting on you
@@ -114,7 +114,7 @@ Since 26.12.0, cl_audit can also tell you when a Claude Code session on this Mac
 
 With it on, the profile's sessions that need your OK or an answer, or that have finished a turn, are listed under its usage. On the dashboard card it's one line under the bars, "› WAITING ON YOU", with the number of sessions that need you. A click opens up to three rows, each with the folder, the reason and how long it has waited. In the menu bar, a small amber count follows the profile's icon while something needs you, and the same rows sit in its menu under the Week line. A turn that ended shows as Finished, Paused (its background tasks are still running) or Stopped (it ended on an error), and those don't count as needing you.
 
-Notifications are a choice per profile: Off, **Needs you** (the default) or **+ Finished**, which adds a turn that finished, paused or stopped. A repeat replaces the earlier notification instead of stacking, and it goes away when the session moves on. Claude app sessions get no Finished notification, because the app sends its own. The sound can be turned off.
+Notify when is a choice per profile: Off, **Needs you** (the default) or **Finished too**, which adds a turn that finished, paused or stopped. A repeat replaces the earlier notification instead of stacking, and it goes away when the session moves on. Claude app sessions get no Finished notification, because the app sends its own. The sound can be turned off.
 
 Before you turn it on:
 
