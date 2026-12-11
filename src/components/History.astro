@@ -3,6 +3,7 @@
 // top bar re-draw it in the browser for the selected profiles (see dashboard.astro).
 import { accounts, type Range } from "../data/demo";
 import { rangeHTML, sharesHTML, totalsHTML } from "../data/historyView";
+import { overviewHTML, limitHTML } from "../data/historyExtra";
 
 const kinds: Range[] = ["24h", "7d", "30d"];
 ---
@@ -12,9 +13,12 @@ const kinds: Range[] = ["24h", "7d", "30d"];
   <div class="hist-head hhead">
     <h3>Claude Code usage history</h3>
     <span class="keys" role="group" aria-label="Charts shown">
+      <!-- after 26.12.0: Overview is the first chart, with its own key (on as built); Limit comes last, its key off as built -->
+      <button type="button" class="key k lt" data-chart-key="overview" aria-pressed="true">Overview</button>
       <button type="button" class="key k lt" data-chart-key="heat" aria-pressed="true" aria-label="When you use Claude"><span class="kfull">When you use Claude</span><span class="kshort" aria-hidden="true">When</span></button>
       <button type="button" class="key k lt" data-chart-key="tokens" aria-pressed="true"><span class="kfull" data-tokens-title>Tokens per day</span><span class="kshort" aria-hidden="true">Tokens</span></button>
       <button type="button" class="key k lt" data-chart-key="shares" aria-pressed="true" aria-label="Where it goes"><span class="kfull">Where it goes</span><span class="kshort" aria-hidden="true">Where</span></button>
+      <button type="button" class="key k" data-chart-key="limit" aria-pressed="false">Limit</button>
     </span>
     <span class="grow"></span>
     {kinds.map((k) => <span class="hist-total disp h26" data-range={k} set:html={totalsHTML(k)} title="≈ cost: what the same tokens would cost on Anthropic's API, at list prices. Not your bill: plan use is paid by the plan." />)}
@@ -28,12 +32,17 @@ const kinds: Range[] = ["24h", "7d", "30d"];
   </div>
   <p class="no-charts sub" hidden>All charts are hidden; pick one above.</p>
 
+  <div data-ov-host set:html={overviewHTML()} />
+
   {kinds.map((k) => <div class="range-block" data-range={k} set:html={rangeHTML(k)} />)}
 
   <div class="chart-card" data-chart="shares">
     <div class="cc-head"><b>Where it goes</b><span>share of tokens in the period</span></div>
     {kinds.map((k) => <div class="shares range-shares" data-range={k} set:html={sharesHTML(k)} />)}
   </div>
+
+  <!-- Limit (after 26.12.0): the week's jumps of 5 points or more with what likely ran; starts hidden -->
+  <div data-lm-host set:html={limitHTML()} />
 
   <div class="legend sub">
     {accounts.map((a) => <span class="legend-item" data-account={a.id}><i style={`background:${a.color}`} />{a.name}</span>)}

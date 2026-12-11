@@ -67,12 +67,14 @@ const jsonLd = [
 
 <script>
   import { rangeHTML, sharesHTML, totalsHTML, csvFor } from "../data/historyView";
+  import { overviewHTML } from "../data/historyExtra";
   import { loadPrefs, loadOrder, saveOrder, applyPrefs } from "../data/prefs";
   import { allIds, type AccountId, type Range } from "../data/demo";
 
   const KEY = "cl_audit.dashboardHidden";
   const CHARTS = "cl_audit.dashboardCharts";   // charts switched off with their keys
-  const loadCharts = (): string[] => { try { return JSON.parse(localStorage.getItem(CHARTS) || "[]"); } catch { return []; } };
+  // (after 26.12.0 the Limit chart starts off: its key is dark until it is switched on)
+  const loadCharts = (): string[] => { try { const v = localStorage.getItem(CHARTS); return v === null ? ["limit"] : JSON.parse(v); } catch { return ["limit"]; } };
 
   /** Shows the charts whose keys are latched; the tokens key names the period's chart (per hour for 24 h). */
   function applyCharts(dash: HTMLElement) {
@@ -83,7 +85,7 @@ const jsonLd = [
     });
     dash.querySelectorAll<HTMLElement>("[data-chart]").forEach((c) => (c.hidden = off.includes(c.dataset.chart!)));
     const none = dash.querySelector<HTMLElement>(".no-charts");
-    if (none) none.hidden = off.length < 3;
+    if (none) none.hidden = off.length < 5;
     const t = dash.querySelector<HTMLElement>("[data-tokens-title]");
     if (t) t.textContent = dash.dataset.range === "24h" ? "Tokens per hour" : "Tokens per day";
     fitTotals(dash);
@@ -110,6 +112,7 @@ const jsonLd = [
     });
     dash.querySelectorAll<HTMLElement>(".dash-cards [data-account]").forEach((c) => (c.hidden = hidden.includes(c.dataset.account!)));
     dash.querySelectorAll<HTMLElement>(".legend-item").forEach((l) => (l.hidden = hidden.includes(l.dataset.account!)));
+    dash.querySelectorAll<HTMLElement>("[data-ov-host]").forEach((el) => (el.innerHTML = overviewHTML(ids)));
     dash.querySelectorAll<HTMLElement>(".range-block").forEach((el) => (el.innerHTML = rangeHTML(el.dataset.range as Range, ids)));
     dash.querySelectorAll<HTMLElement>(".range-shares").forEach((el) => (el.innerHTML = sharesHTML(el.dataset.range as Range, ids)));
     dash.querySelectorAll<HTMLElement>(".hist-total").forEach((el) => (el.innerHTML = totalsHTML(el.dataset.range as Range, ids)));
@@ -140,6 +143,21 @@ const jsonLd = [
         render(dash, load());
       }, 1600);
     }
+    // Overview's Numbers for (7 d, 30 d, All; "since 3 Nov" in its note for All) and Limit's profile key: the card re-draws in place
+    dash.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement, per = t.closest<HTMLElement>("[data-ov-per]"), lm = t.closest<HTMLElement>("[data-lm-for]");
+      if (per) {
+        const card = per.closest<HTMLElement>("[data-chart]")!;
+        card.querySelectorAll<HTMLElement>("[data-ov-per]").forEach((x) => x.classList.toggle("lt", x === per));
+        card.querySelectorAll<HTMLElement>("[data-ov-pane]").forEach((x) => (x.hidden = x.dataset.ovPane !== per.dataset.ovPer));
+        card.querySelector<HTMLElement>("[data-ov-since]")!.hidden = per.dataset.ovPer !== "all";
+      }
+      if (lm) {
+        const card = lm.closest<HTMLElement>("[data-chart]")!;
+        card.querySelectorAll<HTMLElement>("[data-lm-for]").forEach((x) => x.classList.toggle("lt", x === lm));
+        card.querySelectorAll<HTMLElement>("[data-lm-pane]").forEach((x) => (x.hidden = x.dataset.lmPane !== lm.dataset.lmFor));
+      }
+    });
     dash.querySelectorAll<HTMLButtonElement>("[data-chart-key]").forEach((b) =>
       b.addEventListener("click", () => {
         const id = b.dataset.chartKey!, off = loadCharts();
