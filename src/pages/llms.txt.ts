@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
   const posts = await getPosts();
 
   const summary =
-    `cl_audit is a free, source-available app for macOS (${requires}) that shows how much of each Claude profile's 5-hour and weekly usage limits is used, in the Dock, on a dashboard and in Mac notifications, with a Credits bar while usage credits are on and, if you turn it on, a list of the Claude Code sessions waiting on you. Each profile can have its own Claude Code folder, Claude window and Dock icon, so several Claude accounts run side by side on one Mac. It also shows Claude Code usage history read from local session files. It is made by n-uf (https://n-uf.com) under the PolyForm Perimeter 1.0.1 licence, and it is not affiliated with, endorsed by or sponsored by Anthropic. Source: ${repo}`;
+    `cl_audit is a free, source-available app for macOS (${requires}) that shows how much of each Claude profile's 5-hour and weekly usage limits is used, in the Dock, on a dashboard and in Mac notifications, with a Credits row while usage credits are on and, if you turn it on, a list of the Claude Code sessions waiting on you. Each profile can have its own Claude Code folder, Claude window and Dock icon, so several Claude accounts run side by side on one Mac. It also shows Claude Code usage history read from local session files. It is made by n-uf (https://n-uf.com) under the PolyForm Perimeter 1.0.1 licence, and it is not affiliated with, endorsed by or sponsored by Anthropic. Source: ${repo}`;
 
   // the use cases are always listed; the blog only once it has a page in this build (the default)
   const text = llmsTxt({

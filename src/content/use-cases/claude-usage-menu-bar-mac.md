@@ -239,7 +239,7 @@ The menu bar suits you better when:
 - **You work on a laptop screen.** With the Dock hidden or short of room, the top of the screen is where you already look.
 - **You want a menu.** Refresh now and the Claude window are a click away.
 
-The Dock icon shows more, though. It has its own click action, a details panel on press and hold, and when a limit is full it turns into the countdown with a crimson frame. If that's enough, leave the menu bar off. For the desktop or Notification Center there's also [the Claude usage widget for Mac](/use-cases/claude-usage-widget-mac/).
+The Dock icon shows more, though. A click shows its usage and can go on to open Claude (Open Claude), the details panel opens on press and hold, double-click or ⌥-click, and when a limit is full it turns into the countdown with a crimson frame. If that's enough, leave the menu bar off. For the desktop or Notification Center there's also [the Claude usage widget for Mac](/use-cases/claude-usage-widget-mac/).
 
 ## How cl_audit differs from menu bar-only trackers
 

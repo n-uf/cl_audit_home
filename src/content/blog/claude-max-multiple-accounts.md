@@ -141,7 +141,7 @@ Each profile reads its own account's figures from Anthropic, using that profile'
 - **Alerts per profile.** cl_audit sends a notification when a limit reaches a level you set, and with **Notify when back**, on by default, one more when a full limit resets. [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) shows what they look like.
 - **Usage history** by profile over 24 hours, 7 days or 30 days, read from the session files Claude Code writes on this Mac. Nothing is uploaded, and usage from claude.ai chats or other computers isn't in it.
 
-While usage credits are on for an account, its profile's card has a Credits bar under the 5-hour and week bars, and while it's spending them the card says "Using usage credits" and how much it has spent. For the figures to rely on, Claude's own Settings ▸ Usage page and `/usage` in Claude Code stay the source.
+While usage credits are on for an account, its profile's card has a Credits row like the limits, with this month's spend against the cap; it says “not in use now” while the plan still pays and “in use now” once a limit is used up. For the figures to rely on, Claude's own Settings ▸ Usage page and `/usage` in Claude Code stay the source.
 
 ## What cl_audit doesn't do
 
