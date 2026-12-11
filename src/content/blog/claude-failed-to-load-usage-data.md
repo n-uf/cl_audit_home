@@ -62,13 +62,13 @@ related:
   - /use-cases/claude-usage-limit-alerts/
 ---
 
-Claude failed to load usage data usually means the request for your plan limits didn't go through, most often because the usage endpoint is rate limited. Your work with Claude isn't what's limited: only the readout is missing. Anthropic's Claude Code docs say as much, and they describe what `/usage` does until the request works again. The Claude facts below come from Anthropic's own pages, read on 11 December 2026.
+Claude failed to load usage data usually means the request for your plan limits didn't go through, most often because the usage endpoint is rate limited. Your work with Claude isn't what's limited: only the readout is missing. Anthropic's Claude Code docs describe this failed request and what `/usage` does until it works again. The Claude facts below come from Anthropic's own pages, read on 11 December 2026.
 
 ## What "Claude failed to load usage data" means
 
-People search for this problem in a few ways: "Claude failed to load usage data", "usage endpoint is rate limited", "Claude usage unavailable". Anthropic's Claude Code docs describe the case under the heading "When the usage request fails" on their costs page. That page says that when the request for your plan limits fails, the usual cause is a rate-limited usage endpoint.
+Anthropic's Claude Code docs describe the case under the heading "When the usage request fails" on their costs page. That page says that when the request for your plan limits fails, the usual cause is a rate-limited usage endpoint.
 
-One caveat. We couldn't find the exact words "failed to load usage data" on the costs page or in the error reference, so we can't promise your message is the case the docs describe. The wording "the usage endpoint is rate limited" is Anthropic's. If your message reads differently, or comes from an app or a status line rather than from Claude Code's own `/usage`, the cause may be another one, and [Claude usage not updating](/blog/claude-usage-not-updating/) goes through the usual suspects.
+One caveat. We couldn't find the exact words "failed to load usage data" on the costs page or in the error reference, so we can't promise your message is the case the docs describe. The wording "the usage endpoint is rate limited" is Anthropic's. If your message reads differently, or an app or a status line shows your Claude usage as unavailable rather than Claude Code's own `/usage`, the cause may be another one, and [Claude usage not updating](/blog/claude-usage-not-updating/) goes through the usual suspects.
 
 Rate limited here is about the request for your numbers. It isn't your plan's usage limit. Anthropic's pages don't say what triggers it, so we won't guess.
 
@@ -88,7 +88,7 @@ The same page adds a detail for older installs: before v2.1.208, a rate-limited 
 
 Anthropic's pages give no general duration, and we won't invent one. What they do say is what the message tells you. A line such as `rate limited until 3:14am` in `/usage` means Claude Code can't fetch your plan limits again until then. If you press `r` earlier, expect the same message; press `r` after that time for fresh data.
 
-Say you see that line at 2:50am. There's nothing to fix and no reason to stop working: wait until 3:14, press `r`, and the last-known bars give way to fresh ones. So the practical answer is in the message itself. If it names a time, wait for it. If it names none, retry now and then, and look at the checks below.
+Say you see that line at 2:50am. There's nothing to fix and no reason to stop working: wait until 3:14, press `r`, and the last-known bars give way to fresh ones. If the message names no time, retry now and then, and look at the checks below.
 
 ## What to check meanwhile
 
@@ -96,7 +96,6 @@ Say you see that line at 2:50am. There's nothing to fix and no reason to stop wo
 2. **`/status` in Claude Code.** Anthropic's commands page says it opens the Status tab with the version, model, account and connectivity. Check that the account is the one you expect.
 3. **Settings ▸ Usage in Claude.** Anthropic's usage-limits page says it shows your current session with the time remaining and your next weekly reset. Anthropic's pages don't say whether it depends on the same request that failed, so use it as a second place to look rather than a guarantee.
 4. **Your version.** `claude --version`, then update if you're on something older than v2.1.208 and see the no-bars error.
-5. **Another try later.** The message tells you when retrying can work.
 
 ## A status line as another readout
 
@@ -117,7 +116,7 @@ If the message is about a limit, [Claude usage limit reached](/blog/claude-usage
 
 ## If you watch your limits in a Mac app
 
-An app that reads your limits can run into a busy service too. cl_audit is our free Mac app for that. Its background agent asks Anthropic's usage endpoint for every profile on its own interval and, per its README, backs off when Anthropic is busy. Settings ▸ General shows **Last read**, and **Refresh now** in a profile's menu asks again. Its usage history doesn't depend on that request: it comes from Claude Code's session files on your Mac, so the charts of tokens per day, project and model stay available. Only the limits come from Anthropic.
+An app that reads your limits can run into a busy service too. cl_audit is our free Mac app for that. Its background agent asks Anthropic's usage endpoint for every profile on its own interval and backs off when Anthropic is busy. Settings ▸ General shows **Last read**, and **Refresh now** in a profile's menu asks again. Its usage history doesn't depend on that request: it comes from Claude Code's session files on your Mac, so the charts of tokens per day, project and model stay available. Only the limits come from Anthropic.
 
 It can't make Anthropic's service answer, and it isn't a fix for a failed request. What it adds is a second place to see the limits across profiles, and [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) when a limit fills and again when it's back. cl_audit is an independent tool, not affiliated with Anthropic; [install cl_audit](/install/) if you want to try it. [How to check Claude usage on a Mac](/blog/check-claude-usage-mac/) compares it with the other ways.
 
