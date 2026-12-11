@@ -4,7 +4,7 @@
 // Terminal's sign-in and one sentence saying what to do, and the keys row changes to match. Red: the sign-in is on the
 // wrong account or gone. Amber: the sign-in is fine but can't be read yet, or a switch is under way.
 // Sample data only; every address is written in full, so Show emails off can hide it (data/emails.ts).
-import { accounts } from "./demo";
+import { accounts, clockAgo } from "./demo";
 import { emailsHTML } from "./emails";
 import { usualKeys, type KeysSpec } from "./cardKeys";
 
@@ -14,7 +14,7 @@ type Acc = (typeof accounts)[number];
 // profiles, so there is no clash, only Settings' amber shared note.)
 // (26.12.0: the demo row also has states WITH numbers, which change the profile's own figures (`figures`, demo.ts
 // setFigures) on its card, its menu bar menu and its Dock panels: Credits on, Week full.)
-export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "weekfull";
+export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "creditsfull" | "weekfull" | "old" | "problem";
 export type CardState = {
   /** A state with numbers: the profile's figures as it has them (its own otherwise). The card keeps its numbers, keys
    *  and plan badge as those figures make them; heading, sentence and keys are not used. */
@@ -30,6 +30,12 @@ export type CardState = {
   /** No notice: the limits keep their place with no numbers ("–"), the plan badge "–" over "reading…", and this one
    *  muted line under the account line (the card's row.line, Launcher.swift; ResolvedAccount.line) */
   line?: string;
+  /** A state with numbers that has a line too: amber, with a lamp, under the account line (the card's row.line, with the
+   *  numbers kept): "Numbers from 14:02 · the usage service is busy, next try in 2 min". */
+  note?: (a: Acc) => string;
+  /** The state is Claude's status page reporting a problem (ClaudeStatus): not this profile's figures but every card's and every
+   *  menu bar icon's dot, with one line; the figures stay as built. */
+  claudeProblem?: boolean;
 };
 
 /** The demo's profile whose card the "Demo: other states" row changes. */
@@ -112,6 +118,40 @@ export const cardStates: Record<CardStateKey, CardState> = {
     sentence: () => "",
     keys: usualKeys,
     figures: { creditsOn: { enabled: true, used: 6.4, cap: 10, currency: "USD" } },
+  },
+  // After 26.12.0 (Credits.row): the 5-hour limit full and usage credits paying, 148 of 164 dollars spent: the Credits row is
+  // "in use · $16 left", amber lamp, the amount and the last segments red, and the full box ends with "on credits"
+  creditsfull: {
+    label: "Credits in use",   // (the demo row's key: a label of the site's)
+    tone: "",
+    heading: () => "",
+    sentence: () => "",
+    keys: usualKeys,
+    figures: { five: 100, fiveWhen: "in 1h 42m", fiveLeftMin: 102, creditsOn: { enabled: true, used: 148, cap: 164, currency: "USD" } },
+  },
+  // After 26.12.0 (OldNumbers): three reads missed and more than 30 minutes since the last: the card says how old ("43 min old",
+  // amber) and why under the account, the bars are hatched and the percents dimmed, no time gone or pace is drawn, and the menu
+  // bar icon shows a warning triangle with the age
+  old: {
+    label: "Old numbers",   // (the demo row's key: a label of the site's)
+    tone: "",
+    heading: () => "",
+    sentence: () => "",
+    keys: usualKeys,
+    figures: { oldMin: 43 },
+    note: (a) => `Numbers from ${clockAgo(43)} · the usage service is busy, next try in 2 min`,   // words: SEO (the app's, OldNumbers.line)
+  },
+  // After 26.12.0 (ClaudeStatus): Claude's status page reports an open incident: a small amber dot after each profile's name on
+  // its card and at the top right of its menu bar icon, with one line saying what it is; a click opens status.claude.com.
+  // Every profile shows it, as the app reads the page once for all of them
+  problem: {
+    label: "Claude problem",   // (the demo row's key: a label of the site's)
+    tone: "",
+    heading: () => "",
+    sentence: () => "",
+    keys: usualKeys,
+    figures: {},
+    claudeProblem: true,
   },
   // 26.12.0 (WeekReset.swift): the week full, back in a day, on a folder where Claude Code offers week resets: the card's
   // full box with the green USE RESET key above Switch account, the Dock panel's Use reset key, and the menu bar menu's

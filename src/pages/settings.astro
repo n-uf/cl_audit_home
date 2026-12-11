@@ -29,6 +29,7 @@ const jsonLd = [
   import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
+  import { STATUS_WORDS, saveShowStatus } from "../data/claudeStatus";
   import { limitsHTML, whenWords, type Design, type TimeGone } from "../data/panelView";
   import { showWhatNow } from "../data/whatNow";
   import { signInNote, signInOtherNote } from "../data/signInNotes";
@@ -1021,6 +1022,24 @@ const jsonLd = [
       showWhatNow("Usage history", on ? "on" : "off", on
         ? "The dashboard's history, cost estimate and CSV are read from Claude Code's session files on this Mac again."
         : "cl_audit reads none of Claude Code's session files, so the dashboard's history, cost estimate and CSV are hidden. The limits still come from Anthropic.");
+      });
+    });
+    // Privacy ▸ Show Claude's status problems (after 26.12.0): off, the dot and the line are gone from the cards and the menu bar icons
+    const ssw = $("[data-toggle-status]")!;
+    const syncStatus = () => {
+      const on = !document.documentElement.classList.contains("no-status");
+      setSwitch(ssw, on); $("[data-status-t]")!.textContent = on ? STATUS_WORDS.shown : STATUS_WORDS.hidden;
+    };
+    syncStatus();
+    ssw.addEventListener("click", () => {
+      if (ssw.matches(".pulse-on, .pulse-off")) return;
+      const on = document.documentElement.classList.contains("no-status");   // it was off, so it turns on
+      pulse(ssw, $("[data-status-t]"), on, 600, () => {
+        saveShowStatus(on);
+        applyPrefs(prefs); syncStatus();
+        showWhatNow(STATUS_WORDS.setting, on ? "on" : "off", on
+          ? "cl_audit's background agent reads status.claude.com again, at most every 5 minutes, and shows a dot and a line while Claude has a problem."
+          : "The status page isn't read, and no dot or line shows.");   // words: SEO (the site's, after ClaudeStatusSetting.info)
       });
     });
     show();

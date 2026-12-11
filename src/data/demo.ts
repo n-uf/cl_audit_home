@@ -47,16 +47,38 @@ export type CreditsOn = { enabled: boolean; out?: boolean; used: number | null; 
 export const accounts = [
   { id: "home" as AccountId, name: "home", label: "HOME", email: "you@example.com", plan: "Max", hex: "#d97757", color: "var(--acc-home)", tint: "t-orange",
     icon: "/img/acc/home-bars-orange.png", dir: "~/.claude", data: "~/Library/Application Support/Claude", five: 34, fiveWhen: "in 3 h 12 min", week: 12, weekWhen: "in 6 days", fiveLeftMin: 192, weekLeftMin: 6 * 1440 + 200, updated: "just now", winOpen: true,
-    fable: 41 as number | null, fableLeftMin: 2 * 1440 + 620, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false },
+    fable: 41 as number | null, fableLeftMin: 2 * 1440 + 620, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false, oldMin: null as number | null },
   { id: "work" as AccountId, name: "work", label: "WORK", email: "team-1@work.example", plan: "Team", hex: "#14b8a6", color: "var(--acc-work)", tint: "t-teal",
     icon: "/img/acc/work-full.png", dir: "~/.claude-work", data: "~/Library/Application Support/Claude-work", five: 100, fiveWhen: "in 1h 42m", week: 61, weekWhen: "in 3 days", fiveLeftMin: 102, weekLeftMin: 3 * 1440 + 300, updated: "1 min ago", winOpen: true,
-    fable: null as number | null, fableLeftMin: 0, credits: 4.2 as number | null, creditsOn: { enabled: true, used: 4.2, cap: null, currency: "USD" } as CreditsOn | null, weekResets: false },
+    fable: null as number | null, fableLeftMin: 0, credits: 4.2 as number | null, creditsOn: { enabled: true, used: 4.2, cap: null, currency: "USD" } as CreditsOn | null, weekResets: false, oldMin: null as number | null },
   { id: "side" as AccountId, name: "side", label: "SIDE", email: "side@example.com", plan: "Pro", hex: "#8b5cf6", color: "var(--acc-side)", tint: "t-purple",
     icon: "/img/acc/side-statusBar.png", dir: "~/.claude-side", data: "~/Library/Application Support/Claude-side", five: 12, fiveWhen: "in 4 h 40 min", week: 40, weekWhen: "in 5 days", fiveLeftMin: 280, weekLeftMin: 5 * 1440 + 90, updated: "2 min ago", winOpen: false,
-    fable: null as number | null, fableLeftMin: 0, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false },
+    fable: null as number | null, fableLeftMin: 0, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false, oldMin: null as number | null },
 ];
 
 type Acc = (typeof accounts)[number];
+
+// ── How old a profile's numbers are (after 26.12.0, StatusRecord OldNumbers, CardParts) ─────────────────────────────────
+// `oldMin`: set while the demo shows the numbers as old (3 missed reads and at least 30 minutes): the card's badge says how
+// old, the bars are hatched, the menu bar icon gets a warning triangle and its age. Otherwise the numbers are fresh, as old
+// as `updated` says ("just now", "1 min ago", …).
+/** Minutes since the profile's numbers were read: its own `updated` words, or `oldMin` while they are old. */
+export const ageMin = (a: Pick<Acc, "updated" | "oldMin">) => a.oldMin ?? (parseInt(a.updated, 10) || 0);
+/** "43 min", "2 h 10 min", "14 h", "2 d": how old, as OldNumbers.span says it. */
+export function oldSpan(min: number) {
+  if (min < 60) return `${min} min`;   // words: SEO (the app's, OldNumbers.span)
+  if (min < 1440) return min % 60 && min < 360 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${Math.floor(min / 60)} h`;
+  return `${Math.floor(min / 1440)} d`;
+}
+/** "14:02": the clock time `min` minutes ago. */
+export const clockAgo = (min: number, now = new Date()) => {
+  const d = new Date(now.getTime() - min * 60000);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+/** The card's read badge: "Updated 14:02" (its help says "12 min ago"), or "43 min old" once the numbers are old. */
+export const updatedBadge = (a: Pick<Acc, "updated" | "oldMin">) => (a.oldMin != null ? `${oldSpan(a.oldMin)} old` : `Updated ${clockAgo(ageMin(a))}`);   // words: SEO (the app's, CardParts)
+/** The same, as the menu and the Dock panel say it: "Updated 14:02 · 12 min ago". */
+export const updatedLine = (a: Pick<Acc, "updated" | "oldMin">) => `Updated ${clockAgo(ageMin(a))} · ${ageMin(a) < 1 ? "just now" : `${oldSpan(ageMin(a))} ago`}`;   // words: SEO (the app's, Details)
 /** The demo states with numbers (data/cardStates.ts, a state's `figures`: Credits on, Week full) change a profile's own
  *  figures, so its card, its menu bar menu and its Dock panels all draw them, from these same objects. The profile's
  *  figures as built are kept, and each change starts from them. */

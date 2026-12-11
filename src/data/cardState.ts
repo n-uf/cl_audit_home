@@ -5,7 +5,7 @@
 // icon starts, and so on. The state lives on window, so it survives page changes (not a reload).
 // The dashboard's "Demo: other states" keys put one card (demoProfile) into a state with no numbers (cardStates.ts) and
 // back: its usage slot, keys row, plan badge and account line change, nothing else.
-import { accounts, setFigures, type AccountId } from "./demo";
+import { accounts, setFigures, updatedBadge, ageMin, type AccountId } from "./demo";
 import { loadPrefs, fillCardLimits } from "./prefs";
 import { fullLimit, weekResetFor } from "./panelView";
 import { weekResetNote, WEEK_RESET_WORDS } from "./weekReset.mjs";
@@ -151,8 +151,10 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   msg.innerHTML = notice ? stateSlotHTML(a, notice) : "";
   card.querySelector(".usage-slot")?.classList.toggle("msg", !!notice);
   card.querySelector("[data-card-limits]")?.toggleAttribute("data-none", held);
+  // the one line under the account: Held back's muted one, or (a state with numbers) an amber one, as old numbers have
+  const noteText = held ? st!.line! : key && key !== "split" ? cardStates[key].note?.(a) ?? "" : "";
   const note = card.querySelector<HTMLElement>("[data-inuse-note]");
-  if (note) { note.hidden = !held; note.textContent = st?.line ?? ""; }
+  if (note) { note.hidden = !noteText; note.textContent = noteText; note.classList.toggle("amber", !held && !!noteText); }
   // the split by hand (sketch 97ebf0a): Terminal's numbers (fillCardLimits), its account on the account line, the amber
   // line under the numbers (a link to Settings ▸ Accounts) and the window key amber, then Terminal and ⋯
   card.querySelector("[data-split-line]")?.remove();
@@ -168,8 +170,6 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   // held back: no plan and no read time to show (the badge's "–" over "reading…", PlanBadge with neither: a seat not known
   // is a stale reading, Headline.otherReading, so StatusRecord.shown drops the plan and updatedAt, CardAgo.words(nil))
   if (planName) planName.textContent = held ? "–" : split ? TERMINAL.plan : planName.dataset.plan!;
-  const planAge = plan?.querySelector<HTMLElement>("small");
-  if (planAge) { planAge.dataset.age ??= planAge.textContent ?? ""; planAge.textContent = held ? "reading…" : planAge.dataset.age; }   // words: SEO (the app's, CardAgo.words)
   card.querySelector(".inuse")?.classList.toggle("split", split);
   card.querySelector(".inuse")?.classList.toggle("out", !!st?.out);
   card.querySelector(".inuse")?.classList.toggle("unlit", !!st?.lampOff);
@@ -180,6 +180,9 @@ export function renderCards() {
   // a demo state with numbers puts its figures on the profile while the dashboard (the page with the demo row) shows it,
   // so its menu bar icon and menu and its Dock panels draw them too; elsewhere the profile has its own
   const figKey = document.querySelector("[data-card-demo]") ? shown[demoProfile] ?? "" : "";
+  // Claude's status page reports a problem (the demo's Claude problem key): every profile's dot and line, and the menu bar icons'
+  const problem = !!figKey && !!cardStates[figKey].claudeProblem;
+  if (root.classList.contains("claude-problem") !== problem) { root.classList.toggle("claude-problem", problem); w.clMenuBar?.(); }
   if (setFigures(demoProfile, (figKey && cardStates[figKey].figures) || null)) {
     w.clMenuBar?.();
     // a card whose figures changed draws again, whatever its key now (back to its own: "", which an unset key also reads as,
@@ -191,6 +194,15 @@ export function renderCards() {
     root.classList.toggle(`win-${a.id}`, s.win && !s.winBusy);
     document.querySelectorAll<HTMLElement>(`.acc[data-account="${a.id}"]`).forEach((card) => {
       paintState(card, a, s.win);
+      // the read badge under the plan: "Updated 14:02" (its help: "12 min ago"), "43 min old" in amber once the numbers are old,
+      // "reading…" while held back (as the app's CardAgo.words says it)
+      const age = card.querySelector<HTMLElement>(".plan small");
+      if (age) {
+        const held = card.dataset.cardStateKey === "held";
+        age.textContent = held ? "reading…" : updatedBadge(a);   // words: SEO (the app's, CardAgo.words)
+        age.title = held || a.oldMin != null ? "" : `${ageMin(a) < 1 ? "just now" : `${ageMin(a)} min ago`}`;
+        age.classList.toggle("old", !held && a.oldMin != null);
+      }
       const winOn = s.winBusy ? s.winBusy === "opening" : s.win;
       const dockOn = s.dockBusy ? s.dockBusy === "starting" : s.dock;
       paint(card.querySelector("[data-chip-w]"), card.querySelector("[data-win-switch]"), winOn, !!s.winBusy, winSub(s));
