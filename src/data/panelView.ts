@@ -4,7 +4,7 @@
 import { accounts, rgbOf, type AccountId } from "./demo";
 import { emailHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
-import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
+import { creditsBar, creditsColor, CREDITS_WORDS, creditsRow, creditsFill, creditsSegmentTone, creditsBreathing, CREDITS_ROW_WORDS, CREDITS_ROW_COLORS } from "./credits.mjs";
 import { weekResetInMenu, weekResetAsKey, WEEK_RESET_WORDS } from "./weekReset.mjs";
 
 export type Design = "glow" | "rings" | "numbers" | "segments" | "pace";
@@ -35,15 +35,9 @@ function limits(id: AccountId): L[] {
   if (fableShown(id)) ls.push({ name: "Fable", title: "Fable · week", p: a.fable!, left: a.fableLeftMin, elapsed: Math.round((1 - a.fableLeftMin / 10080) * 100) });
   return ls;
 }
-/** While a profile spends usage credits: one line under its limits (card, panels, menus). */
-export function creditsHTML(id: AccountId) {
-  const a = accounts.find((x) => x.id === id)!;
-  return a.credits == null ? "" : `<div class="credits-line"><span class="disp"><span class="a">Using usage credits</span> <em>· $${a.credits.toFixed(2)} spent</em></span></div>`;
-}
-/** The Credits bar (26.12.0, CreditsBarView): the third under the 5-hour and the week on the card and in the Dock panels,
- *  in every design drawn as the glow bars draw a limit: "Credits" and the value on one line (the percent's size, in the
- *  level's colour), the bar when there is a cap, the period under it. Only while credits are on (or ran out); the
- *  "Using usage credits" line, under it, stays as it was. */
+/** The Credits bar (26.12.0, CreditsBarView): "Credits" and the value on one line (the percent's size, in the level's
+ *  colour), the bar when there is a cap, the period under it. After 26.12.0 the card and the Dock panels draw the Credits row
+ *  instead (crRowHTML); the bar stays where the app keeps it: the account boxes of Settings ▸ Accounts and the Switch page. */
 export function creditsBarHTML(id: AccountId, large = false) {
   const a = accounts.find((x) => x.id === id)!;
   const b = creditsBar(a.creditsOn);
@@ -54,6 +48,54 @@ export function creditsBarHTML(id: AccountId, large = false) {
     (b.percent != null ? `<div class="pn-bar" style="height:${large ? 9 : 7}px"><i style="width:${b.percent}%;background:${c};box-shadow:0 0 8px ${c}"></i></div>` : "") +
     (b.period ? `<div class="pn-sub">${b.period}</div>` : "") + `</div>`;
 }
+
+// ── The Credits row (after 26.12.0, CreditsRowView): a third row in the card's own look ───────────────────────────────────
+type CRow = NonNullable<ReturnType<typeof creditsRow>>;
+const crTone = (t: string) => (t === "grey" ? "var(--muted)" : t === "slate" ? CREDITS_ROW_COLORS.slate : t === "amber" ? CREDITS_ROW_COLORS.amber : CREDITS_ROW_COLORS.red);
+/** The row for a profile, or null: credits off. A plan limit full now (any of the three) is what makes them "in use". */
+function crRowOf(id: AccountId): CRow | null {
+  const a = accounts.find((x) => x.id === id)!;
+  return creditsRow(a.creditsOn, limits(id).some((l) => l.p >= 100));
+}
+/** "Credits" with its lamp: amber and breathing while in use, red and steady once used up, none while the plan pays. */
+const crName = (r: CRow, cls: string) => `<span class="${cls} cr-name">${r.lamp ? `<i class="cr-lamp ${r.lamp}"></i>` : ""}${CREDITS_ROW_WORDS.title}</span>`;
+const crBarColor = (r: CRow) => crTone(r.state === "nearCap" ? "red" : r.barTone);
+function crSegs(r: CRow, h: number) {
+  const br = creditsBreathing(r);
+  return `<div class="pn-segs" style="height:${h}px">${Array.from({ length: 12 }, (_, i) => {
+    const f = r.percent == null ? 0 : creditsFill(r.percent, i), c = crTone(creditsSegmentTone(r, i));
+    const lit = f >= 1 ? `background:${c}` : f > 0 ? `background:linear-gradient(90deg, ${c} ${Math.round(f * 100)}%, transparent ${Math.round(f * 100)}%)` : "";
+    return `<i${br && br.index === i ? ' class="cr-breathe"' : ""}${lit ? ` style="${lit}${r.spending ? `;box-shadow:0 0 5px ${c}80` : ""}"` : ""}></i>`;
+  }).join("")}</div>`;
+}
+/** The row in the look `design`: a bar (Glow, Pace), twelve segments, a third ring, a third number. Under a full limit it
+ *  goes across the whole card (creditsUnderHTML). */
+function crRowHTML(r: CRow, design: Design, large: boolean) {
+  const words = `<span class="pn-sub cr-words" style="color:${crTone(r.wordsTone)}">· ${r.words}</span>`;
+  const amount = `<b class="pn-pct" style="color:${crTone(r.tone)};font-size:${large ? 15 : 13}px">${r.amount}</b>`;
+  const cap = r.capWords ? `<span class="pn-sub cr-cap">${r.capWords}</span>` : "";
+  const head = `<div class="pn-row">${crName(r, `pn-name strong${large ? "" : " sm"}`)}${words}<span class="spacer"></span>${cap}${amount}</div>`;
+  const attrs = `class="pn-lim credits-row" title="${r.help}" data-credits-state="${r.state}"`;
+  if (design === "rings") {
+    const d = large ? 96 : 66, w = large ? 10 : 7, rr = (d - w) / 2, c = 2 * Math.PI * rr, col = crBarColor(r);
+    return `<div class="pn-ring credits-row" title="${r.help}" data-credits-state="${r.state}"><svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}">` +
+      `<circle cx="${d / 2}" cy="${d / 2}" r="${rr}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="${w}"/>` +
+      `<circle cx="${d / 2}" cy="${d / 2}" r="${rr}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c * (r.percent ?? 0)) / 100} ${c}" transform="rotate(-90 ${d / 2} ${d / 2})"/>` +
+      `<text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" fill="${crTone(r.tone)}" font-size="${large ? 14 : 11}" font-weight="700">${r.amount}</text></svg>` +
+      `${crName(r, "pn-ring-name")}<div class="pn-sub cr-words" style="color:${crTone(r.wordsTone)}">${r.words}</div></div>`;
+  }
+  if (design === "numbers") {
+    return `<div class="pn-num credits-row" title="${r.help}" data-credits-state="${r.state}">${crName(r, "pn-sub strong")}` +
+      `<div class="pn-big" style="color:${crTone(r.tone)}"><b style="font-size:${large ? 30 : 22}px">${r.amount}</b></div>` +
+      `<div class="pn-bar" style="height:4px">${r.percent == null ? "" : `<i style="width:${r.percent}%;background:${crBarColor(r)}"></i>`}</div>` +
+      `<div class="pn-sub cr-words" style="color:${crTone(r.wordsTone)}">${r.words}${r.capWords ? ` · ${r.capWords}` : ""}</div></div>`;
+  }
+  if (design === "segments") return `<div ${attrs}>${head}${crSegs(r, large ? 11 : 9)}</div>`;
+  const h = large ? 9 : 7, col = crBarColor(r);
+  return `<div ${attrs}>${head}${r.percent == null ? "" : `<div class="pn-bar" style="height:${h}px"><i class="${r.spending ? "cr-breathe-bar" : ""}" style="width:${r.percent}%;background:${col};${r.spending ? `box-shadow:0 0 8px ${col}` : ""}"></i></div>`}</div>`;
+}
+/** The row across the whole card under a full limit's box (the FULL panel). */
+const crUnderHTML = (r: CRow, design: Design, large: boolean) => `<div class="pn-limits credits-under${large ? " large" : ""}">${crRowHTML(r, design === "rings" || design === "numbers" ? "glow" : design, large)}</div>`;
 
 const pct = (l: L, size: number) => l.none
   ? `<b class="pn-pct none" style="font-size:${size}px">–</b>`
@@ -106,19 +148,22 @@ const sample: L[] = [
 
 /** The limits part of a panel in one design (`"sample"`: the app's sample figures, for the card style preview; `none`:
  *  the profile's limits with no numbers, as while they are held back). */
-export function limitsHTML(id: AccountId | "sample", design: Design, large: boolean, none = false) {
+export function limitsHTML(id: AccountId | "sample", design: Design, large: boolean, none = false, o: { credits?: boolean } = {}) {
+  // `credits` (the card and the Dock panels, after 26.12.0): the Credits row too, a third row in this look while credits are on
+  const row = o.credits && id !== "sample" ? crRowOf(id) : null;
   if (none && id !== "sample") {
     const ls = limits(id).map((l) => ({ ...l, none: true }));
     const draw = { glow, rings: ring, numbers: number, segments, pace }[design];
     const cls = design === "rings" ? "pn-limits rings" : design === "numbers" ? "pn-limits numbers" : "pn-limits";
     return `<div class="${cls}${large ? " large" : ""}${ls.length > 2 ? " three" : ""}">${ls.map((l) => draw(l, large)).join("")}</div>`;
   }
-  if (id !== "sample" && fullLimit(id)) return fullHTML(id, design);
+  if (id !== "sample" && fullLimit(id)) return fullHTML(id, design, row, large);
   const ls = id === "sample" ? sample : limits(id);
   const draw = { glow, rings: ring, numbers: number, segments, pace }[design];
   const cls = design === "rings" ? "pn-limits rings" : design === "numbers" ? "pn-limits numbers" : "pn-limits";
-  // three limits side by side (Fable's) are drawn a size smaller in Rings and Numbers, as in the app
-  return `<div class="${cls}${large ? " large" : ""}${ls.length > 2 ? " three" : ""}">${ls.map((l) => draw(l, large)).join("")}</div>`;
+  // three limits side by side (Fable's, or the Credits row) are drawn a size smaller in Rings and Numbers, as in the app
+  const n = ls.length + (row ? 1 : 0);
+  return `<div class="${cls}${large ? " large" : ""}${n > 2 ? " three" : ""}${n > 3 ? " four" : ""}">${ls.map((l) => draw(l, large)).join("")}${row ? crRowHTML(row, design, large) : ""}</div>`;
 }
 
 export const designs: [Design, string][] = [["glow", "Glow"], ["rings", "Rings"], ["numbers", "Numbers"], ["segments", "Segments"], ["pace", "Pace"]];
@@ -155,7 +200,7 @@ export function weekResetFor(id: AccountId) {
   const o = { week: a.week, weekFull: !!f && (f.name === "Week" || f.other === "Week"), offered: a.weekResets };
   return { inMenu: weekResetInMenu(o), asKey: weekResetAsKey(o) };
 }
-function fullHTML(id: AccountId, design: Design) {
+function fullHTML(id: AccountId, design: Design, row: CRow | null = null, large = false) {
   const f = fullLimit(id)!;
   const rows = limits(id).map((l) => {
     const hot = l.p >= 100;
@@ -166,7 +211,10 @@ function fullHTML(id: AccountId, design: Design) {
     return `<div class="fl-row"><div class="fl-name"><b>${l.name}</b><span class="${hot ? "fl-hot" : ""}">${words}</span></div>${meter}${pct(l, 12.5)}</div>`;
   }).join("");
   const title = `${f.name} full${f.other ? ` · ${f.other} too` : ""}`;
-  return `<div class="fl"><div class="fl-rows">${rows}</div><div class="fl-box"><b class="fl-title">${title}</b><span class="fl-in"><small>in</small> ${countdownWords(f.left)}</span><span class="fl-back" data-back-min="${f.left}">${backWords(f.left)}</span></div></div>`;
+  // the Credits row goes across the whole card, under the limits and the box; the box's last line says "on credits" (amber)
+  // or "credits used up" (red) (Credits.swift CreditsRow.panelLine)
+  const cl = row?.panelLine ? `<span class="fl-credits ${row.panelLine.tone}">${row.panelLine.text}</span>` : "";
+  return `<div class="fl"><div class="fl-rows">${rows}</div><div class="fl-box"><b class="fl-title">${title}</b><span class="fl-in"><small>in</small> ${countdownWords(f.left)}</span><span class="fl-back" data-back-min="${f.left}">${backWords(f.left)}</span>${cl}</div></div>${row ? crUnderHTML(row, design, large) : ""}`;
 }
 
 /** The profile's two limits as a dashboard card draws them: the small panel design, one for every card; while a
@@ -174,7 +222,7 @@ function fullHTML(id: AccountId, design: Design) {
  *  spends usage credits, that line. A standby account is never read, so the card shows none. */
 export function cardLimitsHTML(id: AccountId, design: Design) {
   const a = accounts.find((x) => x.id === id)!;
-  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false)}${creditsBarHTML(id)}${creditsHTML(id)}</div>`;
+  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false, false, { credits: true })}</div>`;
 }
 /** What the card's limits say to a screen reader: their numbers, or (held back: `none`) that they show none. */
 export function cardLimitsLabel(id: AccountId, none = false) {
@@ -188,7 +236,7 @@ export function panelHTML(id: AccountId, design: Design, opts: { name?: string; 
   const a = accounts.find((x) => x.id === id)!;
   const name = opts.name ?? a.name;
   const head = `<div class="pn-head small"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b><span class="pn-plan">${a.plan}</span></div>`;   // the profile's light (26.11.81, ProfileLED)
-  return `<div class="pn">${head}${limitsHTML(id, design, false)}${creditsBarHTML(id)}${creditsHTML(id)}<div class="pn-sub pn-note">${opts.note ?? ""}</div></div>`;
+  return `<div class="pn">${head}${limitsHTML(id, design, false, false, { credits: true })}<div class="pn-sub pn-note">${opts.note ?? ""}</div></div>`;
 }
 
 /** The details panel (Details.swift DetailsView: double-click or ⌥-click on the Dock icon, or a click with Click set to
@@ -223,6 +271,6 @@ export function detailsHTML(id: AccountId, design: Design, opts: { name?: string
     (!split && weekResetFor(id).asKey ? `<button type="button" class="pill small greenk" data-week-reset="${id}" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.key}</button>` : "") +
     `<span class="spacer"></span>` +
     `<a class="pill small pn-gear" href="/settings/" data-profile-settings="${id}" title="Settings…" aria-label="Profile settings">⚙︎</a></div>`;
-  const limits = split ? limitsHTML("sample", design, true) : limitsHTML(id, design, true) + creditsBarHTML(id, true) + creditsHTML(id);
+  const limits = split ? limitsHTML("sample", design, true) : limitsHTML(id, design, true, false, { credits: true });
   return `<div class="pn large${split ? " split" : ""}">${head}${limits}${split ? windowLineHTML(id) : ""}${keys}<div class="pn-sub pn-upd">Updated ${a.updated}</div></div>`;
 }

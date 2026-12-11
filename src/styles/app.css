@@ -1494,15 +1494,35 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 /* Fable's third row: Rings and Numbers draw three limits a size smaller, as the app */
 .pn-limits.three.rings svg { width: 54px; height: 54px; }
 .pn-limits.three.numbers .pn-big b { font-size: 24px !important; }
-/* usage credits, while a profile spends them: one display line under the limits */
-.credits-line { margin-top: 8px; }
-.credits-line .disp { max-width: 100%; }
 /* the Credits bar (26.12.0, CreditsBarView): the third under the 5-hour and the week while credits are on, in every
    design drawn as a glow bar: "Credits" and the value on one line, the bar (with a cap), the period under it */
 .credits-bar { margin-top: 8px; gap: 4px; }
 .credits-bar.large { margin-top: 10px; }
 .credits-bar .pn-row .pn-pct { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .credits-bar > .pn-sub { font-size: 11px; }
+
+/* The Credits row (after 26.12.0, CreditsRowView): a third row in the card's own look, across the whole card also under a
+   full limit. The lamp before "Credits" is amber and breathes while credits pay, red and steady once used up; only Credits
+   moves, and not with Reduce motion. The "Using usage credits" line is gone from the card and the Dock panel. */
+.credits-row .cr-name { display: inline-flex; align-items: center; gap: 5px; }
+.cr-lamp { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.cr-lamp.amber { background: #ffb24a; box-shadow: 0 0 5px rgba(255,178,74,.85); animation: cr-breathe 2.4s ease-in-out infinite; }
+.cr-lamp.red { background: #ff6b5e; box-shadow: 0 0 5px rgba(255,107,94,.85); }
+.credits-row .cr-words { white-space: nowrap; }
+.credits-row .cr-cap { margin-left: auto; white-space: nowrap; opacity: .75; }
+.credits-row .cr-cap + .pn-pct { margin-left: 4px; }
+.credits-row .pn-row .spacer { flex: 1; }
+.pn-segs i.cr-breathe, .pn-bar i.cr-breathe-bar { animation: cr-breathe 2.4s ease-in-out infinite; }
+@keyframes cr-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .cr-lamp.amber, .pn-segs i.cr-breathe, .pn-bar i.cr-breathe-bar { animation: none; } }
+.credits-under { margin-top: 9px; }
+.fl-credits { font: 600 8.5px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.fl-credits.amber { color: #ffb24a; }
+.fl-credits.red { color: #ff6b5e; }
+.face-silver .fl-credits.amber { color: #9a5b00; }
+.face-silver .fl-credits.red { color: #b42318; }
+.pn-limits.four.rings svg { width: 54px; height: 54px; }
+.pn-limits.four.numbers .pn-big b { font-size: 22px !important; }
 
 /* A profile's menu bar icon (data/menubar.ts draws it): label, then the drawing, then the countdown while full */
 .mbg { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/1 var(--font); white-space: nowrap; }
