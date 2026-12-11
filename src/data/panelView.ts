@@ -16,7 +16,37 @@ const short = (min: number) => (min >= 1440 ? dayWords(min) : min >= 60 ? `${Mat
 
 // `none`: no number to show (the numbers held back): "–" in the secondary colour, an empty meter, no reset words, no pace
 // chip or marker (PanelDesigns.swift with a nil percent and no reset)
-type L = { name: string; title: string; p: number; left: number; elapsed: number; none?: boolean };
+type L = { name: string; title: string; p: number; left: number; elapsed: number; none?: boolean; pace?: { projected: number; reachesMin?: number } };
+/** Time gone (after 26.12.0, TimeGone.swift): how a surface draws how much of a limit's window has gone, Mark (a white tick across
+ *  the usage bar) or Bar (a thin bar above it). The dashboard cards and the widget choose it (Bar as built); the Dock panels
+ *  keep the tick. `pace`: the card's Glow bars show where the limit is heading (the pace tick and its words). */
+export type TimeGone = "mark" | "bar";
+export type DrawOpts = { tg?: TimeGone; pace?: boolean };
+type Draw = (l: L, large: boolean, o: DrawOpts) => string;
+// Where each limit is heading at its present rate (LimitHistory.pace: the percent at the reset, and when it would reach 100%):
+// the demo's own figures, as the app works them out from the percent log. Not for Fable's own limit, a full limit or the
+// first hours after a reset.
+const PACE: Partial<Record<AccountId, Record<string, { projected: number; reachesMin?: number }>>> = {
+  home: { "5-hour": { projected: 61 }, Week: { projected: 34 } },
+  work: { Week: { projected: 78 } },
+  side: { "5-hour": { projected: 31 }, Week: { projected: 112, reachesMin: 2 * 1440 + 400 } },
+};
+/** "100% by Fri 06:20" (fills before the reset), "100% at reset", "≈61% at reset" (LimitJumpWords.pace); red when over. */
+export function paceWords(m: { projected: number; reachesMin?: number }, now = new Date()) {
+  const over = m.projected >= 100;
+  if (over) return { over, words: m.reachesMin != null ? `100% by ${whenWords(new Date(now.getTime() + m.reachesMin * 60000), now)}` : "100% at reset" };   // words: SEO (the app's, LimitJumpWords.pace)
+  return { over, words: `≈${Math.round(Math.min(m.projected, 99.4))}% at reset` };   // words: SEO (the app's, LimitJumpWords.pace)
+}
+/** "31% of the window gone" (TimeGoneWords.gone). */
+export const goneWords = (e: number) => `${e}% of the window gone`;   // words: SEO (the app's, TimeGoneWords)
+/** The chip's verdict (PaceVerdict.of): none for a full limit or the window's first percent; ±10 points is on pace. */
+export function verdict(p: number, elapsed: number): [string, string] | null {
+  if (p >= 100 || elapsed < 1) return null;
+  const d = p - elapsed;
+  return d > 10 ? ["ahead of pace", "red"] : d < -10 ? ["room to spare", "green"] : ["on pace", "gray"];   // words: SEO (the app's, PaceVerdict)
+}
+/** The thin Time gone bar (TimeGoneBar): 3 high, ink at 50% on a track of 7%, neutral at every level, no glow. */
+const tgBar = (e: number) => `<div class="tg-bar"><i style="width:${e}%"></i></div>`;
 /** Whether a profile's Fable row shows: its plan has Fable's own weekly limit and Profile ▸ Fable's limit is on (the
  *  switch is in this browser's prefs; prefs.ts publishes it on window, as panelView can't import prefs). */
 export function fableShown(id: AccountId) {
@@ -28,8 +58,8 @@ export function fableShown(id: AccountId) {
 function limits(id: AccountId): L[] {
   const a = accounts.find((x) => x.id === id)!;
   const ls: L[] = [
-    { name: "5-hour", title: "5-hour session", p: a.five, left: a.fiveLeftMin, elapsed: Math.round((1 - a.fiveLeftMin / 300) * 100) },
-    { name: "Week", title: "Week", p: a.week, left: a.weekLeftMin, elapsed: Math.round((1 - a.weekLeftMin / 10080) * 100) },
+    { name: "5-hour", title: "5-hour session", p: a.five, left: a.fiveLeftMin, elapsed: Math.round((1 - a.fiveLeftMin / 300) * 100), pace: a.five < 100 ? PACE[id]?.["5-hour"] : undefined },
+    { name: "Week", title: "Week", p: a.week, left: a.weekLeftMin, elapsed: Math.round((1 - a.weekLeftMin / 10080) * 100), pace: a.week < 100 ? PACE[id]?.Week : undefined },
   ];
   // 26.11.0: Fable's own weekly limit, a third row ("Fable · week" in the large panel); it never takes the full box
   if (fableShown(id)) ls.push({ name: "Fable", title: "Fable · week", p: a.fable!, left: a.fableLeftMin, elapsed: Math.round((1 - a.fableLeftMin / 10080) * 100) });
@@ -104,9 +134,14 @@ const bar = (l: L, h: number, glow = true, marker?: number) => `
   <div class="pn-bar" style="height:${h}px"><i style="width:${l.none ? 0 : l.p}%;background:${level(l.p)};${glow && !l.none ? `box-shadow:0 0 8px ${level(l.p)}` : ""}"></i>${marker != null && !l.none ? `<b class="pn-mark" style="left:${marker}%"></b>` : ""}</div>`;
 const resets = (l: L, large: boolean) => `<div class="pn-sub">${l.none ? "&nbsp;" : `${large ? "Resets" : "resets"} in ${short(l.left)}`}</div>`;
 
-function glow(l: L, large: boolean) {
-  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name${large ? "" : " sm"}">${large ? l.title : l.name}</span>${pct(l, large ? 15 : 13)}</div>${bar(l, large ? 9 : 7)}${resets(l, large)}</div>`;
-}
+const glow: Draw = (l, large, o) => {
+  // on the dashboard card (o.pace): where the limit is heading, as a short tick over the bar and its words after the reset
+  const pm = o.pace && !l.none ? l.pace : undefined, pw = pm ? paceWords(pm) : null;
+  const tick = pm ? `<b class="pn-ptick${pw!.over ? " over" : ""}" style="left:${Math.min(Math.max(pm.projected, 0), 100)}%"></b>` : "";
+  const b = bar(l, large ? 9 : 7).replace(/<\/div>\s*$/, `${tick}</div>`);
+  const line = pw ? `<div class="pn-sub">${large ? "Resets" : "resets"} in ${short(l.left)} · <span class="${pw.over ? "pn-over" : ""}">${pw.words}</span></div>` : resets(l, large);
+  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name${large ? "" : " sm"}">${large ? l.title : l.name}</span>${pct(l, large ? 15 : 13)}</div>${b}${line}</div>`;
+};
 function ring(l: L, large: boolean) {
   const d = large ? 96 : 66, w = large ? 10 : 7, r = (d - w) / 2, c = 2 * Math.PI * r, p = l.none ? 0 : l.p;
   return `<div class="pn-ring"><svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}">
@@ -123,22 +158,32 @@ function number(l: L, large: boolean) {
 }
 /** How many of the 12 segments light: the nearest, but anything above 0 % lights the first one (app build 238). */
 export const segLit = (p: number) => (p > 0 ? Math.max(1, Math.round((p / 100) * 12)) : 0);
-function segments(l: L, large: boolean) {
+const segments: Draw = (l, large, o) => {
   const lit = l.none ? 0 : segLit(l.p);
   const segs = Array.from({ length: 12 }, (_, i) => {
     const zone = ((i + 1) / 12) * 100, c = zone >= 95 ? "#eb445b" : zone > 80 ? "#ef4444" : zone > 50 ? "#f59e0b" : "#22c55e";
     return i < lit ? `<i style="background:${c};box-shadow:0 0 5px ${c}80"></i>` : "<i></i>";
   }).join("");
+  const h = large ? 11 : 9;
+  // on the dashboard cards and the widget it shows time gone too (the surface's Time gone), laid out as Pace bars are
+  if (o.tg && !l.none) return timed(l, large, o.tg, (mark) => `<div class="pn-segs" style="height:${h}px">${segs}${mark}</div>`);
   return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${l.none ? "" : `<span class="pn-sub">· in ${short(l.left)}</span>`}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>
-    <div class="pn-segs" style="height:${large ? 11 : 9}px">${segs}</div></div>`;
+    <div class="pn-segs" style="height:${h}px">${segs}</div></div>`;
+};
+/** A limit that shows time gone (PanelDesigns.timed): its name, the chip and the percent, the bar with the time on it (a thin
+ *  bar above it or the tick across it), and the words under. */
+function timed(l: L, large: boolean, style: TimeGone, bar: (mark: string) => string) {
+  const v = verdict(l.p, l.elapsed), full = l.p >= 100;
+  const mark = style === "mark" && !full ? `<b class="pn-mark" style="left:${l.elapsed}%"></b>` : "";
+  const body = style === "bar" ? `<div class="tg-wrap">${full ? '<div class="tg-bar none"></div>' : tgBar(l.elapsed)}${bar("")}</div>` : `<div style="padding:4px 0">${bar(mark)}</div>`;
+  const line = full ? `full · ${backWords(l.left)}` : `resets in ${short(l.left)} · ${goneWords(l.elapsed)}`;   // words: SEO (the app's, PanelDesigns.timeLine)
+  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${v ? `<span class="pn-chip ${v[1]}">${v[0]}</span>` : ""}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>${body}<div class="pn-sub small">${line}</div></div>`;
 }
-function pace(l: L, large: boolean) {
-  const d = l.p - l.elapsed;
-  const [text, cls] = d > 10 ? ["ahead of pace", "red"] : d < -10 ? ["room to spare", "green"] : ["on pace", "gray"];
-  return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${l.none ? "" : `<span class="pn-chip ${cls}">${text}</span>`}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>
-    <div style="padding:4px 0">${bar(l, large ? 10 : 8, true, l.elapsed)}</div>
-    ${l.none ? "" : `<div class="pn-sub small">resets in ${short(l.left)} · ${l.elapsed}% of the window gone</div>`}</div>`;
-}
+const pace: Draw = (l, large, o) => {
+  if (l.none) return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span><span class="spacer"></span>${pct(l, large ? 15 : 13)}</div><div style="padding:4px 0">${bar(l, large ? 10 : 8, true)}</div></div>`;
+  const h = large ? 10 : 8;
+  return timed(l, large, o.tg ?? "mark", (mark) => `<div class="pn-bar" style="height:${h}px"><i style="width:${l.p}%;background:${level(l.p)};box-shadow:0 0 8px ${level(l.p)}"></i>${mark}</div>`);
+};
 
 /** The app's sample figures for the General settings preview: 34 % of the 5-hour limit, 61 % of the week. */
 const sample: L[] = [
@@ -148,22 +193,21 @@ const sample: L[] = [
 
 /** The limits part of a panel in one design (`"sample"`: the app's sample figures, for the card style preview; `none`:
  *  the profile's limits with no numbers, as while they are held back). */
-export function limitsHTML(id: AccountId | "sample", design: Design, large: boolean, none = false, o: { credits?: boolean } = {}) {
+export function limitsHTML(id: AccountId | "sample", design: Design, large: boolean, none = false, o: DrawOpts & { credits?: boolean } = {}) {
   // `credits` (the card and the Dock panels, after 26.12.0): the Credits row too, a third row in this look while credits are on
   const row = o.credits && id !== "sample" ? crRowOf(id) : null;
+  const draw: Draw = { glow, rings: ring, numbers: number, segments, pace }[design];
   if (none && id !== "sample") {
     const ls = limits(id).map((l) => ({ ...l, none: true }));
-    const draw = { glow, rings: ring, numbers: number, segments, pace }[design];
     const cls = design === "rings" ? "pn-limits rings" : design === "numbers" ? "pn-limits numbers" : "pn-limits";
-    return `<div class="${cls}${large ? " large" : ""}${ls.length > 2 ? " three" : ""}">${ls.map((l) => draw(l, large)).join("")}</div>`;
+    return `<div class="${cls}${large ? " large" : ""}${ls.length > 2 ? " three" : ""}">${ls.map((l) => draw(l, large, {})).join("")}</div>`;
   }
   if (id !== "sample" && fullLimit(id)) return fullHTML(id, design, row, large);
   const ls = id === "sample" ? sample : limits(id);
-  const draw = { glow, rings: ring, numbers: number, segments, pace }[design];
   const cls = design === "rings" ? "pn-limits rings" : design === "numbers" ? "pn-limits numbers" : "pn-limits";
   // three limits side by side (Fable's, or the Credits row) are drawn a size smaller in Rings and Numbers, as in the app
   const n = ls.length + (row ? 1 : 0);
-  return `<div class="${cls}${large ? " large" : ""}${n > 2 ? " three" : ""}${n > 3 ? " four" : ""}">${ls.map((l) => draw(l, large)).join("")}${row ? crRowHTML(row, design, large) : ""}</div>`;
+  return `<div class="${cls}${large ? " large" : ""}${n > 2 ? " three" : ""}${n > 3 ? " four" : ""}">${ls.map((l) => draw(l, large, { tg: o.tg, pace: o.pace && l.name !== "Fable" })).join("")}${row ? crRowHTML(row, design, large) : ""}</div>`;
 }
 
 export const designs: [Design, string][] = [["glow", "Glow"], ["rings", "Rings"], ["numbers", "Numbers"], ["segments", "Segments"], ["pace", "Pace"]];
@@ -218,11 +262,11 @@ function fullHTML(id: AccountId, design: Design, row: CRow | null = null, large 
 }
 
 /** The profile's two limits as a dashboard card draws them: the small panel design, one for every card; while a
- *  limit is full, the limits on the left and the box saying when it's back on the right. Under them, while the profile
- *  spends usage credits, that line. A standby account is never read, so the card shows none. */
-export function cardLimitsHTML(id: AccountId, design: Design) {
-  const a = accounts.find((x) => x.id === id)!;
-  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false, false, { credits: true })}</div>`;
+ *  limit is full, the limits on the left and the box saying when it's back on the right. Under them, while credits are
+ *  on, the Credits row. The card's Time gone (`tg`, Bar as built) and, on Glow bars, the pace tick and its words. A standby
+ *  account is never read, so the card shows none. */
+export function cardLimitsHTML(id: AccountId, design: Design, tg: TimeGone = "bar") {
+  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false, false, { credits: true, tg, pace: true })}</div>`;
 }
 /** What the card's limits say to a screen reader: their numbers, or (held back: `none`) that they show none. */
 export function cardLimitsLabel(id: AccountId, none = false) {

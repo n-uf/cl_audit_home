@@ -3,7 +3,7 @@
 // Claude open dot, how long a Dock click shows the usage before opening Claude, and what a profile includes
 // (Usage in the Dock, Claude window).
 import { accounts, rgbOf, figuresStamp, type AccountId } from "./demo";
-import { limitsHTML, backWords, cardLimitsLabel, type Design } from "./panelView";
+import { limitsHTML, backWords, cardLimitsLabel, type Design, type TimeGone } from "./panelView";
 import { isSplit } from "./split";
 import manifest from "./icon-manifest.json";   // written by scripts/render-icons.sh
 
@@ -110,6 +110,19 @@ export function saveCardStyle(d: Design) {
   try { localStorage.setItem(CARD_KEY, d); } catch {}
 }
 
+/** General settings ▸ Time gone (after 26.12.0): how much of a limit's window has gone, as a surface draws it: Mark (a white tick
+ *  across the usage bar) or Bar (a thin bar above it). Chosen for the dashboard cards and for the widget, each only while its
+ *  look draws it (Pace or Segmented); Bar as built. */
+export type TimeGoneSurface = "card" | "widget";
+const TG_KEY = "cl_audit.timeGone";
+export function loadTimeGone(s: TimeGoneSurface): TimeGone {
+  try { const v = JSON.parse(localStorage.getItem(TG_KEY) || "null")?.[s]; if (v === "mark" || v === "bar") return v; } catch {}
+  return "bar";
+}
+export function saveTimeGone(s: TimeGoneSurface, v: TimeGone) {
+  try { const o = JSON.parse(localStorage.getItem(TG_KEY) || "null") ?? {}; localStorage.setItem(TG_KEY, JSON.stringify({ ...o, [s]: v })); } catch {}
+}
+
 /** General settings ▸ App icon: cl_audit's own icon (images drawn by the app: build/UsageDock --render-app-icon). */
 export const appIconStyles: [string, string][] = [["panel", "Front panel"], ["stack", "Stack"], ["meter", "VU meter"], ["levels", "Level meter"], ["knob", "Knob"], ["monogram", "Monogram"]];
 export const panelChoices: [keyof AppIcon, string, [string, string][]][] = [
@@ -178,10 +191,11 @@ export function fillCardLimits(p = loadPrefs()) {
     // data-none: the card's numbers are held back (cardState.ts, the "Held back" state): the limits with no numbers
     const id = el.dataset.cardLimits as AccountId, split = isSplit(id), none = el.hasAttribute("data-none");
     // (a demo state with numbers changes the figures themselves: figuresStamp)
-    const key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}:${figuresStamp(id)}`;
+    const tg = loadTimeGone("card");
+    const key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}:${tg}:${figuresStamp(id)}`;
     if (el.dataset.design === key) return;
     el.dataset.design = key;
-    el.innerHTML = split ? limitsHTML("sample", design, false) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false, false, { credits: true });
+    el.innerHTML = split ? limitsHTML("sample", design, false, false, { tg }) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false, false, { credits: true, tg, pace: true });
     if (!split) el.setAttribute("aria-label", cardLimitsLabel(id, none));   // (what the card shows: its numbers, or none)
   });
 }

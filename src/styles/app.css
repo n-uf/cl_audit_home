@@ -951,8 +951,18 @@ select.menu option { background: #2c2c2f; color: var(--text); }
 .pn-pct { font-variant-numeric: tabular-nums; }
 .pn-bar { position: relative; border-radius: 99px; background: rgba(255,255,255,.12); }
 .pn-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
-.pn-mark { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; }
-.pn-segs { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.pn-mark { position: absolute; top: -4px; bottom: -4px; width: 2.5px; margin-left: -1.25px; border-radius: 1px; background: #fff; box-shadow: 0 0 1px rgba(0,0,0,.35); }   /* TimeGoneMark: white, 2.5 wide, the bar's height + 8 */
+.pn-segs { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+/* Time gone, Bar (TimeGoneBar): a thin bar above the usage bar, 3 high with a 3 gap; the ink at 50% on a track of 7%, neutral at
+   every level and with no glow. Old numbers or no reset time: no bar, but its room stays (.none), so cards side by side stay level. */
+.tg-wrap { display: grid; gap: 3px; padding: 3px 0; }
+.tg-bar { position: relative; height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--text, #fff) 7%, transparent); overflow: hidden; }
+.tg-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: color-mix(in srgb, var(--text, #fff) 50%, transparent); }
+.tg-bar.none { background: none; }
+/* the pace tick (PaceTick): where the limit is heading at its reset, a short neutral tick, red when it passes the end */
+.pn-ptick { position: absolute; top: -3.5px; bottom: -3.5px; width: 2.5px; margin-left: -1.25px; border-radius: 1px; background: color-mix(in srgb, var(--text, #fff) 75%, transparent); box-shadow: 0 0 1px rgba(0,0,0,.35); }
+.pn-ptick.over { background: #ef4444; margin-left: -2.5px; }
+.pn-over { color: #ef4444; }
 .pn-segs i { border-radius: 2px; background: rgba(255,255,255,.1); }
 .pn-ring { display: grid; justify-items: center; gap: 4px; }
 .pn-ring-name { font-size: 13px; }
@@ -1605,6 +1615,12 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 .wg-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
 .wg-bar.glow i { box-shadow: 0 0 6px var(--c); }
 .wg-bar b { position: absolute; top: -2px; width: 1.5px; height: 8px; background: #fff; }
+/* the widget's Time gone (after 26.12.0): Bar, a thin bar above the usage bar; Mark, the tick across it (Segmented's too) */
+.wg-m { display: grid; gap: 2px; position: relative; }
+.wg-tg { display: block; position: relative; height: 2px; border-radius: 1px; background: color-mix(in srgb, currentColor 7%, transparent); overflow: hidden; }
+.wg-tg i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, currentColor 50%, transparent); }
+.wg-m > .wg-segs, .wg-m > .wg-bar { position: relative; }
+.wg-segs .wg-mk, .wg-m .wg-mk { position: absolute; top: -2px; width: 1.5px; height: 9px; background: #fff; }
 .wg-ring { justify-self: end; }
 
 /* the usage history's CSV key and the cost in its totals */
