@@ -43,19 +43,25 @@ export function glyphHTML(look: MenuBarLook, five: number | null, week: number |
   const two = `<span class="mbg-num" style="color:${col(five)}">${five == null ? "–" : Math.round(five)}</span><span class="mbg-dot" style="color:${fg}">·</span><span class="mbg-num" style="color:${col(week)}">${week == null ? "–" : Math.round(week)}</span>`;
   const cd = full && look.whenFull === "countdown" && o.countdown ? `<span class="mbg-cd" style="color:${sys ? fg : RED}">${o.countdown}</span>` : "";
   // full with the countdown: the number styles show only the countdown; the bars and rings keep their drawing
-  const body = cd && (look.style === "number" || look.style === "twoNumbers") ? ""
+  const body = o.old ? "" : cd && (look.style === "number" || look.style === "twoNumbers") ? ""
     : cd && (look.style === "barsNumber" || look.style === "ringNumber") ? (look.style === "barsNumber" ? bars : ring)
     : { bars, barsNumber: bars + num, ring, ringNumber: ring + num, number: num, twoNumbers: two }[look.style];
   const label = look.label && o.label ? `<span class="mbg-lab" style="color:${fg}">${o.label}</span>` : "";
   // old numbers (after 26.12.0, OldNumbers): an amber warning triangle and the age after the drawing, in every icon style, and
   // before the countdown while a limit is full; the numbers themselves are drawn dimmed (.old)
-  const old = o.old ? `<span class="mbg-old" title="Numbers are ${o.old} old"><svg width="11" height="10" viewBox="0 0 11 10" aria-hidden="true"><path d="M5.5 .6 10.6 9.4H.4z" fill="#ffb24a"/><path d="M5.5 3.6v2.8M5.5 7.6v.1" stroke="#2b1c05" stroke-width="1.1" stroke-linecap="round"/></svg>${o.old}</span>` : "";
+  // (MenuBar.swift, `warning()`): the sign and the age stand IN PLACE of the drawing ("WORK ⚠ 48m", no bars, ring or numbers); while a
+  // full limit's countdown shows, the sign and then the countdown, with no age. In the System colours the sign is outlined and the
+  // age is in the menu bar's ink, not amber.
+  const tri = sys
+    ? `<svg width="12" height="11" viewBox="0 0 11 10" aria-hidden="true"><path d="M5.5 .9 10.2 9H.8z" fill="none" stroke="${fg}" stroke-width="1" stroke-linejoin="round"/><path d="M5.5 3.7v2.6M5.5 7.4v.1" stroke="${fg}" stroke-width="1.1" stroke-linecap="round"/></svg>`
+    : `<svg width="12" height="11" viewBox="0 0 11 10" aria-hidden="true"><path d="M5.5 .6 10.6 9.4H.4z" fill="#ffb24a" stroke="#ffb24a" stroke-width=".8" stroke-linejoin="round"/><path d="M5.5 3.6v2.8M5.5 7.6v.1" stroke="#1c1c1e" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+  const old = o.old ? `<span class="mbg-old" title="Numbers are ${o.old} old" style="color:${sys ? fg : "#ffb24a"}">${tri}${cd ? "" : o.old}</span>` : "";
   // Claude's status (after 26.12.0, ClaudeStatus): a small dot at the top right of the icon, on its own ring (html.claude-problem)
   const dot = `<i class="sdot sdot-mb" aria-hidden="true"></i>`;
   return `<span class="mbg${o.old ? " old" : ""}">${label}${body}${old}${cd}${dot}</span>`;
 }
 /** "48m", "3h", "2d": the age beside the warning triangle in the menu bar. */
-export const ageShort = (min: number) => (min < 60 ? `${min}m` : min < 1440 ? `${Math.floor(min / 60)}h` : `${Math.floor(min / 1440)}d`);
+export const ageShort = (min: number) => (min < 60 ? `${min}m` : min < 1440 ? `${Math.floor(min / 60)}h` : `${Math.min(99, Math.floor(min / 1440))}d`);
 
 /** A profile's icon with its demo numbers. */
 export function profileGlyph(id: AccountId, look: MenuBarLook, label: string, hex: string, dark: boolean) {
@@ -126,7 +132,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     ? `<button type="button" class="mbm-it" data-mbm="weekreset" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.menu}</button>` : "";
   // the profile's light before its name (26.11.81, ProfileLED), in its colour as set in Settings; a full limit at the
   // right, in crimson, with the time to its reset (no plan here)
-  const oldTag = a.oldMin != null ? `<span class="mbm-old">${a.oldMin < 60 ? `${a.oldMin} MIN` : a.oldMin < 1440 ? `${Math.floor(a.oldMin / 60)} H` : `${Math.floor(a.oldMin / 1440)} D`} OLD</span>` : "";   // words: SEO (the app's, MenuBar: the tag beside the name)
+  const oldTag = a.oldMin != null ? `<span class="mbm-old">${oldSpan(a.oldMin).toUpperCase()} OLD</span>` : "";   // words: SEO (the app's, MenuBar: the tag beside the name)
   return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b><i class="sdot" aria-hidden="true"></i>${oldTag}${full ? `<span class="hot">${full}</span>` : ""}</div>` +
     // Claude's status (after 26.12.0): one plain line with an arrow while its page reports a problem (html.claude-problem)
     `<a class="mbm-status" href="https://status.claude.com" target="_blank" rel="noopener" title="${STATUS_WORDS.help}">${STATUS_WORDS.problem} ↗<span class="sr-only"> (opens in a new tab)</span></a>` +
