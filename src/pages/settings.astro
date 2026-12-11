@@ -29,7 +29,7 @@ const jsonLd = [
   import { repo, version, build } from "../data/site";
   import { chevronHTML } from "../data/chevron";
   import { emailHTML, emailsHTML, emailText, shortText, shortHTML } from "../data/emails";
-  import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
+  import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, dockRunsChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
   import { STATUS_WORDS, saveShowStatus } from "../data/claudeStatus";
@@ -140,7 +140,7 @@ const jsonLd = [
     const $$ = <T extends Element = HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
 
     // ── "What this does now": the plain-language note for a changed setting (never for visual ones) ──
-    type K = "renew" | "refresh" | "notify" | "notifyAt" | "peek" | "hold" | "notifyBack" | "openClaude";
+    type K = "renew" | "refresh" | "notify" | "notifyAt" | "peek" | "hold" | "notifyBack" | "openClaude" | "dockRuns";
     const say = (k: K) => {
       const pr = p(), n = who();
       const on = (v: boolean) => (v ? "on" : "off");
@@ -148,9 +148,15 @@ const jsonLd = [
         // the app's own notes (SettingNotes.swift)
         // Open Claude (after 26.12.0; it replaced Click, Opens from and With Dock icon), after the app's own info text
         case "openClaude":
-          return showWhatNow("Open Claude", openWords(pr), pr.openClaude
-            ? `A click on ${n}'s Dock icon shows the usage for ${secs(pr.peek)}, then opens its Claude window${pr.peek === 0 ? " (at once, with no usage first)" : ""}. Starting its Dock icon opens the window, and quitting the Dock icon quits it too (Claude can ask about unsent work).`
-            : `A click on ${n}'s Dock icon shows the usage only. The dashboard and the menus open the Claude window.`);   // words: SEO (the site's, after SettingNotes: Open Claude)
+          return showWhatNow("Open Claude", openWords(pr)[0], pr.openClaude
+            ? `A click on ${n}'s Dock icon ${pr.peek === 0 ? "opens its Claude window at once" : "shows the usage, then opens its Claude window"}. Starting the Dock icon opens the window and quitting it quits the window (not at login; Claude can ask about unsent work).`
+            : `A click on ${n}'s Dock icon shows the usage only. The dashboard and the menus open the Claude window.`);   // words: SEO (the app's, SettingNotes: Open Claude)
+        case "dockRuns": {
+          const runs = pr.dockRuns === "window" && !pr.win ? "started" : pr.dockRuns, title = dockRunsChoices.find(([k]) => k === runs)![1];
+          return showWhatNow("Dock app runs", title, runs === "login" ? `${n}'s Dock icon app starts when you sign in to your Mac and stays until you quit it.`
+            : runs === "window" ? `${n}'s Dock icon app runs while its Claude is open and quits 10 s after Claude closes.`
+            : `${n}'s Dock icon app runs only when you start it. Its usage is read either way.`);   // words: SEO (the app's, SettingNotes: Dock app runs)
+        }
         case "renew":
           return showWhatNow("Renew sign-in", on(pr.renew), pr.renew
             ? `When ${n}'s access key runs out, cl_audit runs Claude Code once with a tiny prompt so it fetches a fresh one (a sliver of usage).`
@@ -162,9 +168,9 @@ const jsonLd = [
             ? `A macOS notification when ${n}'s 5-hour or weekly limit reaches ${pr.notifyAt}%.`
             : `No usage notifications for ${n}.`);
         case "peek":
-          return showWhatNow("Usage shows for", secs(pr.peek), pr.peek === 0
-            ? `A click on ${n}'s Dock icon opens its Claude window at once, with no usage first.`
-            : `After a click the usage stays up for ${secs(pr.peek)}${pr.openClaude && pr.win ? ", then the Claude window opens" : ""}.`);   // words: SEO (the site's, after SettingNotes: Usage shows for)
+          return showWhatNow("Usage shows for", secs(pr.peek), pr.peek === 0 && pr.openClaude && pr.win
+            ? "A click opens the Claude window at once, with no usage first."
+            : `After a click the usage stays up for ${secs(pr.peek)}${pr.openClaude && pr.win ? ", then the Claude window comes forward" : ""}.`);   // words: SEO (the app's, SettingNotes: Usage shows for)
         case "hold":
           return showWhatNow("Press and hold", on(pr.hold), pr.hold
             ? "Press and hold the Dock icon for the details panel next to a short menu."
@@ -632,20 +638,29 @@ const jsonLd = [
         : "Opens as its own window, from this profile's Dock icon or menu. Claude opened from the Dock or Applications is a different window, with other sessions.";   // words: SEO (the app's)
       $("[data-mb-body]")!.hidden = !pr.mb.on;
       $("[data-runs-line]")!.textContent = runsLine(pr);
-      // Dock icon ▸ Open Claude only with a Claude window (without one the row is greyed under the card's strip and says so);
-      // Usage shows for offers none only while it is on, and a stored none steps back to the shortest time when it goes off
-      ($<HTMLButtonElement>('[data-switch="openClaude"]')!).disabled = !pr.win;
-      $("[data-oc-line]")!.hidden = pr.win;
+      // Dock icon card with the Claude window off: nothing about the window shows (no Open Claude, no Claude open dot, no "With
+      // Claude" in Dock app runs; a saved "With Claude" shows as "When you start it", as Settings.runsShown)
+      $$<HTMLElement>("[data-win-only]").forEach((el) => (el.hidden = !pr.win));
+      const withClaude = $<HTMLSelectElement>('[data-field="dockRuns"]')!.querySelector<HTMLOptionElement>('option[value="window"]');
+      if (withClaude) withClaude.hidden = withClaude.disabled = !pr.win;
+      if (!pr.win && pr.dockRuns === "window") $<HTMLSelectElement>('[data-field="dockRuns"]')!.value = "started";
+      // Usage shows for offers none only while Open Claude is on, and a stored none steps back to the shortest time when it goes off
       if (pr.peek === 0 && !peekList(pr).includes(0)) { pr.peek = PEEK[0]; commit(); }
-      $("[data-peek-info]")!.title = pr.openClaude && pr.win
-        ? "How long the usage panel stays up after a click, before the Claude window opens. None: the Claude window at once, with no usage first."   // words: SEO (the app's, SettingNotes)
-        : "How long the usage panel stays up after a click.";
+      // the app's info texts (Settings.runsInfo, openClaudeInfo, Usage shows for), with the profile's name
+      const nm = who();
+      $("[data-runs-info]")!.title = `When ${nm}'s Dock icon app runs: the Dock icon's own app, not Claude. Normally the Dock draws the icon itself, so the app needn't run: a click starts it. If the Dock can't (Dock Tiles turned off in System Settings ▸ General ▸ Login Items & Extensions), the app draws it, and this says when it runs. At login: all the time, from when you sign in to the Mac. ${pr.win ? `With Claude: while ${nm}'s Claude is open, quitting 10 s after it closes. ` : ""}When you start it: a click on its Dock tile, or its switch on the dashboard.`;   // words: SEO (the app's, Settings.runsInfo)
+      $("[data-oc-info]")!.title = `On: a click on ${nm}'s Dock icon shows the usage for Usage shows for, then opens its Claude window (with Usage shows for ▸ none, at once); starting the Dock icon (a click on its stopped tile, or its switch on the dashboard; not at login) opens the window, and quitting the Dock icon quits it too (Claude can ask about unsent work; the Dock icon's menu then has Claude window ▸ Quit and keep). Off: a click shows the usage only; the dashboard and the menus open the window. The details panel: Press and hold, a double-click or ⌥-click.`;   // words: SEO (the app's, Settings.openClaudeInfo)
+      $("[data-peek-info]")!.title = "How long the usage panel stays up after a click" + (pr.openClaude && pr.win ? ", before the Claude window opens. None: the Claude window at once, with no usage first." : ".");   // words: SEO (the app's, Settings)
       showMenuBar(pr);
       paintWaitingSettings(acc);   // Waiting on you (26.12.0, WaitingViews.swift WaitingCard; data/waiting.ts)
       // Icon: this profile's icons and the chosen style; the Preview strip at the card's foot in that style
       $$<HTMLElement>(".c-d .ico").forEach((e) => (e.dataset.ico = acc));
       $$<HTMLImageElement>("[data-gallery]").forEach((img) => (img.src = iconSrc(acc, img.dataset.gallery as Style, pr.iconColor)));
       $$<HTMLElement>("[data-style]").forEach((b) => b.classList.toggle("on", b.dataset.style === pr.style));
+      // Time gone for the Dock icon: only with Pace bars (Mark as built). The pictures keep the tick (they are pre-drawn by the app
+      // build, scripts/render-icons.sh); the row stores the choice
+      $("[data-icon-tg-row]")!.hidden = pr.style !== "pace";
+      $$<HTMLElement>("[data-icon-tg]").forEach((b) => b.classList.toggle("on", b.dataset.iconTg === (pr.iconTg ?? "mark")));
       $$<HTMLImageElement>("[data-lane-img]").forEach((img) => (img.src = img.dataset.laneImg === "full" ? `/img/acc/lane-${acc}-full.png` : laneSrc(acc, pr.style, img.dataset.laneImg!, pr.iconColor)));
       // Usage panel: the keys and one large preview of the chosen panel's limits, with this profile's numbers
       $$<HTMLElement>("[data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === pr.panel));
@@ -707,6 +722,7 @@ const jsonLd = [
         }
         return;
       }
+      if ((b = pick("[data-icon-tg]"))) { p().iconTg = b.dataset.iconTg as "mark" | "bar"; commit(); show(); return; }
       if ((b = pick("[data-style]"))) { p().style = b.dataset.style as Style; commit(); show(); return; }
       if ((b = pick("[data-ai-style]"))) { saveAppIcon({ ...loadAppIcon(), style: b.dataset.aiStyle! }); applyPrefs(prefs); showAppIcon(); return; }
       if ((b = pick("[data-ai-opt]"))) { saveAppIcon({ ...loadAppIcon(), [b.dataset.aiOpt!]: b.dataset.aiVal! } as AppIcon); applyPrefs(prefs); showAppIcon(); return; }
@@ -904,7 +920,7 @@ const jsonLd = [
       const f = t.dataset.field as keyof Prefs | undefined;
       if (f && t.tagName === "SELECT") {
         (p() as any)[f] = t.value; commit(); show();
-        if (f === "refresh") say(f);
+        if (f === "refresh" || f === "dockRuns") say(f);
       }
     });
     // a name or label edit: saved on Return or leaving the field, Esc puts it back (the field keeps the focus)
@@ -1008,10 +1024,7 @@ const jsonLd = [
       const on = document.documentElement.classList.contains("no-status");   // it was off, so it turns on
       pulse(ssw, $("[data-status-t]"), on, 600, () => {
         saveShowStatus(on);
-        applyPrefs(prefs); syncStatus();
-        showWhatNow(STATUS_WORDS.setting, on ? "on" : "off", on
-          ? "cl_audit's background agent reads status.claude.com again, at most every 5 minutes, and shows a dot and a line while Claude has a problem."
-          : "The status page isn't read, and no dot or line shows.");   // words: SEO (the site's, after ClaudeStatusSetting.info)
+        applyPrefs(prefs); syncStatus();   // (the app shows no note for this switch)
       });
     });
     show();
