@@ -3,8 +3,8 @@
 // Claude open dot, how long a Dock click shows the usage before opening Claude, and what a profile includes
 // (Usage in the Dock, Claude window).
 import { accounts, rgbOf, figuresStamp, type AccountId } from "./demo";
-import { limitsHTML, backWords, cardLimitsLabel, type Design, type TimeGone } from "./panelView";
-import { jumpLineHTML, jumpPopHTML } from "./jump";
+import { limitsHTML, numlineHTML, backWords, cardLimitsLabel, type Design, type TimeGone } from "./panelView";
+import { jumpLineHTML } from "./jump";
 import { isSplit } from "./split";
 import manifest from "./icon-manifest.json";   // written by scripts/render-icons.sh
 
@@ -40,6 +40,8 @@ export type Prefs = {
                            // Dock icon opens it and quitting the Dock icon quits it. It replaced Click, Opens from and With Dock icon.
   windowFollows?: boolean; // before then (Claude window ▸ With Dock icon), read once with opensFromDock to carry it over into openClaude
   opensFromDock?: boolean; // before then (Claude window ▸ Opens from: Dock click too)
+  iconTg?: "mark" | "bar"; // Dock icon ▸ Time gone (after 26.12.0), under Icon while Pace bars is picked; Mark as built. Only stored here:
+                           // the icon pictures are pre-drawn by the app build (scripts/render-icons.sh) and keep the tick
   notifyBack: boolean;     // Alerts ▸ Notify when back: one alert when a full limit resets
   iconFollows?: boolean;   // before 26.10.11 (read once to carry it over into dockRuns)
   showFable: boolean;      // Profile ▸ Fable's limit: shown and alerted (only where the plan has one; 26.11.0)
@@ -163,7 +165,14 @@ export function loadPrefs(): Record<AccountId, Prefs> {
     if (sv.dockRuns === undefined && (sv.login !== undefined || sv.iconFollows !== undefined))
       out[a.id].dockRuns = sv.login ? "login" : sv.iconFollows ? "window" : "started";
     // after 26.12.0 Click, Opens from and With Dock icon are one switch, Open Claude: on when a Dock click could open the window
-    if (sv.openClaude === undefined && sv.opensFromDock !== undefined) out[a.id].openClaude = sv.opensFromDock;
+    // (Config.swift: Opens from ▸ Only when asked → off whatever the click was; else the click: Usage, then Claude and Open Claude → on,
+    // Details panel → off; Click ▸ Open Claude, straight away, also sets Usage shows for to none)
+    if (sv.openClaude === undefined && (sv.opensFromDock !== undefined || sv.click !== undefined)) {
+      const c = sv.click as string | undefined;
+      out[a.id].openClaude = sv.opensFromDock === false ? false : c !== "Details panel" && c !== "Usage panel";
+      if (out[a.id].openClaude && c === "Claude") out[a.id].peek = 0;
+    }
+    delete (out[a.id] as any).click;
     delete out[a.id].windowFollows; delete out[a.id].opensFromDock; delete (out[a.id] as any).click;
     if (!refreshChoices.includes(out[a.id].refresh)) out[a.id].refresh = "2 min";   // earlier versions offered 1 min
   }
@@ -198,11 +207,16 @@ export function fillCardLimits(p = loadPrefs()) {
     const id = el.dataset.cardLimits as AccountId, split = isSplit(id), none = el.hasAttribute("data-none");
     // (a demo state with numbers changes the figures themselves: figuresStamp)
     const tg = loadTimeGone("card");
-    const key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}:${tg}:${figuresStamp(id)}`;
+    // under the bars, after them: old numbers' amber line and the week's jump line (the status line sits between, AccountCard.astro)
+    const card = el.closest<HTMLElement>(".acc"), acc = accounts.find((x) => x.id === id);
+    let historyOff = false; try { historyOff = localStorage.getItem("cl_audit.usageHistory") === "0"; } catch {}
+    const nl = card?.querySelector<HTMLElement>("[data-numline-slot]"), js = card?.querySelector<HTMLElement>("[data-jump-slot]");
+    if (nl) nl.innerHTML = !split && !none ? numlineHTML(id) : "";
+    if (js) js.innerHTML = !split && !none && acc?.jump ? jumpLineHTML(id, historyOff) : "";
+    const key =`${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}:${tg}:${figuresStamp(id)}`;
     if (el.dataset.design === key) return;
     el.dataset.design = key;
-    const jump = !split && !none && accounts.find((x) => x.id === id)?.jump ? jumpLineHTML() + jumpPopHTML() : "";
-    el.innerHTML = split ? limitsHTML("sample", design, false, false, { tg }) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false, false, { credits: true, tg, pace: true }) + jump;
+    el.innerHTML = split ? limitsHTML("sample", design, false, false, { tg }) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false, false, { credits: true, tg, pace: true });
     if (!split) el.setAttribute("aria-label", cardLimitsLabel(id, none));   // (what the card shows: its numbers, or none)
   });
 }
