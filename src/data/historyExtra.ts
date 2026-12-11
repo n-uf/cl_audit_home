@@ -6,6 +6,7 @@
 //  - Limit: the week's jumps of 5 points or more as cl_audit read them, each with what likely ran on this Mac in that time.
 // The demo's figures are made up (the app reads them from the session files and from its own percent log).
 import { accounts, allIds, range, formatTokens, modelShares, type AccountId } from "./demo";
+import { JUMPS, whenWords, points, summary, driversHTML } from "./jump";
 
 /** The words of both cards (the app's). */
 export const HISTORY_WORDS = {
@@ -16,7 +17,7 @@ export const HISTORY_WORDS = {
   activity: "Activity · 26 weeks",   // words: SEO (the app's, UsageOverview.swift)
   perDay: "replies per day",   // words: SEO (the app's, UsageOverview.swift)
   noSession: "no session kept", less: "less", more: "more",   // words: SEO (the app's, UsageOverview.swift)
-  noSessionHelp: "Claude Code's clean-up deletes the terminal's sessions after a while, so the history can't go back further",   // words: SEO (the app's, UsageOverview.swift; the app says after N days)
+  noSessionHelp: "Claude Code's clean-up deletes the terminal's sessions after 30 days, so the history can't go back further",   // words: SEO (the app's, UsageOverview.swift)
   before: "before the oldest session kept here",   // words: SEO (the app's, UsageOverview.swift)
   limit: "Limit",   // words: SEO (the app's, LimitHistoryCard.swift)
   limitNote: (name: string) => `${name} · the week, from cl_audit's reads`,   // words: SEO (the app's, LimitHistoryCard.swift)
@@ -36,14 +37,26 @@ const TILE_HELP: Record<string, string> = {
 
 const DAY = 86400000, WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const today = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
-/** How far back the demo's kept sessions go: older days in the map are a dot. */
-const KEPT_DAYS = 100;
-const SCALE_ALL = KEPT_DAYS / 30;   // the demo's All is its 30 days, scaled to the days kept
+/** How far back the demo's kept sessions go (Claude Code's own clean-up keeps 30 days by default): older days in the map are a dot. */
+const KEPT_DAYS = 30;
+
+/** The map's days, oldest first: replies per day, a steady made-up pattern (weekdays busier). The tiles' Active days and Streak
+ *  are counted from the same days, so the numbers and the map agree. */
+const DAYS: { ago: number; n: number }[] = (() => {
+  let seed = 20261211; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const out: { ago: number; n: number }[] = [];
+  for (let ago = 26 * 7 + 6; ago >= 0; ago--) {
+    const wd = new Date(today.getTime() - ago * DAY).getDay(), wk = wd === 0 || wd === 6;
+    out.push({ ago, n: ago >= KEPT_DAYS ? 0 : rnd() < (wk ? 0.45 : 0.85) ? Math.round(2 + rnd() * (wk ? 18 : 48)) : 0 });
+  }
+  return out;
+})();
 
 /** The numbers for one period over the shown profiles. */
 function stats(per: "7d" | "30d" | "all", ids: AccountId[]) {
-  const r = range(per === "7d" ? "7d" : "30d", ids), k = per === "all" ? SCALE_ALL : 1;
-  const perDay = r.bars.map((b) => b.parts.reduce((s, p) => s + p.tokens, 0));
+  const r = range(per === "7d" ? "7d" : "30d", ids), k = 1;
+  const window = per === "7d" ? 7 : KEPT_DAYS;
+  const perDay = DAYS.filter((d) => d.ago < window).map((d) => d.n);
   const active = perDay.filter((t) => t > 0).length;
   // the run of days with a reply up to today, and the longest in the period
   let streak = 0; for (let i = perDay.length - 1; i >= 0 && perDay[i] > 0; i--) streak++;
@@ -58,7 +71,7 @@ function stats(per: "7d" | "30d" | "all", ids: AccountId[]) {
   const [fav, favT] = [...m.entries()].sort((a, b) => b[1] - a[1])[0] ?? ["–", 0];
   return {
     sessions: Math.round((r.replies * k) / 9), replies: Math.round(r.replies * k), tokens: Math.round(r.total * k),
-    activeDays: Math.round(active * k), of: per === "7d" ? 7 : per === "30d" ? 30 : KEPT_DAYS, streak, best: Math.max(best, streak),
+    activeDays: active, of: window, streak, best: Math.max(best, streak),
     peak: `${String(peakH).padStart(2, "0")}:00`, peakDay: WD[peakD], fav, favShare: all ? Math.round((favT / all) * 100) : 0,
   };
 }
@@ -68,8 +81,6 @@ const tile = (label: string, value: string, sub = "") =>
 
 /** The Activity map: 26 weeks of columns, a cell a day (replies per day, in one tone), a dot for days before the oldest session kept. */
 function mapHTML() {
-  // a made-up but steady pattern: weekdays busier, a quiet stretch, replies per day
-  let seed = 20261211; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const cols: string[] = [];
   const first = new Date(today.getTime() - (26 * 7 - 1 + today.getDay()) * DAY);   // a Sunday: columns are weeks
   for (let w = 0; w < 27; w++) {
@@ -78,20 +89,22 @@ function mapHTML() {
       const date = new Date(first.getTime() + (w * 7 + d) * DAY), ago = Math.round((today.getTime() - date.getTime()) / DAY);
       if (ago < 0) continue;
       const label = `${WD[date.getDay()]} ${date.getDate()} ${MON[date.getMonth()]}`;
-      if (ago >= KEPT_DAYS) { cells.push(`<i class="ov-dot" title="${label} · ${HISTORY_WORDS.before}"></i>`); continue; }
-      const wk = date.getDay() === 0 || date.getDay() === 6;
-      const n = rnd() < (wk ? 0.45 : 0.85) ? Math.round(2 + rnd() * (wk ? 18 : 48)) : 0;
-      cells.push(`<i class="ov-c" style="--a:${n ? (0.18 + 0.82 * Math.min(1, n / 40)).toFixed(2) : 0}" title="${label} · ${n} replies"></i>`);
+      if (ago >= KEPT_DAYS) { cells.push(`<i class="ov-dot" data-tip="${label} · ${HISTORY_WORDS.before}"></i>`); continue; }
+      const n = DAYS.find((x) => x.ago === ago)?.n ?? 0;
+      cells.push(`<i class="ov-c" style="--a:${n ? (0.18 + 0.82 * Math.min(1, n / 40)).toFixed(2) : 0}" data-tip="${label} · ${n === 1 ? "1 reply" : `${n.toLocaleString("en-US")} replies`}"></i>`);
     }
     cols.push(`<div class="ov-col">${cells.join("")}</div>`);
   }
-  return `<div class="ov-map" role="img" aria-label="${HISTORY_WORDS.activity}, ${HISTORY_WORDS.perDay}">${cols.join("")}</div>` +
-    `<div class="ov-leg"><span><i class="ov-dot"></i> <span title="${HISTORY_WORDS.noSessionHelp}">${HISTORY_WORDS.noSession}</span></span><span class="grow"></span><span>${HISTORY_WORDS.less}</span><i class="ov-c" style="--a:.18"></i><i class="ov-c" style="--a:.5"></i><i class="ov-c" style="--a:1"></i><span>${HISTORY_WORDS.more}</span></div>`;
+  // (the map and its legend sit in one recessed panel; pointing at a day says its count in place of "replies per day")
+  const levels = [0, 0.18, 0.4, 0.7, 1].map((a) => `<i class="ov-c" style="--a:${a}"></i>`).join("");
+  return `<div class="ov-panel"><div class="ov-map" role="img" aria-label="${HISTORY_WORDS.activity}, ${HISTORY_WORDS.perDay}">${cols.join("")}</div>` +
+    `<div class="ov-leg"><span class="ov-nk"><i class="ov-dot"></i><span title="${HISTORY_WORDS.noSessionHelp}">${HISTORY_WORDS.noSession}</span></span><span class="grow"></span><span>${HISTORY_WORDS.less}</span>${levels}<span>${HISTORY_WORDS.more}</span></div></div>`;
 }
 
 /** The Overview card: its note says who and where from ("since 3 Nov" for All), a Numbers for picker, the tiles, the map. */
 export function overviewHTML(ids: AccountId[] = allIds): string {
-  const who = ids.length === accounts.length ? "All profiles" : ids.map((id) => accounts.find((a) => a.id === id)!.name).join(" + ");
+  // who: "All profiles", a profile's name, or "2 profiles" for a few
+  const who = ids.length === accounts.length ? "All profiles" : ids.length === 1 ? accounts.find((a) => a.id === ids[0])!.name : `${ids.length} profiles`;
   const since = new Date(today.getTime() - (KEPT_DAYS - 1) * DAY), sinceWords = `${since.getDate()} ${MON[since.getMonth()]}`;
   const pane = (per: "7d" | "30d" | "all") => {
     if (!ids.length) return `<div class="no-acc">No profile selected</div>`;
@@ -102,29 +115,23 @@ export function overviewHTML(ids: AccountId[] = allIds): string {
   return `<div class="chart-card" data-chart="overview"><div class="cc-head"><b>${HISTORY_WORDS.overview}</b><span data-ov-note>${who} · ${HISTORY_WORDS.overviewNote}<span data-ov-since hidden> · since ${sinceWords}</span></span></div>` +
     `<div class="ov-pick"><span class="ov-l">${HISTORY_WORDS.numbersFor}</span><span class="strip26" role="tablist" aria-label="${HISTORY_WORDS.numbersFor}">${HISTORY_WORDS.periods.map(([k, t]) => `<button type="button" class="key k sm${k === "30d" ? " lt" : ""}" data-ov-per="${k}">${t}</button>`).join("")}</span></div>` +
     HISTORY_WORDS.periods.map(([k]) => `<div class="ov-pane" data-ov-pane="${k}"${k === "30d" ? "" : " hidden"}>${pane(k)}</div>`).join("") +
-    `<div class="ov-act"><span class="ov-l">${HISTORY_WORDS.activity}</span> <span class="sub">${HISTORY_WORDS.perDay}</span></div>${mapHTML()}</div>`;
+    `<div class="ov-act"><span class="ov-l">${HISTORY_WORDS.activity}</span> <span class="sub ov-hint" data-ov-hint data-ov-hint0="${HISTORY_WORDS.perDay}">${HISTORY_WORDS.perDay}</span></div>${mapHTML()}</div>`;
 }
 
-/** The week's jumps for each profile (sample rows): when, points, what ran on this Mac in that time, the tokens. */
-export const JUMPS: Record<AccountId, { when: string; points: string; what: string; tokens: string }[]> = {
-  home: [{ when: "Sat 20:10 – 21:00", points: "+6", what: "lviv-trip · 1 session · Sonnet 5", tokens: "≈ 2.1M" }],
-  work: [
-    { when: "Thu 13:10 – 14:20", points: "+15", what: "atlas · 3 sessions · Opus 5.5", tokens: "≈ 9.2M" },
-    { when: "Wed 09:40 – 11:05", points: "+11", what: "billing · 2 sessions · Opus 5.5", tokens: "≈ 6.4M" },
-    { when: "Tue 15:30 – 16:10", points: "+7", what: "no session on this Mac", tokens: "–" },
-  ],
-  side: [],
-};
-/** The Limit card: one table of jumps per profile, a key to pick the profile (while there are several). */
+/** The Limit card (LimitHistoryCard): a key to pick the profile (the percent belongs to its account), the week's jumps newest first
+ *  as selectable rows, and beside the chosen one what likely ran (the drivers). Starts off, its key dark. */
 export function limitHTML(): string {
+  const order = allIds as AccountId[], name = (id: AccountId) => accounts.find((a) => a.id === id)!.name;
   const pane = (id: AccountId, i: number) => {
     const rows = JUMPS[id];
-    return `<div class="lm-pane" data-lm-pane="${id}"${i === 0 ? "" : " hidden"}><div class="cc-note sub">${HISTORY_WORDS.limitNote(accounts.find((a) => a.id === id)!.name)}</div>` +
+    return `<div class="lm-pane" data-lm-pane="${id}"${i === 0 ? "" : " hidden"}>` +
       (rows.length
-        ? `<table class="lm-t"><thead><tr>${HISTORY_WORDS.heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><td>${r.when}</td><td><b>${r.points}</b></td><td>${r.what}</td><td>${r.tokens}</td></tr>`).join("")}</tbody></table>`
+        ? `<div class="lm-body"><div class="lm-t"><div class="lm-h">${HISTORY_WORDS.heads.map((h, k) => `<span class="${k === 3 ? "r" : ""}">${h}</span>`).join("")}</div>` +
+          rows.map((r, k) => `<button type="button" class="lm-r${k === 0 ? " sel" : ""}" data-lm-row="${id}:${k}" aria-pressed="${k === 0}"><span>${whenWords(r)}</span><b>+${points(r)}</b><span class="lm-w">${summary(r)}</span><span class="r">${r.tokens}</span></button>`).join("") +
+          `</div><div class="lm-d">${rows.map((r, k) => `<div class="jump-drv" data-lm-drv="${id}:${k}"${k === 0 ? "" : " hidden"}>${driversHTML(r)}</div>`).join("")}</div></div>`
         : `<p class="sub">${HISTORY_WORDS.noJump}</p>`) + `</div>`;
   };
-  const order = allIds as AccountId[];
-  return `<div class="chart-card" data-chart="limit" hidden><div class="cc-head"><b>${HISTORY_WORDS.limit}</b><span class="strip26" role="tablist" aria-label="Profile">${order.map((id, i) => `<button type="button" class="key k sm${i === 0 ? " lt" : ""}" data-lm-for="${id}" style="--lamp:${accounts.find((a) => a.id === id)!.color}">${accounts.find((a) => a.id === id)!.name}</button>`).join("")}</span></div>` +
+  return `<div class="chart-card" data-chart="limit" hidden><div class="cc-head"><b>${HISTORY_WORDS.limit}</b><span data-lm-note>${HISTORY_WORDS.limitNote(name(order[0]))}</span></div>` +
+    `<div class="strip26 lm-pick" role="tablist" aria-label="Profile">${order.map((id, i) => `<button type="button" class="key k sm${i === 0 ? " lt" : ""}" data-lm-for="${id}" data-lm-name="${name(id)}" style="--lamp:${accounts.find((a) => a.id === id)!.color}">${name(id)}</button>`).join("")}</div>` +
     order.map(pane).join("") + `</div>`;
 }
