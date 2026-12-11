@@ -152,11 +152,38 @@ const jsonLd = [
         card.querySelectorAll<HTMLElement>("[data-ov-pane]").forEach((x) => (x.hidden = x.dataset.ovPane !== per.dataset.ovPer));
         card.querySelector<HTMLElement>("[data-ov-since]")!.hidden = per.dataset.ovPer !== "all";
       }
-      if (lm) {
-        const card = lm.closest<HTMLElement>("[data-chart]")!;
-        card.querySelectorAll<HTMLElement>("[data-lm-for]").forEach((x) => x.classList.toggle("lt", x === lm));
-        card.querySelectorAll<HTMLElement>("[data-lm-pane]").forEach((x) => (x.hidden = x.dataset.lmPane !== lm.dataset.lmFor));
-      }
+      if (lm) showLimit(lm.dataset.lmFor!);
+      // a jump's row: it lights, and its drivers show beside the table
+      const row = t.closest<HTMLElement>("[data-lm-row]");
+      if (row) selectJump(row.dataset.lmRow!);
+    });
+    function selectJump(key: string) {
+      const card = dash.querySelector<HTMLElement>('[data-chart="limit"]')!;
+      card.querySelectorAll<HTMLElement>("[data-lm-row]").forEach((x) => { const on = x.dataset.lmRow === key; x.classList.toggle("sel", on); x.setAttribute("aria-pressed", String(on)); });
+      card.querySelectorAll<HTMLElement>("[data-lm-drv]").forEach((x) => (x.hidden = x.dataset.lmDrv !== key));
+    }
+    function showLimit(id: string) {
+      const card = dash.querySelector<HTMLElement>('[data-chart="limit"]')!;
+      const key = card.querySelector<HTMLElement>(`[data-lm-for="${id}"]`);
+      card.querySelectorAll<HTMLElement>("[data-lm-for]").forEach((x) => x.classList.toggle("lt", x === key));
+      card.querySelectorAll<HTMLElement>("[data-lm-pane]").forEach((x) => (x.hidden = x.dataset.lmPane !== id));
+      const note = card.querySelector<HTMLElement>("[data-lm-note]");
+      if (note && key) note.textContent = `${key.dataset.lmName} · the week, from cl_audit's reads`;   // words: SEO (the app's, LimitHistoryCard)
+    }
+    // the card's jump line opens the history on the Limit card, at that jump (the chart is switched on, the profile picked, the
+    // newest row lit, and the card scrolled into view)
+    function openLimit(id: string) {
+      try { const off = loadCharts().filter((x) => x !== "limit"); localStorage.setItem(CHARTS, JSON.stringify(off)); } catch {}
+      applyCharts(dash); showLimit(id); selectJump(`${id}:0`);
+      dash.querySelector('[data-chart="limit"]')?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    document.addEventListener("cl:open-limit", (e) => openLimit((e as CustomEvent).detail.id));
+    const want = new URLSearchParams(location.search).get("limit");
+    if (want) openLimit(want);
+    // pointing at a day of Overview's map says its count in place of "replies per day"
+    dash.addEventListener("mouseover", (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>("[data-tip]"), h = dash.querySelector<HTMLElement>("[data-ov-hint]");
+      if (h) h.textContent = c ? c.dataset.tip! : h.dataset.ovHint0!;
     });
     dash.querySelectorAll<HTMLButtonElement>("[data-chart-key]").forEach((b) =>
       b.addEventListener("click", () => {
