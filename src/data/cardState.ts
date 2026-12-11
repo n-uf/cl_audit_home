@@ -218,6 +218,12 @@ export function renderCards() {
     // the Dock's running dot under the profile's Dock tile: only while its Dock icon app runs
     document.querySelectorAll<HTMLElement>(`.dock-item[data-pop="${a.id}"]`).forEach((b) => b.classList.toggle("launched", s.dock && !s.dockBusy));
   }
+  // the site's one sentence under the demo row for the state shown (if it has one)
+  document.querySelectorAll<HTMLElement>("[data-card-demo-note]").forEach((n) => {
+    const k = shown[demoProfile], home = accounts.find((x) => x.id === demoProfile);
+    const text = k && home && cardStates[k].demoNote ? cardStates[k].demoNote!(home) : "";
+    n.textContent = text; n.hidden = !text;
+  });
   // the demo row's keys: lit while their state is shown
   document.querySelectorAll<HTMLElement>("[data-card-state]").forEach((b) => {
     const on = shown[demoProfile] === b.dataset.cardState;
@@ -292,6 +298,18 @@ function closeCardMenus() {
 }
 
 /** Registers the click handling once and paints the cards of the page that just loaded. */
+/** Links to demo states for guide images: /dashboard/?state=old-numbers, week-jumped, claude-problem, credits-in-use
+ *  (any other value, or none, leaves the card as built). Read once on load, like the other demo keys' state. */
+const URL_STATES: Record<string, CardStateKey> = {
+  "old-numbers": "old", "week-jumped": "jump", "claude-problem": "problem", "credits-in-use": "creditsfull",
+};
+export function applyUrlState() {
+  const key = URL_STATES[new URLSearchParams(location.search).get("state") ?? ""];
+  if (!key || !document.querySelector("[data-card-demo]")) return;
+  shown[demoProfile] = key;
+  renderCards();
+}
+
 export function initCards() {
   if (!w.__clCardsInit) {
     w.__clCardsInit = true;
