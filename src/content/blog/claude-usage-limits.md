@@ -5,7 +5,7 @@ h1: "Claude usage limits explained: the 5-hour and weekly limits"
 mainKeyword: "claude usage limits"
 kind: what-is
 published: 2026-11-02
-updated: 2026-12-04
+updated: 2026-12-11
 author: n-uf
 takeaways:
   - "Paid Claude plans have two usage limits: a session limit that resets every five hours and a weekly limit that resets once a week."
@@ -18,19 +18,22 @@ faq:
     a: "It's the session limit on paid plans: how much you can use Claude within a five-hour period. The period starts when you send your first message, and the limit resets in full five hours later. Settings ▸ Usage shows the time remaining under \"Current session\"."
   - q: "What is the Claude weekly limit?"
     a: "It's a second cap across all models that resets once a week, at a fixed time assigned to your account. Max and Ultra have a separate Fable weekly limit: up to half of the weekly limit can go on Fable models. Settings ▸ Usage shows your next reset, and starting late in the week doesn't move it."
-  - q: "Is there a daily Claude limit?"
-    a: "Anthropic's pages describe none. Its usage-limits and plan pages describe a 5-hour session limit and a weekly limit, never a daily one. The usage-limits page adds that Anthropic may also apply weekly or monthly caps, and usage credits have a monthly spend limit of their own. Settings ▸ Usage shows your current session and next weekly reset."
-  - q: "Did Anthropic double Claude's limits?"
-    a: "For Claude Code, yes. On 6 May 2026 Anthropic doubled Claude Code's five-hour limits for Pro, Max, Team and seat-based Enterprise plans, and removed Claude Code's peak-hours reduction for Pro and Max. The announcement covers only the five-hour limit in Claude Code: nothing about weekly limits or chats on claude.ai and Claude Desktop, and no end date."
+  - q: "How do I know if I'll hit my Claude weekly limit?"
+    a: "Compare two numbers: the share of the week used and the share of the week gone. Settings ▸ Usage shows your weekly progress bar and your next reset, and your week began seven days before that reset. If you've used a bigger share than has passed, you're ahead of the clock and likely to reach the limit before it resets."
+  - q: "What if my Claude usage is running ahead of the week?"
+    a: "Find what is driving it before you change plan. A long session, a scheduled task, a subagent or Fable are the usual causes. Then slow down until the reset, switch model, or turn on usage credits in Settings ▸ Usage to keep going past a full limit. The weekly limit resets at a fixed time assigned to your account."
   - q: "Is the Claude Code limit per developer or shared by the team?"
     a: "Per developer. On Team and Enterprise seats, each member's Claude Code usage draws on their own seat allowance, with five-hour and weekly windows shared with Claude chat. On the Claude Console API, rate limits belong to the organization, so one developer can briefly use more than an even share; there, only the Claude Code workspace caps spend per user."
 sources:
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
-    checked: 2026-12-04
+    checked: 2026-12-11
   - title: "Usage limit best practices (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
-    checked: 2026-11-20
+    checked: 2026-12-11
+  - title: "Customize your status line, Rate limit usage (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/statusline#rate-limit-usage"
+    checked: 2026-12-11
   - title: "Get started with Claude, Free plan limits (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8114491-get-started-with-claude"
     checked: 2026-12-04
@@ -54,7 +57,7 @@ sources:
     checked: 2026-12-03
   - title: "Claude Fable models on your plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
-    checked: 2026-12-03
+    checked: 2026-12-11
   - title: "Anthropic announcement of 6 May 2026: Claude Code limits and peak hours (Anthropic news)"
     url: "https://www.anthropic.com/news/higher-limits-spacex"
     checked: 2026-12-03
@@ -204,6 +207,20 @@ Claude Code can also stop you on one model family ("You've hit your Opus limit")
 **Warnings.** Claude Code can warn you before a window runs out, with a message such as "You've used 85% of your session limit" and the reset time. Anthropic's Claude Code plan page says you'll see warnings as you approach any limit. To get them as macOS alerts instead, see [how cl_audit's alerts work](/use-cases/claude-usage-limit-alerts/).
 
 **With more than one Claude setup on a Mac,** opening Settings ▸ Usage in each one gets old fast. cl_audit is our free Mac app for that: it reads the same 5-hour and weekly figures from Anthropic for each profile, using that profile's Claude Code sign-in, and shows them in the Dock, with an optional menu bar icon per profile. It needs Claude Code signed in for each profile. cl_audit is an independent tool, not affiliated with Anthropic. [How to check Claude usage on a Mac](/blog/check-claude-usage-mac/) compares it with the other ways.
+
+## Is your week on pace?
+
+The weekly limit is the one that tends to arrive as a surprise: it moves slowly all week, then runs out. You can see it coming with two percentages and a clock. Anthropic's pages don't describe a pace check, so what follows is our method, built on the figures they say Settings ▸ Usage shows.
+
+1. **Find your reset.** Settings ▸ Usage shows your next weekly reset. Anthropic says it falls at a fixed time assigned to your account, so your week began seven days before it.
+2. **Work out how much of the week has gone.** Say your reset is Thursday at 09:00 and it's now Monday at 09:00. Four of the seven days are gone, about 57%.
+3. **Compare it with how much you've used.** Anthropic's best-practices page says Settings ▸ Usage shows progress bars for your session and weekly limits. At 40% used with 57% of the week gone, you're behind the clock. At 80% used, you're ahead of it: the same pace would use about 1.4 times what the week allows, so the limit would arrive before the reset.
+
+Used above gone means you're running ahead. The reading isn't a forecast, since a week isn't even: weekends are quiet, and a long Claude Code session or a day on Fable can use a lot at once. Treat an early lead as a prompt to look, not a verdict. In Claude Code, `/usage` shows the same plan limits, and a custom status line can read `rate_limits.seven_day.used_percentage` and `resets_at`, which is everything the check needs.
+
+If you're ahead, the choices are the ones in this article: slow down until the reset, switch model, or turn on usage credits to keep going past a full limit. Find what used the week first. {{live:/blog/why-is-my-claude-usage-so-high/}}[Why is my Claude usage so high](/blog/why-is-my-claude-usage-so-high/) goes through the usual causes and how to trace a jump to a project or model.{{/live}} If you're ahead week after week, that's the signal to compare plans; [Claude Max vs Pro](/blog/claude-max-vs-pro/) shows how. {{live:/blog/claude-max-vs-ultra/}}One step up, it's [Claude Max vs Ultra](/blog/claude-max-vs-ultra/).{{/live}}
+
+With more than one profile, each cl_audit card shows its own 5-hour and weekly bars and when they reset, so the two percentages are side by side without opening Settings ▸ Usage per account. The [Claude usage dashboard](/dashboard/) demo shows the cards with sample data.
 
 ## What happens when you hit the limit
 
