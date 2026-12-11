@@ -87,10 +87,9 @@ import AccIcon from "./AccIcon.astro";
       // the click starts the profile's Dock icon app: data/cardState.ts keeps that state across pages and draws the running
       // dot from it, and the card's Dock icon chip says running
       w_.clDockStarted?.(b.dataset.pop);
-      // the compact panel, in the design chosen for this profile in Settings; ⌥-click (or Click ▸ Details panel) the
-      // details panel
-      const pr = loadPrefs()[b.dataset.pop as AccountId];
-      showPanel(b, e.altKey || pr.click === "Details panel");
+      // the compact panel, in the design chosen for this profile in Settings. The details panel is no longer a click's: press and
+      // hold, a double-click or ⌥-click open it (after 26.12.0)
+      showPanel(b, e.altKey);
     });
     // a double-click always opens the details panel (its two clicks opened and closed the compact one)
     b.addEventListener("dblclick", (e) => { e.stopPropagation(); if (!(open && open.classList.contains("details"))) showPanel(b, true); });
@@ -126,7 +125,7 @@ import AccIcon from "./AccIcon.astro";
   const menuHTML = (id: AccountId) => {
     const a = accounts.find((x) => x.id === id)!, pr = loadPrefs()[id], s = dockState(id);
     const inside = s.win
-      ? item("show", "Show") + item("quit", "Quit") + (s.dock && pr.windowFollows && pr.showInDock ? item("keep", "Quit and keep") : "")   // words: SEO (the app's)
+      ? item("show", "Show") + item("quit", "Quit") + (s.dock && pr.openClaude && pr.showInDock ? item("keep", "Quit and keep") : "")   // words: SEO (the app's)
       : item("open", "Open");   // words: SEO (the app's)
     return `<div class="dm-it dm-head" role="menuitem" aria-disabled="true" tabindex="-1"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i>${title(pr.name.trim() || a.name)}</div><hr role="separator">` +
       (pr.win ? `<div class="dm-subwrap" role="none">${item("window", 'Claude window<span class="dm-chev" aria-hidden="true">▸</span>', ' aria-haspopup="menu" aria-expanded="false"')}<div class="dock-menu dm-sub" role="menu" aria-label="Claude window" hidden>${inside}</div></div>` : "") +

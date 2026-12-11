@@ -38,8 +38,9 @@ const jsonLd = [
   import { isSplit, setSplit, TERMINAL, SPLIT_PROFILE, SPLIT_WORDS, twoNamesBadgeHTML } from "../data/split";
 
   const PEEK = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-  const clickTitle: Record<string, string> = { "Usage, then Claude": "Usage, then Claude", Claude: "Open Claude", "Details panel": "Details panel" };
-  const secs = (v: number) => `${v} s`;
+  const secs = (v: number) => (v === 0 ? "none" : `${v} s`);   // words: SEO (the app's: Usage shows for ▸ none)
+  /** Usage shows for offers none only while Open Claude is on (and there is a Claude window to open): a click then opens the window at once. */
+  const peekList = (pr: Prefs) => (pr.openClaude && pr.win ? [0, ...PEEK] : PEEK);
   // Claude Code ▸ Share from / Shared, per demo profile (home uses ~/.claude, the source, so it has neither row)
   const SHARE: Record<string, { from: string; items: string } | null> = {
     home: null,
@@ -136,21 +137,17 @@ const jsonLd = [
     const $$ = <T extends Element = HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
 
     // ── "What this does now": the plain-language note for a changed setting (never for visual ones) ──
-    type K = "renew" | "refresh" | "notify" | "notifyAt" | "click" | "peek" | "hold" | "notifyBack" | "windowFollows" | "opensFromDock";
+    type K = "renew" | "refresh" | "notify" | "notifyAt" | "peek" | "hold" | "notifyBack" | "openClaude";
     const say = (k: K) => {
       const pr = p(), n = who();
       const on = (v: boolean) => (v ? "on" : "off");
       switch (k) {
         // the app's own notes (SettingNotes.swift)
-        case "windowFollows":
-          return showWhatNow("Claude window", pr.windowFollows ? "with the Dock icon" : "on its own", pr.windowFollows
-            ? (pr.opensFromDock ? `Starting ${n}'s Dock icon opens its Claude window, and quitting it quits the window (not at login; Claude can ask about unsent work).`
-              : `Quitting ${n}'s Dock icon quits its Claude window too (Claude can ask about unsent work); starting it doesn't open the window.`)
-            : `${n}'s Claude window opens and quits only when you open or quit it.`);
-        case "opensFromDock":
-          return showWhatNow("Opens from", pr.opensFromDock ? "Dock click too" : "Only when asked", pr.opensFromDock
-            ? `A click on ${n}'s Dock icon can open its Claude window again, as its Click setting says.`
-            : `A click on ${n}'s Dock icon shows the usage only. Open window on the dashboard, the Dock and menu bar menus and the details panel open the Claude window.`);
+        // Open Claude (after 26.12.0; it replaced Click, Opens from and With Dock icon), after the app's own info text
+        case "openClaude":
+          return showWhatNow("Open Claude", openWords(pr), pr.openClaude
+            ? `A click on ${n}'s Dock icon shows the usage for ${secs(pr.peek)}, then opens its Claude window${pr.peek === 0 ? " (at once, with no usage first)" : ""}. Starting its Dock icon opens the window, and quitting the Dock icon quits it too (Claude can ask about unsent work).`
+            : `A click on ${n}'s Dock icon shows the usage only. The dashboard and the menus open the Claude window.`);   // words: SEO (the site's, after SettingNotes: Open Claude)
         case "renew":
           return showWhatNow("Renew sign-in", on(pr.renew), pr.renew
             ? `When ${n}'s access key runs out, cl_audit runs Claude Code once with a tiny prompt so it fetches a fresh one (a sliver of usage).`
@@ -161,17 +158,10 @@ const jsonLd = [
           return showWhatNow("Notify at", pr.notify ? `${pr.notifyAt}%` : "off", pr.notify
             ? `A macOS notification when ${n}'s 5-hour or weekly limit reaches ${pr.notifyAt}%.`
             : `No usage notifications for ${n}.`);
-        case "click":
-          if (!opens(pr)) return showWhatNow("Click", clickShown(pr), clickShown(pr) === "Usage panel"
-            ? `A click on the Dock icon shows ${n}'s usage for a moment.`
-            : "A click on the Dock icon shows the details panel.");
-          return showWhatNow("Click", clickTitle[pr.click] ?? pr.click, pr.click === "Usage, then Claude"
-            ? `A click on the Dock icon shows ${n}'s usage for a moment while its Claude window opens.`
-            : pr.click === "Claude"
-              ? `A click on the Dock icon brings ${n}'s Claude window forward right away.`
-              : "A click on the Dock icon shows the details panel; open Claude from there.");
         case "peek":
-          return showWhatNow("Usage shows for", secs(pr.peek), `After a click the usage stays up for ${secs(pr.peek)}, then the Claude window comes forward.`);
+          return showWhatNow("Usage shows for", secs(pr.peek), pr.peek === 0
+            ? `A click on ${n}'s Dock icon opens its Claude window at once, with no usage first.`
+            : `After a click the usage stays up for ${secs(pr.peek)}${pr.openClaude && pr.win ? ", then the Claude window opens" : ""}.`);   // words: SEO (the site's, after SettingNotes: Usage shows for)
         case "hold":
           return showWhatNow("Press and hold", on(pr.hold), pr.hold
             ? "Press and hold the Dock icon for the details panel next to a short menu."
@@ -187,11 +177,9 @@ const jsonLd = [
     // every icon itself, so no app needs to run whatever Runs says; Runs applies only where the Dock can't draw it, and
     // then the line names the choice ("The Dock isn't drawing the icon (yet), so Runs applies: …") ──
     const runsLine = (_pr: Prefs) => "The Dock draws the icon itself, so its app needn't run: a click starts it.";   // words: SEO (the app's)
-    // Dock icon ▸ Click: a click may open the Claude window only with one, and with Opens from ▸ Dock click too.
-    // Otherwise the Claude choices are off and a click shows the usage only (the stored choice comes back later).
-    const opens = (pr: Prefs) => pr.win && pr.opensFromDock;
-    const clickShown = (pr: Prefs) => opens(pr) ? (clickTitle[pr.click] ?? pr.click)
-      : pr.click === "Details panel" || (pr.click === "Claude" && !pr.win) ? "Details panel" : "Usage panel";
+    // Dock icon ▸ Open Claude (after 26.12.0): the words after its switch: the Claude window opens after the usage, at once (Usage
+    // shows for ▸ none) or never from a click (usage only)
+    const openWords = (pr: Prefs): [string] => [pr.openClaude ? (pr.peek === 0 ? "at once" : "after the usage") : "usage only"];   // words: SEO (the app's, Settings)
 
     const setSwitch = (el: Element | null | undefined, on: boolean) => { el?.classList.toggle("on", on); el?.setAttribute("aria-checked", String(on)); };
     // the words after each switch, as the app's: they follow the state; a narrow card (phone) takes the short ones
@@ -199,7 +187,7 @@ const jsonLd = [
       switch (k) {
         case "showFable": return [pr.showFable ? "shown and alerted" : "left out"];
         case "win": return pr.win ? (accounts.find((x) => x.id === acc)!.dir === "~/.claude" ? ["the usual Claude app", "the usual app"] : ["its own window"]) : ["none"];
-        case "windowFollows": return pr.windowFollows ? (pr.opensFromDock ? ["opens and quits with it", "follows it"] : ["quits with it"]) : ["on its own"];
+        case "openClaude": return openWords(pr);
         case "notifyBack": return [pr.notifyBack ? "when a limit resets" : "off"];
         case "notify": return [pr.notify ? "" : "off"];   // on: the level stepper instead of words
         case "dock": return [pr.showInDock ? "shows the usage" : "no Dock icon"];
@@ -583,7 +571,6 @@ const jsonLd = [
       $$<HTMLElement>('[data-text="name"]').forEach((e) => (e.textContent = who()));
       $<HTMLSelectElement>('[data-field="refresh"]')!.value = pr.refresh;
       $<HTMLSelectElement>('[data-field="dockRuns"]')!.value = pr.dockRuns;
-      $<HTMLSelectElement>('[data-field="opensFromDock"]')!.value = pr.opensFromDock ? "1" : "0";
       setSwitch($('[data-switch="notify"]'), pr.notify);
       // every switch with its words; the two that change what the profile includes wait while a change runs
       $$<HTMLElement>("[data-sw-t]").forEach((el) => {
@@ -629,7 +616,6 @@ const jsonLd = [
       $("[data-notify-step]")!.hidden = !pr.notify;
       // a part that's off folds its card to the switch row: Dock icon, Claude window, Menu bar
       $("[data-dk-body]")!.hidden = !pr.showInDock;
-      $("[data-cw-body]")!.hidden = !pr.win;
       // Sessions ▸ Export's line (SessionsExport.words): the demo's work was exported once (sample date and size)
       $("[data-export-line]")!.textContent = acc === "work"
         ? "Last exported 5 Nov · 5.5 GB"   // words: SEO (the app's form)
@@ -641,23 +627,15 @@ const jsonLd = [
         ? "Opens as the usual Claude app, the one you get from the Dock or Applications."   // words: SEO (the app's, DesktopMode.opensWords)
         : "Opens as its own window, from this profile's Dock icon or menu. Claude opened from the Dock or Applications is a different window, with other sessions.";   // words: SEO (the app's)
       $("[data-mb-body]")!.hidden = !pr.mb.on;
-      // Claude window ▸ With Dock icon needs a Dock icon to go with; Opens from ▸ Only when asked gets its grey line
-      ($<HTMLButtonElement>('[data-switch="windowFollows"]')!).disabled = !pr.showInDock;
-      $("[data-wf-line]")!.hidden = pr.showInDock;
-      $("[data-of-line]")!.hidden = pr.opensFromDock;
       $("[data-runs-line]")!.textContent = runsLine(pr);
-      // Dock icon ▸ Click: the three choices, or (no Claude window, or Opens from ▸ Only when asked) the usage-only two
-      // with the Claude ones greyed under a divider; Usage shows for only when a click shows the usage briefly
-      const shown = clickShown(pr), sel = $<HTMLSelectElement>("[data-click]")!;
-      sel.innerHTML = opens(pr)
-        ? Object.entries(clickTitle).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")
-        : `<option>Usage panel</option><option>Details panel</option><option disabled>──────────</option><option disabled>Usage, then Claude</option><option disabled>Open Claude</option>`;
-      sel.value = opens(pr) ? pr.click : shown;
-      const cl = $("[data-click-line]")!;
-      cl.hidden = opens(pr);
-      cl.textContent = pr.win ? "Claude choices are off: Claude window ▸ Opens from is “Only when asked”." : "No Claude window: a click shows the usage only.";
-      $("[data-peekrow]")!.hidden = !(opens(pr) ? pr.click === "Usage, then Claude" : shown === "Usage panel");
-      $("[data-peek-info]")!.title = "How long the usage panel stays up after a click" + (opens(pr) ? ", before the Claude window opens." : ".");
+      // Dock icon ▸ Open Claude only with a Claude window (without one the row is greyed under the card's strip and says so);
+      // Usage shows for offers none only while it is on, and a stored none steps back to the shortest time when it goes off
+      ($<HTMLButtonElement>('[data-switch="openClaude"]')!).disabled = !pr.win;
+      $("[data-oc-line]")!.hidden = pr.win;
+      if (pr.peek === 0 && !peekList(pr).includes(0)) { pr.peek = PEEK[0]; commit(); }
+      $("[data-peek-info]")!.title = pr.openClaude && pr.win
+        ? "How long the usage panel stays up after a click, before the Claude window opens. None: the Claude window at once, with no usage first."   // words: SEO (the app's, SettingNotes)
+        : "How long the usage panel stays up after a click.";
       showMenuBar(pr);
       paintWaitingSettings(acc);   // Waiting on you (26.12.0, WaitingViews.swift WaitingCard; data/waiting.ts)
       // Icon: this profile's icons and the chosen style; the Preview strip at the card's foot in that style
@@ -699,7 +677,7 @@ const jsonLd = [
         // the menu bar icon is slow (it pulses until the icon is up or gone); the others are instant (one pulse)
         pulse(b, $(`[data-sw-t="${k}"]`), toOn, k === "mbOn" ? 1400 : 600, () => {
           if (k === "mbOn") { pr.mb.on = toOn; commit(); show(); return; }
-          const f = k as "hold" | "notify" | "notifyBack" | "windowFollows" | "showFable" | "dot";
+          const f = k as "hold" | "notify" | "notifyBack" | "openClaude" | "showFable" | "dot";
           pr[f] = toOn; commit(); show(); if (f !== "showFable" && f !== "dot") say(f);
         });
         return;
@@ -717,7 +695,7 @@ const jsonLd = [
       if ((b = pick("[data-step]"))) {
         const dir = +b.dataset.dir!;
         if (b.dataset.step === "peek") {
-          const i = Math.max(0, Math.min(PEEK.length - 1, PEEK.indexOf(p().peek) + dir)); p().peek = PEEK[i];
+          const list = peekList(p()), i = Math.max(0, Math.min(list.length - 1, list.indexOf(p().peek) + dir)); p().peek = list[i];
           commit(); show(); say("peek");
         } else if (p().notify) {
           p().notifyAt = Math.max(50, Math.min(100, p().notifyAt + dir * 5));
@@ -920,16 +898,6 @@ const jsonLd = [
       // Import's File: an ordinary export, or a move from another Mac (its own page, profiles first)
       if (t.matches("[data-sess-file]")) { mv = "plan"; openPage(t.value); return; }
       const f = t.dataset.field as keyof Prefs | undefined;
-      // Dock icon ▸ Click: with the usage-only choices, Usage panel brings back "Usage, then Claude" (shown as the
-      // usage panel until a Claude window may open again), unless a Claude choice is stored that already shows it
-      if (t.matches("[data-click]")) {
-        const pr = p();
-        if (opens(pr)) pr.click = t.value;
-        else if (t.value === "Details panel") pr.click = "Details panel";
-        else if (pr.click === "Details panel" || !pr.win) pr.click = "Usage, then Claude";
-        commit(); show(); say("click"); return;
-      }
-      if (f === "opensFromDock") { p().opensFromDock = t.value === "1"; commit(); show(); say("opensFromDock"); return; }
       if (f && t.tagName === "SELECT") {
         (p() as any)[f] = t.value; commit(); show();
         if (f === "refresh") say(f);
