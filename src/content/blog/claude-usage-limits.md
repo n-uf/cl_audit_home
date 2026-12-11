@@ -112,7 +112,7 @@ Anthropic's pages, read again on 3 December 2026, show four things that are new 
 
 ## What are Claude's usage limits?
 
-Anthropic's help page calls usage limits a kind of conversation budget. They control how much you can interact with Claude, or how long you can work with Claude Code, before you have to wait for a reset. Paid plans have a session limit that resets every five hours and weekly limits that reset once a week. The Free plan, per Anthropic's getting-started page, has a session-based limit that also resets every five hours.
+Anthropic's help page calls usage limits a kind of conversation budget. They control how much you can interact with Claude, or how long you can work with Claude Code, before you have to wait for a reset. Paid plans have a session limit that resets every five hours and weekly limits that reset once a week. The Free plan, per Anthropic's getting-started page, has a session-based limit that also resets every five hours. None of these pages describes a daily limit; [Claude daily limit reached](/blog/claude-usage-limit-reached/#claude-daily-limit-reached) covers what people usually mean by one.
 
 Two details are easy to miss.
 
