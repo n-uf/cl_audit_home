@@ -15,6 +15,8 @@
 import { accounts } from "../data/demo";
 import { colors, tileColors, styles, iconSrc, laneSrc, refreshChoices, dockRunsChoices, menuBarFamilies, appIconStyles, appIconSrc, appIconDefault } from "../data/prefs";
 import { limitsHTML, designs } from "../data/panelView";
+// words: SEO (the app's, SettingNotes: the Time gone row's ⓘ)
+const TIME_GONE_INFO = "How much of a limit's window has gone, as the look draws it: Mark is a white tick across the usage bar, Bar a thin bar above it.";
 import { chevronHTML } from "../data/chevron";
 import { HIDDEN, STAND_IN } from "../data/emails";
 import { SPLIT_WORDS } from "../data/split";
@@ -313,9 +315,12 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
         <div class="srow stacked"><span>Card style</span>
           <div class="design-pane">
             <span class="switch small-switch" role="group" aria-label="Card style">{designs.map(([k, n]) => <button type="button" data-card-style={k} class:list={{ on: k === "segments" }}>{n}</button>)}</span>
-            <div class="card-prev" data-card-prev set:html={limitsHTML("sample", "segments", false)} />
+            <div class="card-prev" data-card-prev set:html={limitsHTML("sample", "segments", false, false, { tg: "bar" })} />
           </div>
         </div>
+        <!-- Time gone (after 26.12.0, SettingNotes): only while the card style draws it (Pace or Segmented); Bar as built -->
+        <div class="srow" data-card-tg-row><span>Time gone <i class="idot" title={TIME_GONE_INFO}>i</i></span>   <!-- words: SEO (the app's, SettingNotes) -->
+          <span class="switch small-switch" role="group" aria-label="Time gone on the dashboard cards"><button type="button" data-card-tg="mark">Mark</button><button type="button" data-card-tg="bar" class="on">Bar</button></span></div>
       </div>
       <!-- Widget (26.11.0): how the "Claude usage" widget draws the limits, with the medium widget as the preview, then its look -->
       <div class="card"><h4>Widget <i class="idot" title="The “Claude usage” widget for the desktop or Notification Center (macOS 14 or later): click the date in the menu bar, then Edit Widgets. It comes in three sizes and fits itself to them: one or two profiles get large limits with their reset times, up to four get a block each in the large size, and more get a row each. It only reads what cl_audit saves: no Keychain, no network.">i</i></h4>
@@ -325,6 +330,8 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
             <div class="wg-stage" data-widget-prev></div>
           </div>
         </div>
+        <div class="srow" data-widget-tg-row hidden><span>Time gone <i class="idot" title={TIME_GONE_INFO}>i</i></span>
+          <span class="switch small-switch" role="group" aria-label="Time gone on the widget"><button type="button" data-widget-tg="mark">Mark</button><button type="button" data-widget-tg="bar" class="on">Bar</button></span></div>
         <div class="srow stacked"><span>Look <i class="idot" title="System: the Mac's own widget background, light or dark, tinted like the other widgets. Std, Black and Silver: cl_audit's faces, as in this window.">i</i></span>
           <span class="switch small-switch" role="group" aria-label="Look">{widgetPlates.map(([k, n]) => <button type="button" data-widget-plate={k}>{n}</button>)}</span></div>
       </div>

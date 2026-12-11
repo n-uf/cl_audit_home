@@ -26,10 +26,10 @@ const jsonLd = [
   import { repo } from "../data/site";
   import { chevronHTML } from "../data/chevron";
   import { emailHTML, emailsHTML, emailText, shortText, shortHTML } from "../data/emails";
-  import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, colors, loadWidget, saveWidget, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
+  import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
-  import { limitsHTML, whenWords, type Design } from "../data/panelView";
+  import { limitsHTML, whenWords, type Design, type TimeGone } from "../data/panelView";
   import { showWhatNow } from "../data/whatNow";
   import { signInNote, signInOtherNote } from "../data/signInNotes";
   import { initSwitch } from "../data/switchDemo";
@@ -486,7 +486,11 @@ const jsonLd = [
       const w = loadWidget();
       $$<HTMLElement>("[data-widget-design]").forEach((b) => b.classList.toggle("on", b.dataset.widgetDesign === w.design));
       $$<HTMLElement>("[data-widget-plate]").forEach((b) => b.classList.toggle("on", b.dataset.widgetPlate === w.plate));
-      $("[data-widget-prev]")!.innerHTML = widgetHTML(w.design, w.plate);
+      // Time gone for the widget: only while its look draws it (Pace or Segmented), Bar as built
+      const tg = loadTimeGone("widget");
+      $("[data-widget-tg-row]")!.hidden = !(w.design === "pace" || w.design === "segments");
+      $$<HTMLElement>("[data-widget-tg]").forEach((b) => b.classList.toggle("on", b.dataset.widgetTg === tg));
+      $("[data-widget-prev]")!.innerHTML = widgetHTML(w.design, w.plate, tg);
     };
 
     // General ▸ App icon: six designs in one sunken row (the chosen one raised), then one pane with Front panel's four
@@ -556,7 +560,11 @@ const jsonLd = [
         // General ▸ Dashboard cards: the picked style and its preview (a look, so no note)
         const cs = loadCardStyle();
         $$<HTMLElement>("[data-card-style]").forEach((b) => b.classList.toggle("on", b.dataset.cardStyle === cs));
-        $("[data-card-prev]")!.innerHTML = limitsHTML("sample", cs, false);
+        // Time gone: a row only while the card style draws it (Pace or Segmented), Bar as built
+        const ctg = loadTimeGone("card");
+        $("[data-card-tg-row]")!.hidden = !(cs === "pace" || cs === "segments");
+        $$<HTMLElement>("[data-card-tg]").forEach((b) => b.classList.toggle("on", b.dataset.cardTg === ctg));
+        $("[data-card-prev]")!.innerHTML = limitsHTML("sample", cs, false, false, { tg: ctg });
         showAppIcon(); placeGeneral(); showGeneralState(); showWidget();
         return;
       }
@@ -701,6 +709,8 @@ const jsonLd = [
       if ((b = pick("[data-mb-label]"))) { p().mb.label = b.dataset.mbLabel === "1"; commit(); show(); return; }
       if ((b = pick("[data-mb-full]"))) { if (p().mb.colours !== "system") { p().mb.whenFull = b.dataset.mbFull as MenuBarLook["whenFull"]; commit(); show(); } return; }
       // General ▸ Widget
+      if ((b = pick("[data-widget-tg]"))) { saveTimeGone("widget", b.dataset.widgetTg as TimeGone); show(); return; }
+      if ((b = pick("[data-card-tg]"))) { saveTimeGone("card", b.dataset.cardTg as TimeGone); applyPrefs(prefs); show(); return; }
       if ((b = pick("[data-widget-design]"))) { saveWidget({ ...loadWidget(), design: b.dataset.widgetDesign as Design }); show(); return; }
       if ((b = pick("[data-widget-plate]"))) { saveWidget({ ...loadWidget(), plate: b.dataset.widgetPlate as WidgetLook["plate"] }); show(); return; }
       if ((b = pick("[data-step]"))) {
