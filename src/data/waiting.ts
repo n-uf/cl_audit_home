@@ -8,8 +8,9 @@
 //  - the menu bar: a small amber count after the profile's icon, and the rows in its menu under the Week line (after "Use
 //    a week reset…"), 3, then "2 more";
 //  - a notification when a session starts waiting (Notifications: Off, Needs you, + Finished);
-//  - Settings ▸ the profile: WAITING ON YOU after Sessions, folded to one line with its state; its switch asks first,
-//    both ways (Allow with a collapsed Details, or Turn off; Close where Claude Code switches such helpers off).
+//  - Settings ▸ the profile: WAITING ON YOU, open, right after Claude window (after 26.12.0; before, folded after Sessions);
+//    its switch asks first, both ways (Allow with a collapsed Details, a diff of what changes, or Turn off; Close where Claude
+//    Code switches such helpers off).
 // Every piece of the demo is here, behind WAITING_ON_YOU: the card's slot (AccountCard.astro), the menu bar's count and
 // rows (layouts/Desktop.astro, data/menubar.ts), the Settings card and its sheet (SettingsPage.astro, pages/settings.astro)
 // and the styles (app.css, "Waiting on you") only call into this module. A row's click does nothing (WaitingViews.swift:3).
@@ -24,6 +25,7 @@ export const WAITING_ON_YOU = true;
 
 type Reason = "needsPermission" | "question" | "finished" | "paused" | "failed";
 type Notify = "off" | "needsYou" | "finished";
+type Filter = "all" | "needs" | "finished";
 
 /** The app's words (v26.12.0). */
 export const WAITING_WORDS = {
@@ -35,18 +37,21 @@ export const WAITING_WORDS = {
   of: (a: number, b: number, n: number) => `${a}–${b} of ${n}`,   // words: SEO (the app's, WaitingViews.swift)
   show: "Show the sessions waiting on you", hide: "Hide the sessions",   // words: SEO (the app's, WaitingViews.swift)
   up: "Show the one above", down: "Show the one below",   // words: SEO (the app's, WaitingViews.swift)
-  // Settings ▸ the profile ▸ WAITING ON YOU (WaitingCard)
-  switchLabel: "Waiting sessions",   // words: SEO (the app's, WaitingViews.swift)
-  switchInfo: "Lists this profile's Claude Code sessions that need your OK or an answer, under its usage on the card and in the menu bar menu.",   // words: SEO (the app's, WaitingViews.swift)
-  switchWords: "tell me when Claude Code waits for me",   // words: SEO (the app's, WaitingViews.swift: the same on and off)
-  switchLine: "Lists sessions that need your OK or an answer, under this profile's usage.",   // words: SEO (the app's, WaitingViews.swift)
-  notifications: "Notifications",   // words: SEO (the app's, WaitingViews.swift)
-  notifyTitle: { off: "Off", needsYou: "Needs you", finished: "+ Finished" } as Record<Notify, string>,   // words: SEO (the app's, WaitingOnYou.swift)
-  notifySummary: { off: "no notifications", needsYou: "needs you", finished: "needs you + finished" } as Record<Notify, string>,   // words: SEO (the app's, WaitingOnYou.swift)
-  notifyLine: "Needs you: a permission or a question. + Finished: also when a session is done.",   // words: SEO (the app's, WaitingViews.swift)
+  // Settings ▸ the profile ▸ WAITING ON YOU (WaitingCard). After 26.12.0 it is open, no fold, right after Claude window, with or
+  // without a window; each row has its ⓘ
+  cardInfo: "This profile's Claude Code sessions that wait for you, listed under its usage on the card and in the menu bar menu, with a Mac notification if you want one. Turning it on adds a small helper to this profile's Claude Code settings; turning it off takes it out.",   // words: SEO (the app's, WaitingViews.swift)
+  switchLabel: "Waiting on you",   // words: SEO (the app's, WaitingViews.swift)
+  switchInfo: "Lists this profile's Claude Code sessions that need your OK or an answer, under its usage on the card and in the menu bar menu.",   // words: SEO (the app's, WaitingViews.swift; its ⓘ goes on with `cover`)
+  switchOn: "on", switchOff: "off",   // words: SEO (the app's, WaitingViews.swift)
+  notifications: "Notify when",   // words: SEO (the app's, WaitingViews.swift)
+  notifyTitle: { off: "Off", needsYou: "Needs you", finished: "Finished too" } as Record<Notify, string>,   // words: SEO (the app's, WaitingOnYou.swift)
+  notifyInfo: "A Mac notification when a session in this profile needs your OK or an answer. Finished too: also when one finishes its turn, pauses or stops. Off: listed only, no notification.",   // words: SEO (the app's, WaitingViews.swift)
   sound: "Sound", soundOn: "with the alert sound", soundOff: "silent",   // words: SEO (the app's, WaitingViews.swift)
+  soundInfo: "Plays the alert sound with the Mac notification.",   // words: SEO (the app's, WaitingViews.swift)
   cover: "Sessions on this Mac that have waited 6 s or more. Cloud and SSH sessions aren't shown.",   // words: SEO (the app's, WaitingViews.swift)
-  stateOff: "off", stateBlocked: "off in Claude Code",   // words: SEO (the app's, WaitingViews.swift)
+  blockedState: "off in Claude Code",   // words: SEO (the app's, WaitingViews.swift)
+  // the open list's filter while Notify when is Finished too (WaitingFilter): All, Needs you, Finished, each with its count
+  filter: { all: "All", needs: "Needs you", finished: "Finished" } as Record<Filter, string>,   // words: SEO (the app's, WaitingViews.swift)
   // the sheets (WaitingApproval)
   onTitle: (name: string) => `Turn on Waiting on you for Claude ${name}?`,   // words: SEO (the app's, WaitingViews.swift)
   onText: "cl_audit adds a small helper to Claude Code for this profile so it can tell when a session waits for you. Your own settings stay as they are; turning this off removes it.",   // words: SEO (the app's, WaitingViews.swift)
@@ -83,6 +88,18 @@ export function detailsText(id: AccountId) {
   } }, null, 2);
 }
 
+/** Details in the approval sheet, after 26.12.0 (WaitingViews.swift): a diff of what turning it on changes, not the whole file:
+ *  the profile's settings path, then a hunk with cl_audit's own pieces as green `+` lines (a red `-` line for anything it
+ *  replaces); "(a new file)" where there is none yet. Sample path and figures. `kind`: how a line is drawn. */
+export function detailsDiff(id: AccountId): { kind: "path" | "hunk" | "add" | "del" | "note"; text: string }[] {
+  const dir = accounts.find((a) => a.id === id)!.dir.replace(/^~/, "/Users/you");
+  return [
+    { kind: "path", text: `${dir}/settings.json` },
+    { kind: "hunk", text: "@@ hooks @@" },   // words: SEO (the app's, WaitingViews.swift)
+    ...detailsText(id).split("\n").slice(1, -1).map((text) => ({ kind: "add" as const, text: `+ ${text}` })),
+  ];
+}
+
 /** A row: the folder's last name, why it waits, for how many minutes. */
 type Row = { folder: string; reason: Reason; min: number };
 const needsYou = (r: Row) => r.reason === "needsPermission" || r.reason === "question";
@@ -108,10 +125,10 @@ const DEFAULTS: Record<AccountId, WaitSet> = {
   work: { on: true, notify: "needsYou", sound: true, blocked: false },    // turned on, with the defaults
   side: { on: false, notify: "needsYou", sound: true, blocked: true },
 };
-type State = { set: Record<AccountId, WaitSet>; cardOpen: Partial<Record<AccountId, boolean>>; top: Partial<Record<AccountId, number>>; settingsOpen: boolean };
+type State = { set: Record<AccountId, WaitSet>; cardOpen: Partial<Record<AccountId, boolean>>; top: Partial<Record<AccountId, number>>; filter: Partial<Record<AccountId, Filter>> };
 const w = (typeof window !== "undefined" ? window : {}) as any;
 // kept on window like the cards' switches: it survives page changes, not a reload
-const state = (): State => (w.__clWaiting ??= { set: JSON.parse(JSON.stringify(DEFAULTS)), cardOpen: {}, top: {}, settingsOpen: false });
+const state = (): State => (w.__clWaiting ??= { set: JSON.parse(JSON.stringify(DEFAULTS)), cardOpen: {}, top: {}, filter: {} });
 
 const rowsOf = (id: AccountId) => (WAITING_ON_YOU && state().set[id].on ? order(ROWS[id]) : []);
 /** How many sessions need you (a turn that ended doesn't count). */
@@ -131,11 +148,20 @@ const navIcon = (up: boolean) => `<svg viewBox="0 0 10 10" width="9" height="9" 
  *  while only ended turns wait), no hairline; open, a window of at most 3 rows, with more the up and down keys, "1–3 of 5"
  *  and a fade at the edge with more that way. Off, or nothing waiting: no line at all. */
 export function cardWaitingHTML(id: AccountId) {
-  const rows = rowsOf(id);
-  if (!rows.length) return "";
+  const all = rowsOf(id);
+  if (!all.length) return "";
   const s = state(), n = needs(id), open = !!s.cardOpen[id];
+  // the whole line is the key (after 26.12.0): a click anywhere on it, but the up and down keys, opens or closes the list
   const head = `<button type="button" class="wy-hb" data-wy-toggle="${id}" aria-expanded="${open}" title="${open ? WAITING_WORDS.hide : WAITING_WORDS.show}"><i class="wy-chev${open ? " open" : ""}" aria-hidden="true">›</i><span class="wy-t">${WAITING_WORDS.title}</span>${countHTML(n)}</button>`;
   if (!open) return `<div class="wy wy-c"><div class="wy-h">${head}</div></div>`;
+  // with Notify when ▸ Finished too, a filter line: All, Needs you, Finished, each with its count (remembered per profile, starts
+  // at All; none for Needs you, which lists only what needs you)
+  const withFilter = s.set[id].notify === "finished";
+  const f: Filter = withFilter ? s.filter[id] ?? "all" : "all";
+  const rows = f === "needs" ? all.filter(needsYou) : f === "finished" ? all.filter((r) => !needsYou(r)) : all;
+  const count = (k: Filter) => (k === "all" ? all.length : k === "needs" ? all.filter(needsYou).length : all.filter((r) => !needsYou(r)).length);
+  const filterLine = withFilter
+    ? `<div class="wy-flt" role="group" aria-label="${WAITING_WORDS.title}">${(["all", "needs", "finished"] as Filter[]).map((k) => `<button type="button" data-wy-filter="${id}" data-f="${k}" class="${f === k ? "on" : ""}" aria-pressed="${f === k}">${WAITING_WORDS.filter[k]} ${count(k)}</button>`).join("")}</div>` : "";
   const last = Math.max(0, rows.length - WINDOW), top = Math.min(Math.max(0, s.top[id] ?? 0), last);
   const many = rows.length > WINDOW;
   const pos = many
@@ -144,7 +170,7 @@ export function cardWaitingHTML(id: AccountId) {
       `<button type="button" class="wy-nav" data-wy-nav="${id}" data-dir="1" aria-label="${WAITING_WORDS.down}" title="${WAITING_WORDS.down}"${top === last ? " disabled" : ""}>${navIcon(false)}</button>`
     : "";
   const fade = many ? `${top > 0 ? " above" : ""}${top < last ? " below" : ""}` : "";
-  return `<div class="wy"><div class="wy-h">${head}${pos}</div>` +
+  return `<div class="wy"><div class="wy-h">${head}${pos}</div>${filterLine}` +
     `<div class="wy-win${fade}" data-wy-win="${id}">${rows.slice(top, top + WINDOW).map(rowHTML).join("")}</div></div>`;
 }
 
@@ -172,40 +198,28 @@ export function menuCountWords(id: AccountId) {
   return n ? `, ${n} waiting` : "";
 }
 
-/** Settings' folded state after the title (WaitingCard.state, WaitingChoice.summary): "on · needs you", "on · no
- *  notifications", "on · needs you + finished", "off", and, where Claude Code switches such helpers off, "off in Claude
- *  Code" (in amber). */
-function stateWords(s: WaitSet) {
-  if (s.blocked) return WAITING_WORDS.stateBlocked;
-  return s.on ? `on · ${WAITING_WORDS.notifySummary[s.notify]}` : WAITING_WORDS.stateOff;   // words: SEO (the app's, WaitingOnYou.swift)
-}
-
-/** The Settings card for the profile shown (SettingsPage.astro's [data-wy-settings], WaitingCard): folded to its title and
- *  state; open, the switch row and its line, the blocked sentence in amber where Claude Code switches helpers off,
- *  Notifications (with its line) and Sound while it's on, and what isn't covered at the foot. */
+/** The Settings card for the profile shown (SettingsPage.astro's [data-wy-settings], WaitingCard): open, right after Claude
+ *  window, with or without a window (after 26.12.0). Its ⓘ, then the switch (on / off, its ⓘ ends with what isn't covered), the
+ *  blocked sentence in amber where Claude Code switches helpers off, and, while it's on, Notify when and, while it notifies,
+ *  Sound, each with its ⓘ. */
 export function paintWaitingSettings(id: AccountId) {
   const card = document.querySelector<HTMLElement>("[data-wy-settings]");
   if (!card) return;
   card.hidden = !WAITING_ON_YOU;
   if (!WAITING_ON_YOU) return;
   card.dataset.wyFor = id;
-  const st = state(), s = st.set[id], open = st.settingsOpen;
-  card.classList.toggle("folded", !open);
+  const st = state(), s = st.set[id];
   const seg = (k: Notify) => `<button type="button" data-wy-notify="${k}" class="${s.notify === k ? "on" : ""}" aria-pressed="${s.notify === k}">${WAITING_WORDS.notifyTitle[k]}</button>`;
   const sw = (attr: string, on: boolean, label: string, words: string) =>
     `<span class="ctl-pair"><button type="button" class="mswitch${on ? " on" : ""}" role="switch" aria-checked="${on}" ${attr} aria-label="${label}"></button><span class="sw-t">${words}</span></span>`;
+  const info = (t: string) => `<i class="idot" title="${t}">i</i>`;
   card.innerHTML =
-    `<h4 class="wy-fold" data-wy-fold><button type="button" class="wy-foldb" aria-expanded="${open}"><i class="wy-chev${open ? " open" : ""}" aria-hidden="true">›</i>${WAITING_WORDS.title}</button>${open ? "" : `<span class="st${s.blocked ? " wy-amb" : ""}">${stateWords(s)}</span>`}</h4>` +
-    (open
-      ? `<div class="srow"><span>${WAITING_WORDS.switchLabel} <i class="idot" title="${WAITING_WORDS.switchInfo}">i</i></span>${sw("data-wy-on", s.on, WAITING_WORDS.switchLabel, WAITING_WORDS.switchWords)}</div>` +
-        `<p class="g-note sub rline">${WAITING_WORDS.switchLine}</p>` +
-        (s.blocked ? `<p class="g-note sub rline wy-amb">${WAITING_WORDS.blocked}</p>` : "") +
-        (s.on && !s.blocked
-          ? `<div class="srow seg-row wy-seg"><span>${WAITING_WORDS.notifications}</span><span class="switch small-switch" role="group" aria-label="${WAITING_WORDS.notifications}">${seg("off")}${seg("needsYou")}${seg("finished")}</span></div>` +
-            `<p class="g-note sub rline">${WAITING_WORDS.notifyLine}</p>` +
-            `<div class="srow"><span>${WAITING_WORDS.sound}</span>${sw("data-wy-sound", s.sound, WAITING_WORDS.sound, s.sound ? WAITING_WORDS.soundOn : WAITING_WORDS.soundOff)}</div>`
-          : "") +
-        `<p class="g-note sub wy-hint">${WAITING_WORDS.cover}</p>`
+    `<h4>${WAITING_WORDS.title} ${info(WAITING_WORDS.cardInfo)}</h4>` +
+    `<div class="srow"><span>${WAITING_WORDS.switchLabel} ${info(`${WAITING_WORDS.switchInfo} ${WAITING_WORDS.cover}`)}</span>${sw("data-wy-on", s.on, WAITING_WORDS.switchLabel, s.on ? WAITING_WORDS.switchOn : WAITING_WORDS.switchOff)}</div>` +
+    (s.blocked ? `<p class="g-note sub rline wy-amb">${WAITING_WORDS.blocked}</p>` : "") +
+    (s.on && !s.blocked
+      ? `<div class="srow seg-row wy-seg"><span>${WAITING_WORDS.notifications} ${info(WAITING_WORDS.notifyInfo)}</span><span class="switch small-switch" role="group" aria-label="${WAITING_WORDS.notifications}">${seg("off")}${seg("needsYou")}${seg("finished")}</span></div>` +
+        (s.notify !== "off" ? `<div class="srow"><span>${WAITING_WORDS.sound} ${info(WAITING_WORDS.soundInfo)}</span>${sw("data-wy-sound", s.sound, WAITING_WORDS.sound, s.sound ? WAITING_WORDS.soundOn : WAITING_WORDS.soundOff)}</div>` : "")
       : "");
 }
 
@@ -222,7 +236,7 @@ function openSheet(id: AccountId, ask: Ask) {
   const text = ask === "turnOn" ? WAITING_WORDS.onText : ask === "turnOff" ? WAITING_WORDS.offText : `${WAITING_WORDS.blocked} ${WAITING_WORDS.blockedKeep}`;
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   veil.innerHTML = `<div class="dialog wy-sheet" role="alertdialog" aria-modal="true" aria-labelledby="wy-sheet-t"><b id="wy-sheet-t">${title}</b><p>${text}</p>` +
-    (ask === "turnOn" ? `<details class="wy-det"><summary>${WAITING_WORDS.details}</summary><pre>${esc(detailsText(id))}</pre></details>` : "") +
+    (ask === "turnOn" ? `<details class="wy-det"><summary>${WAITING_WORDS.details}</summary><pre class="wy-diff">${detailsDiff(id).map((l) => `<span class="wy-d-${l.kind}">${esc(l.text)}</span>`).join("\n")}</pre></details>` : "") +
     `<div class="dialog-btns">` + (ask === "blocked"
       ? `<button type="button" class="pill small" data-wy-sheet="close">${WAITING_WORDS.close}</button>`
       : `<button type="button" class="pill small" data-wy-sheet="cancel">${WAITING_WORDS.cancel}</button>` +
@@ -307,8 +321,14 @@ export function initWaiting() {
       (same && !same.disabled ? same : [...keys].find((k) => !k.disabled))?.focus();
       return;
     }
+    // the card's whole "WAITING ON YOU" line opens and closes the list (not its up and down keys, handled above), after 26.12.0
+    const line = t.closest<HTMLElement>(".wy:not(.wy-menu) > .wy-h");
+    if (line && !t.closest("button")) {
+      line.querySelector<HTMLElement>("[data-wy-toggle]")?.click();
+      return;
+    }
+    if ((b = t.closest("[data-wy-filter]"))) { state().filter[b.dataset.wyFilter as AccountId] = b.dataset.f as Filter; state().top[b.dataset.wyFilter as AccountId] = 0; paintWaitingCards(); return; }
     // Settings ▸ Waiting on you
-    if (t.closest("[data-wy-fold]")) { const s = state(); s.settingsOpen = !s.settingsOpen; repaintAll(); document.querySelector<HTMLElement>(".wy-foldb")?.focus(); return; }
     const card = t.closest<HTMLElement>("[data-wy-settings]"), id = card?.dataset.wyFor as AccountId | undefined;
     if (card && id) {
       const s = state().set[id];
