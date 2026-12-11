@@ -182,6 +182,39 @@ const jsonLd = [
         render(dash, hidden);
       }),
     );
+    // Drag a profile's key in the top strip, left or right (after 26.12.0): the others move aside, the lit socket shows where it
+    // will land, the drop saves ("Saved · order"); a click still shows or hides the profile. The same order as the cards' and
+    // Settings' tile bar.
+    const strip = dash.querySelector<HTMLElement>(".strip26")!;
+    let moving: HTMLElement | null = null;
+    strip.querySelectorAll<HTMLElement>("[data-chip]").forEach((c) => (c.draggable = true));
+    strip.addEventListener("dragstart", (e) => {
+      const chip = (e.target as HTMLElement).closest<HTMLElement>("[data-chip]");
+      if (!chip) { e.preventDefault(); return; }
+      moving = chip; chip.classList.add("moving");
+      e.dataTransfer?.setData("text/plain", chip.dataset.chip!);
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+    });
+    strip.addEventListener("dragover", (e) => {
+      const over = (e.target as HTMLElement).closest<HTMLElement>("[data-chip]");
+      if (!moving || !over) return;
+      e.preventDefault();
+      strip.querySelectorAll(".socket").forEach((x) => x.classList.remove("socket"));
+      if (over === moving) return;
+      const r = over.getBoundingClientRect();
+      strip.insertBefore(moving, e.clientX < r.left + r.width / 2 ? over : over.nextSibling);
+      moving.classList.add("socket");
+    });
+    strip.addEventListener("drop", (e) => { if (moving) e.preventDefault(); });
+    strip.addEventListener("dragend", () => {
+      if (!moving) return;
+      moving.classList.remove("moving", "socket"); moving = null;
+      const order = [...strip.querySelectorAll<HTMLElement>("[data-chip]")].map((c) => c.dataset.chip!) as AccountId[];
+      if (order.join() === loadOrder().join()) return;
+      saveOrder(order); applyPrefs(loadPrefs()); render(dash, hidden);
+      const d = dash.querySelector<HTMLElement>("[data-updated]");
+      if (d) { d.innerHTML = '<span class="g">Saved</span> <em>· order</em>'; setTimeout(() => (d.innerHTML = "Updated <em>· just now</em>"), 2500); }
+    });
     // Drag a card to change the profiles' order (26.11.0), the same order and save as Settings' tile bar. A card is
     // picked up by its body or header: its keys and switches keep their clicks, a drag never starts from one.
     const grid = dash.querySelector<HTMLElement>(".dash-cards")!;
