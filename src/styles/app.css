@@ -2090,8 +2090,11 @@ html.claude-problem:not(.no-status) .mbm-status { display: block; padding: 1px 8
 .key.split-k { width: 156px; gap: 7px; }
 .key.split-k::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--split); box-shadow: 0 0 5px rgba(245,185,58,.85); }
 .split-rows .abox-signin { padding: 0 2px; }
-/* the shared seat's amber line (FolderRules.sharedNote): one thought per line */
-.g-note.shared-note { margin: 0; white-space: pre-line; color: var(--split-text); font-size: 12px; }
+/* the account in use is in another profile too (after 26.12.0, FolderRules.inUseNote): the IN USE box's last line, calm, in the
+   info colour (it was an amber line below the boxes) */
+.abox-info { display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; color: #79c6e6; }
+.abox-info[hidden] { display: none; }
+.face-silver .abox-info { color: #1b6784; }
 /* the amber line: a link to the profile's Settings ▸ Accounts (the card, the menu bar menu, the Dock panel) */
 .amber-link { color: var(--split-text); font-size: 12px; text-decoration: underline; text-decoration-color: rgba(248,197,90,.5); text-underline-offset: 2px; }
 .amber-link:hover { text-decoration-color: currentColor; }

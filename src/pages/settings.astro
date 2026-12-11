@@ -306,12 +306,13 @@ const jsonLd = [
     const boxes = (): Standby[] => listed();
     const pickable = (): Standby[] => boxes();
     // The shared seat (the demo's Shared account key; cl_audit 2550937): the account in use is in use in another profile
-    // too, which FolderRules.sharedNote says in one amber line, after any other, never a block
+    // too. After 26.12.0 FolderRules.inUseNote says it as the IN USE box's last line, in the info colour (it was an amber line
+    // below the boxes)
     const sharedOn = new Set<AccountId>();
     const sharedNote = () => {
       const other = accounts.find((x) => x.id !== acc)!;
       const name = prefs[other.id].name.trim() || other.name;
-      return `This account is also in use in “${name}”.\nBoth profiles show the same numbers.`;   // words: SEO (the app's, Folders.swift sharedNote)
+      return `Also in use in “${name}”, so both show these numbers.`;   // words: SEO (the app's, Folders.swift inUseNote)
     };
     // Laid out like a display: the lamp and Standby level with the address, the details in full on a second line.
     const boxHTML = (s: Standby) =>
