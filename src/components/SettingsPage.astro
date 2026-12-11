@@ -8,8 +8,8 @@
 // that follow it; 2–3 choices are segments, more a pop-up, pictures tiles under the label; at most one grey line
 // under a row. A part that's off folds its card to its switch row.
 //   Profile, Claude Code, Claude window, Alerts | Dock icon | Menu bar (in two columns Menu bar goes under the first).
-//   General: cl_audit (Usage in the background, Privacy, About) · How usage looks (Face, Dashboard cards, Widget) ·
-//            The Dock (App icon, Dock), each column with its subject printed at the top.
+//   General: cl_audit (Usage in the background, Privacy, Backups, Billing, About) · How usage looks (Face, Dashboard cards,
+//            Widget, Capacity) · The Dock (App icon, Dock), each column with its subject printed at the top.
 // Three columns from 1180 px; two from 800 (the third column goes under the first; settings.astro moves it); one below.
 // Profile tiles can be dragged along the strip to change the profiles' order (settings.astro).
 import { accounts } from "../data/demo";
@@ -294,6 +294,24 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
         <!-- words: SEO (the app's, OldQuickChats.swift) -->
         <div class="old-qc" data-old-qc><small class="ap-note" title={"cl_audit's own quick chat is gone.\ncl_quick is the quick chat now.\nThese are the chats the old one kept."}>3 old quick chats from cl_audit are still here.</small><span class="bk-row"><button type="button" class="key k" data-old-qc-finder>Show in Finder</button><button type="button" class="key k" data-old-qc-trash>Move to Trash</button></span></div>
       </div>
+      <!-- Billing (after 26.12.0, audit_ui BillingViews.swift: the app's words): one row per paid account, then the month's total.
+           Sample accounts only; the fields are the app's (a renewal day, a price, Active | Cancelled). A demo: nothing is saved. -->
+      <div class="card" data-gcard="billing"><h4>Billing <i class="idot" title="Every paid account on one list, so a renewal date, a price or a cancellation is quick to fix. A renewal date marked est. is worked out from the subscription's start, the same day each month; type a date to correct it. Max and Pro prices are filled in from the plan; Ultra's starts empty until you type it. Nothing cl_audit can read says a plan was cancelled, so that is your switch: Active until you change it. A team seat is paid by its organisation, so it has nothing to set.">i</i></h4>
+        <div class="srow stacked bill-row"><span><b>Work</b> <span class="sub">Ultra</span></span>
+          <span class="bill-f"><span class="bill-v" data-bill-verb>Renews</span><input class="field bill-in" value="22 Dec" aria-label="Work: renewal day" /><small class="bill-est">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="200" aria-label="Work: price a month" /></span><span class="switch small-switch" role="group" aria-label="Work: plan state"><button type="button" class="on" data-bill-choice="active">Active</button><button type="button" data-bill-choice="cancelled">Cancelled</button></span></span></div>
+        <div class="srow stacked bill-row"><span><b>Main</b> <span class="sub">Ultra</span></span>
+          <span class="bill-f"><span class="bill-v" data-bill-verb>Renews</span><input class="field bill-in" value="28 Dec" aria-label="Main: renewal day" /><small class="bill-est bill-no">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="200" aria-label="Main: price a month" /></span><span class="switch small-switch" role="group" aria-label="Main: plan state"><button type="button" class="on" data-bill-choice="active">Active</button><button type="button" data-bill-choice="cancelled">Cancelled</button></span></span></div>
+        <div class="srow stacked bill-row"><span><b>Side</b> <span class="sub">Max</span></span>
+          <span class="bill-f"><span class="bill-v bill-ends" data-bill-verb>Ends</span><input class="field bill-in" value="18 Dec" aria-label="Side: end day" /><small class="bill-est bill-no">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="100" aria-label="Side: price a month" /></span><span class="switch small-switch" role="group" aria-label="Side: plan state"><button type="button" data-bill-choice="active">Active</button><button type="button" class="on" data-bill-choice="cancelled">Cancelled</button></span></span></div>
+        <div class="srow stacked bill-row"><span><b>Test</b> <span class="sub">Pro</span></span>
+          <span class="bill-f"><span class="bill-v" data-bill-verb>Renews</span><input class="field bill-in" value="15 Dec" aria-label="Test: renewal day" /><small class="bill-est">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="20" aria-label="Test: price a month" /></span><span class="switch small-switch" role="group" aria-label="Test: plan state"><button type="button" class="on" data-bill-choice="active">Active</button><button type="button" data-bill-choice="cancelled">Cancelled</button></span></span></div>
+        <div class="srow stacked bill-row"><span><b>Org</b> <span class="sub">Team</span></span>
+          <span class="bill-f"><span class="bill-v">paid by the organisation</span></span></div>
+        <div class="srow stacked bill-row"><span><b>Spare</b> <span class="sub">Ultra</span></span>
+          <span class="bill-f"><span class="bill-v">Not billed here · since 10 Nov</span><span class="bill-v">Ends</span><input class="field bill-in" value="" placeholder="end date" aria-label="Spare: end day" /></span></div>
+        <div class="srow bill-total"><b>December</b><b class="bill-sum">$520 plans + $12 extra credits</b></div>
+        <p class="g-note sub">The same fields are on each account's own page, under Accounts.</p>
+      </div>
       <div class="card" data-gcard="about"><h4>About</h4>
         <div class="srow"><span>Version <i class="idot" title="Calendar version: the year and month of the release, then a counter within that month (26.10.1 = the second release in October 2026). The build counts every change.">i</i></span><span class="disp">{version} <em>· build {build}</em></span></div>
         <div class="srow"><span>Changes</span><ExtLink class="key k" href={changelog}>What's new</ExtLink></div>
@@ -335,6 +353,16 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
           <span class="switch small-switch" role="group" aria-label="Time gone on the widget"><button type="button" data-widget-tg="mark">Mark</button><button type="button" data-widget-tg="bar" class="on">Bar</button></span></div>
         <div class="srow stacked"><span>Look <i class="idot" title="System: the Mac's own widget background, light or dark, tinted like the other widgets. Std, Black and Silver: cl_audit's faces, as in this window.">i</i></span>
           <span class="switch small-switch" role="group" aria-label="Look">{widgetPlates.map(([k, n]) => <button type="button" data-widget-plate={k}>{n}</button>)}</span></div>
+      </div>
+      <!-- Capacity (after 26.12.0, audit_ui CapacitySettingsCard.swift: the app's words): display choices only. The capacity view
+           they are for (a Dashboard card, a menu bar item, a launcher block) comes in a later build, so the note says so. -->
+      <div class="card" data-gcard="capacity"><h4>Capacity <i class="idot" title="Capacity across accounts: how much is left now across every account, what comes back at each weekly reset, and whether that covers what you use. These are the display choices; what you pay is in Billing.">i</i></h4>
+        <div class="srow vcol"><span>Compare with <i class="idot" title="100% is one full week of this plan. A full week of a smaller plan adds its share of it.">i</i></span><select class="menu" data-cap-compare aria-label="Compare with"><option value="20">Ultra</option><option value="5">Max</option><option value="1">Pro</option></select></div>
+        <div class="srow vcol"><span>On the Dashboard <i class="idot" title="Where the capacity card sits: top of the Dashboard, first card, above usage history, in the top panel, or off.">i</i></span><select class="menu" aria-label="On the Dashboard"><option>Top of the Dashboard</option><option>First card</option><option>Above usage history</option><option>Top panel</option><option>Off</option></select></div>
+        <div class="srow vcol"><span>Menu bar item <i class="idot" title="The total and the next reset, in the menu bar: always, only when little is left, or off. It lights up below the level you set.">i</i></span><span class="cap-mb"><select class="menu" data-cap-menubar aria-label="Menu bar item"><option>Always</option><option>Only when little is left</option><option>Off</option></select><span class="bill-usd" data-cap-level><input class="field bill-in bill-p" value="30" inputmode="numeric" maxlength="3" aria-label="Menu bar item: lights up below this level, in percent" />%</span></span></div>
+        <div class="srow"><span>In the launcher <i class="idot" title="The capacity block on top of the launcher, above the search field.">i</i></span><span class="ctl-pair"><button type="button" class="mswitch on" role="switch" aria-checked="true" data-cap-launcher aria-label="In the launcher"></button><span class="sw-t" data-cap-launcher-t>shown</span></span></div>
+        <div class="srow stacked"><span>Plan sizes <i class="idot" title="From each account's usage tier in Claude Code's record, against the plan you compare with.">i</i></span><span class="v-soft" data-cap-sizes>Ultra 20× = 100% · Max 5× = 25% · Pro = 5%</span></div>
+        <p class="g-note sub">These are display choices. The capacity view they are for arrives in a later build.</p>
       </div>
     </div>
     <div class="g-col" data-gcol="3">

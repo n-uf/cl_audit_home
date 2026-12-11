@@ -735,6 +735,20 @@ const jsonLd = [
         pulse(s, $("[data-demo-t]"), toOn, 2000, () => { setSwitch(s, toOn); $("[data-demo-t]")!.textContent = toOn ? "on" : "off"; });
         return;
       }
+      // General ▸ Billing: Active | Cancelled (a cancelled plan ends, it doesn't renew) and Capacity ▸ In the launcher. Demo: nothing is saved.
+      if ((b = pick("[data-bill-choice]"))) {
+        const row = b.closest<HTMLElement>(".bill-row")!, cancelled = b.dataset.billChoice === "cancelled";
+        row.querySelectorAll<HTMLElement>("[data-bill-choice]").forEach((x) => x.classList.toggle("on", x === b));
+        const verb = row.querySelector<HTMLElement>("[data-bill-verb]")!;
+        verb.textContent = cancelled ? "Ends" : "Renews";
+        verb.classList.toggle("bill-ends", cancelled);
+        return;
+      }
+      if ((b = pick("[data-cap-launcher]"))) {
+        const toOn = !b.classList.contains("on");
+        setSwitch(b, toOn); $("[data-cap-launcher-t]")!.textContent = toOn ? "shown" : "hidden";
+        return;
+      }
       if (pick("[data-remove]")) { $("[data-dialog]")!.hidden = false; return; }
       if (pick("[data-uninstall]")) { $("[data-udialog]")!.hidden = false; return; }
       // Claude Code ▸ Accounts (26.11.18). The account in use: its address is a pop-up with ✓ it, Sign in… and Renew
@@ -917,6 +931,13 @@ const jsonLd = [
       const t = e.target as HTMLSelectElement | HTMLInputElement;
       // Import's File: an ordinary export, or a move from another Mac (its own page, profiles first)
       if (t.matches("[data-sess-file]")) { mv = "plan"; openPage(t.value); return; }
+      // General ▸ Capacity: Plan sizes follow Compare with (the app's Capacity.planSizesLine); the level field goes with the menu bar item off
+      if (t.matches("[data-cap-compare]")) {
+        const of = +t.value, pct = (m: number) => `${Math.round((m / of) * 100)}%`;
+        $("[data-cap-sizes]")!.textContent = `Ultra 20× = ${pct(20)} · Max 5× = ${pct(5)} · Pro = ${pct(1)}`;
+        return;
+      }
+      if (t.matches("[data-cap-menubar]")) { $<HTMLElement>("[data-cap-level]")!.hidden = (t as HTMLSelectElement).value === "Off"; return; }
       const f = t.dataset.field as keyof Prefs | undefined;
       if (f && t.tagName === "SELECT") {
         (p() as any)[f] = t.value; commit(); show();
