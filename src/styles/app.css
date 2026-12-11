@@ -1500,7 +1500,7 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
 
 /* ── 26.11.0 ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
 /* Dock icon and Claude window cards: the parts that don't apply fade under the card's strip */
-.dk-body.dim, [data-cw-body].dim { opacity: .45; pointer-events: none; }
+.dk-body.dim { opacity: .45; pointer-events: none; }
 /* Fable's third row: Rings and Numbers draw three limits a size smaller, as the app */
 .pn-limits.three.rings svg { width: 54px; height: 54px; }
 .pn-limits.three.numbers .pn-big b { font-size: 24px !important; }

@@ -68,7 +68,7 @@ const follows = (id: string) => {
   // Dock icon runs With its window: it starts and quits with the window; the window switch: the window opens and
   // quits with the Dock icon. Neither without a window, and nothing without a Dock icon (26.10.10)
   const linked = pr.win && pr.showInDock;
-  return { ...pr, iconFollows: linked && pr.dockRuns === "window", windowFollows: linked && pr.windowFollows };
+  return { ...pr, iconFollows: linked && pr.dockRuns === "window", windowFollows: linked && pr.openClaude };
 };
 
 // A switch's state as the card's readout shows it: a short state word that always fits, and an optional detail
@@ -86,7 +86,7 @@ function dockSub(id: string, s: S): Sub {
   }
   if (s.dock) return ["running", ""];
   // a stopped Dock icon never stops the usage or alerts: cl_audit's background agent reads every profile (26.10.11)
-  return follows(id).iconFollows && !s.win && !s.winBusy ? ["starts", "with its window"] : ["stopped", ""];
+  return follows(id).iconFollows && !s.win && !s.winBusy ? ["starts", "with Claude"] : ["stopped", ""];   // words: SEO (the app's: Dock app runs ▸ With Claude)
 }
 
 /** Makes a detail scroll (seamless loop, starts after a pause) only when it is longer than its space. */

@@ -26,7 +26,7 @@ const levelHex = (p: number) => (p >= 95 ? "#eb445b" : p >= 80 ? "#ef4444" : p >
 
 export type Prefs = {
   name: string; label: string; color: keyof typeof colors | string; style: Style;
-  click: string; peek: number; hold: boolean; window: string;
+  peek: number; hold: boolean; window: string;   // peek: Usage shows for, in seconds; 0 is none (only while Open Claude is on)
   refresh: string; notify: boolean; notifyAt: number; login: boolean; renew: boolean; panel: string;
   dataDir: string;         // the separate Claude window's data folder (a name under ~/Library/Application Support)
   iconColor: string;       // the icon's colour (Settings ▸ Dock icon ▸ Colour): picks the rendered picture (see iconSrc)
@@ -34,9 +34,11 @@ export type Prefs = {
   dot: boolean;            // Claude open dot: an orange dot on the icon while the profile's Claude window is open
   showInDock: boolean;     // Dock icon ▸ Usage in the Dock: a Dock icon shows the usage (off: read in the background)
   win: boolean;            // Claude window ▸ Claude window: the profile has one (off: none; both off = usage only)
-  dockRuns: DockRuns;      // Dock icon ▸ Runs: At login, With its window, When started (26.10.11)
-  windowFollows: boolean;  // Claude window ▸ With Dock icon: opens and quits with the Dock icon
-  opensFromDock: boolean;  // Claude window ▸ Opens from: Dock click too (true) or Only when asked (26.11.0)
+  dockRuns: DockRuns;      // Dock icon ▸ Dock app runs: At login, With Claude, When you start it (26.10.11)
+  openClaude: boolean;     // Dock icon ▸ Open Claude (after 26.12.0): a Dock click shows the usage, then opens the Claude window; starting the
+                           // Dock icon opens it and quitting the Dock icon quits it. It replaced Click, Opens from and With Dock icon.
+  windowFollows?: boolean; // before then (Claude window ▸ With Dock icon), read once with opensFromDock to carry it over into openClaude
+  opensFromDock?: boolean; // before then (Claude window ▸ Opens from: Dock click too)
   notifyBack: boolean;     // Alerts ▸ Notify when back: one alert when a full limit resets
   iconFollows?: boolean;   // before 26.10.11 (read once to carry it over into dockRuns)
   showFable: boolean;      // Profile ▸ Fable's limit: shown and alerted (only where the plan has one; 26.11.0)
@@ -52,12 +54,12 @@ export const menuBarFamilies: [string, [MenuBarStyle, string][]][] = [
   ["Numbers", [["number", "Number"], ["twoNumbers", "Two numbers"]]],
 ];
 const mbOn = (on: boolean): MenuBarLook => ({ on, style: "bars", colours: "levels", label: true, whenFull: "countdown" });
-export const dockRunsChoices: [DockRuns, string][] = [["login", "At login"], ["window", "With its window"], ["started", "When started"]];
+export const dockRunsChoices: [DockRuns, string][] = [["login", "At login"], ["window", "With Claude"], ["started", "When you start it"]];   // words: SEO (the app's, Settings)
 
 const defaults: Record<AccountId, Prefs> = {
-  home: { name: "home", label: "HOME", color: "orange", style: "bars", click: "Usage, then Claude", peek: 3, hold: true, window: "Standard", refresh: "5 min", notify: true, notifyAt: 90, login: true, renew: false, panel: "segments", dataDir: "Claude", iconColor: "orange", frame: "", dot: true, showInDock: true, win: true, dockRuns: "login", windowFollows: false, opensFromDock: true, notifyBack: true, showFable: true, mb: mbOn(true) },
-  work: { name: "work", label: "WORK", color: "teal", style: "rings", click: "Usage, then Claude", peek: 3, hold: true, window: "Separate", refresh: "5 min", notify: true, notifyAt: 85, login: true, renew: true, panel: "rings", dataDir: "Claude-work", iconColor: "teal", frame: "", dot: true, showInDock: true, win: true, dockRuns: "login", windowFollows: false, opensFromDock: true, notifyBack: true, showFable: true, mb: mbOn(true) },
-  side: { name: "side", label: "SIDE", color: "purple", style: "statusBar", click: "Usage, then Claude", peek: 3, hold: false, window: "Separate", refresh: "10 min", notify: false, notifyAt: 90, login: false, renew: false, panel: "glow", dataDir: "Claude-side", iconColor: "purple", frame: "", dot: true, showInDock: true, win: true, dockRuns: "started", windowFollows: false, opensFromDock: true, notifyBack: true, showFable: true, mb: mbOn(false) },
+  home: { name: "home", label: "HOME", color: "orange", style: "bars", peek: 3, hold: true, window: "Standard", refresh: "5 min", notify: true, notifyAt: 90, login: true, renew: false, panel: "segments", dataDir: "Claude", iconColor: "orange", frame: "", dot: true, showInDock: true, win: true, dockRuns: "login", openClaude: true, notifyBack: true, showFable: true, mb: mbOn(true) },
+  work: { name: "work", label: "WORK", color: "teal", style: "rings", peek: 3, hold: true, window: "Separate", refresh: "5 min", notify: true, notifyAt: 85, login: true, renew: true, panel: "rings", dataDir: "Claude-work", iconColor: "teal", frame: "", dot: true, showInDock: true, win: true, dockRuns: "login", openClaude: true, notifyBack: true, showFable: true, mb: mbOn(true) },
+  side: { name: "side", label: "SIDE", color: "purple", style: "statusBar", peek: 3, hold: false, window: "Separate", refresh: "10 min", notify: false, notifyAt: 90, login: false, renew: false, panel: "glow", dataDir: "Claude-side", iconColor: "purple", frame: "", dot: true, showInDock: true, win: true, dockRuns: "started", openClaude: true, notifyBack: true, showFable: true, mb: mbOn(false) },
 };
 
 /** The profiles' order (26.11.0): set by dragging a profile's tile along the Settings strip. The dashboard, the
@@ -159,6 +161,9 @@ export function loadPrefs(): Record<AccountId, Prefs> {
     // its window; both off → When started ("open or quit the Claude window too" stays the window switch)
     if (sv.dockRuns === undefined && (sv.login !== undefined || sv.iconFollows !== undefined))
       out[a.id].dockRuns = sv.login ? "login" : sv.iconFollows ? "window" : "started";
+    // after 26.12.0 Click, Opens from and With Dock icon are one switch, Open Claude: on when a Dock click could open the window
+    if (sv.openClaude === undefined && sv.opensFromDock !== undefined) out[a.id].openClaude = sv.opensFromDock;
+    delete out[a.id].windowFollows; delete out[a.id].opensFromDock; delete (out[a.id] as any).click;
     if (!refreshChoices.includes(out[a.id].refresh)) out[a.id].refresh = "2 min";   // earlier versions offered 1 min
   }
   return out;
@@ -245,7 +250,6 @@ export function applyPrefs(p = loadPrefs()) {
   // "back at 15:28": counted from the visitor's clock (the demo's full limit resets this many minutes from now)
   document.querySelectorAll<HTMLElement>("[data-back-min]").forEach((el) => (el.textContent = backWords(+el.dataset.backMin!)));
   (window as any).clPeekMs = (id: AccountId) => Math.round((p[id]?.peek ?? 0.75) * 1000) + 400;
-  (window as any).clClick = (id: AccountId) => p[id]?.click ?? "Usage, then Claude";
   // Show emails: on in the demo (the demo's addresses are made up) unless the visitor turned it off; the app itself starts
   // with it off (26.11.87), the demo shows them so the pages read in full
   let showEmails = true;
