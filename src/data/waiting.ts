@@ -92,11 +92,16 @@ export function detailsText(id: AccountId) {
  *  the profile's settings path, then a hunk with cl_audit's own pieces as green `+` lines (a red `-` line for anything it
  *  replaces); "(a new file)" where there is none yet. Sample path and figures. `kind`: how a line is drawn. */
 export function detailsDiff(id: AccountId): { kind: "path" | "hunk" | "add" | "del" | "note"; text: string }[] {
-  const dir = accounts.find((a) => a.id === id)!.dir.replace(/^~/, "/Users/you");
+  // (SettingsDiff: the file's path with home as "~", then one "@@ hooks @@" line before each piece cl_audit adds, its lines "+…" with the
+  // indent they share taken off; the tint is the line's background)
+  const dir = accounts.find((a) => a.id === id)!.dir;
+  const hooks = JSON.parse(detailsText(id)).hooks as Record<string, unknown>;
   return [
     { kind: "path", text: `${dir}/settings.json` },
-    { kind: "hunk", text: "@@ hooks @@" },   // words: SEO (the app's, WaitingViews.swift)
-    ...detailsText(id).split("\n").slice(1, -1).map((text) => ({ kind: "add" as const, text: `+ ${text}` })),
+    ...Object.entries(hooks).flatMap(([event, group]) => [
+      { kind: "hunk" as const, text: "@@ hooks @@" },   // words: SEO (the app's, SettingsDiff)
+      ...JSON.stringify({ [event]: group }, null, 2).split("\n").slice(1, -1).map((l) => ({ kind: "add" as const, text: `+${l.slice(2)}` })),
+    ]),
   ];
 }
 
@@ -236,7 +241,7 @@ function openSheet(id: AccountId, ask: Ask) {
   const text = ask === "turnOn" ? WAITING_WORDS.onText : ask === "turnOff" ? WAITING_WORDS.offText : `${WAITING_WORDS.blocked} ${WAITING_WORDS.blockedKeep}`;
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   veil.innerHTML = `<div class="dialog wy-sheet" role="alertdialog" aria-modal="true" aria-labelledby="wy-sheet-t"><b id="wy-sheet-t">${title}</b><p>${text}</p>` +
-    (ask === "turnOn" ? `<details class="wy-det"><summary>${WAITING_WORDS.details}</summary><pre class="wy-diff">${detailsDiff(id).map((l) => `<span class="wy-d-${l.kind}">${esc(l.text)}</span>`).join("\n")}</pre></details>` : "") +
+    (ask === "turnOn" ? `<details class="wy-det"><summary>${WAITING_WORDS.details}</summary><pre class="wy-diff">${detailsDiff(id).map((l) => `<span class="wy-d-${l.kind}">${esc(l.text)}</span>`).join("")}</pre></details>` : "") +
     `<div class="dialog-btns">` + (ask === "blocked"
       ? `<button type="button" class="pill small" data-wy-sheet="close">${WAITING_WORDS.close}</button>`
       : `<button type="button" class="pill small" data-wy-sheet="cancel">${WAITING_WORDS.cancel}</button>` +
