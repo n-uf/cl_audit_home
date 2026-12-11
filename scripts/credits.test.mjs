@@ -61,3 +61,72 @@ test("colours: the level's, grey for old figures", () => {
   assert.equal(creditsColor(bar), CREDITS_COLORS.amber);
   assert.equal(creditsColor(bar, true), CREDITS_COLORS.grey);
 });
+
+// ── the Credits row (Credits.row, after 26.12.0) ───────────────────────────────────────────────────────────────────
+import { creditsRow, creditsFill, creditsBreathing, creditsSegmentTone } from "../src/data/credits.mjs";
+
+test("row: off, no row", () => {
+  assert.equal(creditsRow(null), null);
+  assert.equal(creditsRow({ enabled: false, used: 1, cap: 2, currency: "USD" }), null);
+});
+
+test("row: the plan pays: grey words, slate bar, the amount by the share of the cap", () => {
+  const r = creditsRow(usd({ used: 20.6, cap: 164 }));
+  assert.equal(r.state, "spent");
+  assert.equal(r.words, "not in use now");
+  assert.equal(r.amount, "$20.60");
+  assert.equal(r.capWords, "of $164");
+  assert.equal(r.tone, "amber");
+  assert.equal(r.barTone, "slate");
+  assert.equal(r.lamp, null);
+  assert.equal(r.panelLine, null);
+  assert.equal(r.help, "Spent $20.60 of $164 this month");
+  assert.equal(creditsRow(usd({ used: 0, cap: 164 })).words, "not used this month");
+  assert.equal(creditsRow(usd({ used: 0, cap: 164 })).tone, "grey");
+  assert.equal(creditsRow(usd({ used: 140, cap: 164 })).tone, "red");
+});
+
+test("row: a limit full: in use now, amber, its lamp breathes, the panel says on credits", () => {
+  const r = creditsRow(usd({ used: 20.6, cap: 164 }), true);
+  assert.equal(r.state, "spending");
+  assert.equal(r.words, "in use now");
+  assert.equal(r.lamp, "amber");
+  assert.equal(r.barTone, "amber");
+  assert.deepEqual(r.panelLine, { text: "on credits", tone: "amber" });
+  const near = creditsRow(usd({ used: 148, cap: 164 }), true);
+  assert.equal(near.state, "nearCap");
+  assert.equal(near.words, "in use · $16 left");
+  assert.equal(near.wordsTone, "red");
+});
+
+test("row: used up is all red, the cap reached or out of credits", () => {
+  const r = creditsRow(usd({ used: 164, cap: 164 }));
+  assert.equal(r.state, "usedUp");
+  assert.equal(r.words, "used up this month");
+  assert.equal(r.percent, 100);
+  assert.equal(r.lamp, "red");
+  assert.deepEqual(r.panelLine, { text: "credits used up", tone: "red" });
+  assert.equal(creditsRow({ enabled: false, out: true, currency: "USD", used: 3, cap: 10 }).words, "out of credits");
+});
+
+test("row: no cap, no amount, no currency", () => {
+  const nocap = creditsRow(usd({ used: 4.2 }));
+  assert.equal(nocap.amount, "$4.20");
+  assert.equal(nocap.capWords, null);
+  assert.equal(nocap.percent, null);
+  assert.equal(creditsRow(usd({})).amount, "On");
+  assert.equal(creditsRow(usd({ cap: 164 })).amount, "–");
+  assert.equal(creditsRow({ enabled: true, used: 5, cap: 10 }).amount, "On");
+});
+
+test("row: a segment fills by the exact share, the part being spent into breathes", () => {
+  assert.equal(creditsFill(12.6, 0), 1);
+  assert.ok(Math.abs(creditsFill(12.6, 1) - 0.512) < 1e-9);
+  assert.equal(creditsFill(12.6, 2), 0);
+  const r = creditsRow(usd({ used: 20.6, cap: 164 }), true);
+  assert.deepEqual(creditsBreathing(r), { index: 1, tone: "amber", partial: true });
+  const onEnd = creditsRow(usd({ used: 41, cap: 164 }), true);   // exactly 3 of 12
+  assert.deepEqual(creditsBreathing(onEnd), { index: 3, tone: "amber", partial: false });
+  assert.equal(creditsBreathing(creditsRow(usd({ used: 20.6, cap: 164 }))), null);
+  assert.equal(creditsSegmentTone(creditsRow(usd({ used: 148, cap: 164 }), true), 11), "red");
+});
