@@ -43,7 +43,9 @@ const jsonLd = [
         <!-- the split by hand (sketch 97ebf0a): work's Claude app and Terminal on different accounts; it shows on work's card,
              its menu bar menu, its Dock icon's details panel and Settings ▸ work ▸ Accounts at once (data/split.ts) -->
         <button type="button" data-split-demo-key aria-pressed="false" title={`Puts ${splitName}'s Claude app and Terminal on different accounts`}>Split</button><!-- words: SEO -->
-      </span></div>
+      </span>
+      <!-- the site's own sentence for a state that needs one (cardStates demoNote); empty and hidden otherwise -->
+      <span class="sub" data-card-demo-note hidden></span></div>
     <Experimental flows={["switch"]} />
     <History />
     <!-- 26.10.5: until the first scan of the session files is done, the history says it's reading them (once per
@@ -70,6 +72,7 @@ const jsonLd = [
   import { overviewHTML } from "../data/historyExtra";
   import { loadPrefs, loadOrder, saveOrder, applyPrefs } from "../data/prefs";
   import { allIds, type AccountId, type Range } from "../data/demo";
+  import { applyUrlState } from "../data/cardState";
 
   const KEY = "cl_audit.dashboardHidden";
   const CHARTS = "cl_audit.dashboardCharts";   // charts switched off with their keys
@@ -180,6 +183,8 @@ const jsonLd = [
     document.addEventListener("cl:open-limit", (e) => openLimit((e as CustomEvent).detail.id));
     const want = new URLSearchParams(location.search).get("limit");
     if (want) openLimit(want);
+    // ?state=old-numbers | week-jumped | claude-problem | credits-in-use: the home card in that demo state (for guide images)
+    applyUrlState();
     // pointing at a day of Overview's map says its count in place of "replies per day"
     dash.addEventListener("mouseover", (e) => {
       const c = (e.target as HTMLElement).closest<HTMLElement>("[data-tip]"), h = dash.querySelector<HTMLElement>("[data-ov-hint]");

@@ -4,7 +4,7 @@
 // Terminal's sign-in and one sentence saying what to do, and the keys row changes to match. Red: the sign-in is on the
 // wrong account or gone. Amber: the sign-in is fine but can't be read yet, or a switch is under way.
 // Sample data only; every address is written in full, so Show emails off can hide it (data/emails.ts).
-import { accounts } from "./demo";
+import { accounts, clockAgo } from "./demo";
 import { emailsHTML } from "./emails";
 import { usualKeys, type KeysSpec } from "./cardKeys";
 
@@ -33,6 +33,8 @@ export type CardState = {
   /** A state with numbers that has a line too: amber, with a lamp, under the account line (the card's row.line, with the
    *  numbers kept): "Numbers from 14:02 · the usage service is busy, next try in 2 min". */
   note?: (a: Acc) => string;
+  /** The site's own plain sentence under the demo row while this state is shown (not the app's; the card keeps the app's line). */
+  demoNote?: (a: Acc) => string;
   /** The state is Claude's status page reporting a problem (ClaudeStatus): not this profile's figures but every card's and every
    *  menu bar icon's dot, with one line; the figures stay as built. */
   claudeProblem?: boolean;
@@ -139,6 +141,8 @@ export const cardStates: Record<CardStateKey, CardState> = {
     sentence: () => "",
     keys: usualKeys,
     figures: { oldMin: 43 },
+    // the site's words for it (SEO plan C3): the searched phrase "rate limited" beside the app's "the usage service is busy"
+    demoNote: () => `Anthropic's usage service is busy (rate limited), so these numbers are from ${clockAgo(43)}.`,
     // (its amber line, NumbersLine, goes under the bars: data/panelView.ts numlineHTML)
   },
   // After 26.12.0 (ClaudeStatus): Claude's status page reports an open incident: a small amber dot after each profile's name on
