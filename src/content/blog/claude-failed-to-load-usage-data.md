@@ -68,7 +68,7 @@ Claude failed to load usage data usually means the request for your plan limits 
 
 People search for this problem in a few ways: "Claude failed to load usage data", "usage endpoint is rate limited", "Claude usage unavailable". Anthropic's Claude Code docs describe the case under the heading "When the usage request fails" on their costs page. That page says that when the request for your plan limits fails, the usual cause is a rate-limited usage endpoint.
 
-One honest caveat. We couldn't find the exact words "failed to load usage data" on the costs page or in the error reference, so we can't promise your message is the case the docs describe. The wording "the usage endpoint is rate limited" is Anthropic's. If your message reads differently, or comes from an app or a status line rather than from Claude Code's own `/usage`, the cause may be another one, and [Claude usage not updating](/blog/claude-usage-not-updating/) goes through the usual suspects.
+One caveat. We couldn't find the exact words "failed to load usage data" on the costs page or in the error reference, so we can't promise your message is the case the docs describe. The wording "the usage endpoint is rate limited" is Anthropic's. If your message reads differently, or comes from an app or a status line rather than from Claude Code's own `/usage`, the cause may be another one, and [Claude usage not updating](/blog/claude-usage-not-updating/) goes through the usual suspects.
 
 Rate limited here is about the request for your numbers. It isn't your plan's usage limit. Anthropic's pages don't say what triggers it, so we won't guess.
 
