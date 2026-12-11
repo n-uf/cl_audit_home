@@ -2252,14 +2252,25 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .face-silver .wy-menu .wy-w { color: #8a5200; }
 /* the small amber count after a profile's menu bar icon while something needs you (MenuBarGlyph's badge) */
 .mb-c { box-sizing: border-box; min-width: 14px; margin-left: 4px; padding: 0 4px; border-radius: 7px; text-align: center; font: 700 9.5px/14px var(--font); color: #2a1600; background: #f59e0b; }
-/* Settings ▸ the profile: the card folded to one line (chevron, title, its state after the rule), open in place */
-.c-wy h4.wy-fold { cursor: pointer; }
-.c-wy h4.wy-fold::after { order: 2; }
-.c-wy h4 .st { order: 3; font: 400 12px var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
-.wy-foldb { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.card.c-wy.folded h4 { margin: 0; }
-.g-note.sub.wy-amb, .c-wy h4 .st.wy-amb { color: #f2c77a; }
-.face-silver :is(.g-note.sub.wy-amb, .c-wy h4 .st.wy-amb) { color: #8a5200; }
+/* Settings ▸ the profile: the card is open (after 26.12.0: no fold), after Claude window */
+.g-note.sub.wy-amb { color: #f2c77a; }
+.face-silver .g-note.sub.wy-amb { color: #8a5200; }
+/* the card's open list with Notify when ▸ Finished too: the filter line, All / Needs you / Finished with their counts */
+.wy-flt { display: flex; gap: 4px; margin: 4px 0 0 14px; }
+.wy-flt button { padding: 1px 8px; border: 0; border-radius: 99px; font: 600 10.5px/1.5 var(--font); color: var(--muted); background: rgba(255,255,255,.07); cursor: pointer; font-variant-numeric: tabular-nums; }
+.wy-flt button.on { color: var(--text); background: rgba(255,255,255,.18); }
+.face-silver .wy-flt button { background: rgba(0,0,0,.07); }
+.face-silver .wy-flt button.on { background: rgba(0,0,0,.18); }
+.wy-hb { flex: 1; }
+.wy-h { cursor: pointer; }
+/* Details in the approval sheet: a diff, the path and the hunk's header muted, added lines green, removed ones red */
+.wy-diff { white-space: pre; }
+.wy-d-path { color: var(--soft); font-weight: 600; }
+.wy-d-hunk, .wy-d-note { color: var(--muted); }
+.wy-d-add { color: #4ade80; }
+.wy-d-del { color: #f87171; }
+.face-silver .wy-d-add { color: #166534; }
+.face-silver .wy-d-del { color: #b42318; }
 .g-note.sub.wy-hint { margin: 6px 0 0; padding-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--faint); border-top: 1px solid rgba(0,0,0,.45); box-shadow: inset 0 1px rgba(255,255,255,.035); }
 @media (max-width: 480px) {
   .settings .c-wy .wy-seg { flex-wrap: wrap; padding: 6px 0; }
