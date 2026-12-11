@@ -14,7 +14,7 @@ type Acc = (typeof accounts)[number];
 // profiles, so there is no clash, only Settings' amber shared note.)
 // (26.12.0: the demo row also has states WITH numbers, which change the profile's own figures (`figures`, demo.ts
 // setFigures) on its card, its menu bar menu and its Dock panels: Credits on, Week full.)
-export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "creditsfull" | "weekfull" | "old" | "problem";
+export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "creditsfull" | "weekfull" | "old" | "problem" | "jump";
 export type CardState = {
   /** A state with numbers: the profile's figures as it has them (its own otherwise). The card keeps its numbers, keys
    *  and plan badge as those figures make them; heading, sentence and keys are not used. */
@@ -152,6 +152,16 @@ export const cardStates: Record<CardStateKey, CardState> = {
     keys: usualKeys,
     figures: {},
     claudeProblem: true,
+  },
+  // After 26.12.0 (LimitJump): the week rose 15 points in the last hours: one line under the limits says how much, since when and
+  // what likely used it ("+15 points since 16:29 · atlas · 3 sessions · Opus 5.5 ›"); a click ranks the likely drivers
+  jump: {
+    label: "Week jumped",   // (the demo row's key: a label of the site's)
+    tone: "",
+    heading: () => "",
+    sentence: () => "",
+    keys: usualKeys,
+    figures: { jump: true },
   },
   // 26.12.0 (WeekReset.swift): the week full, back in a day, on a folder where Claude Code offers week resets: the card's
   // full box with the green USE RESET key above Switch account, the Dock panel's Use reset key, and the menu bar menu's

@@ -4,6 +4,7 @@
 // (Usage in the Dock, Claude window).
 import { accounts, rgbOf, figuresStamp, type AccountId } from "./demo";
 import { limitsHTML, backWords, cardLimitsLabel, type Design, type TimeGone } from "./panelView";
+import { jumpLineHTML, jumpPopHTML } from "./jump";
 import { isSplit } from "./split";
 import manifest from "./icon-manifest.json";   // written by scripts/render-icons.sh
 
@@ -200,7 +201,8 @@ export function fillCardLimits(p = loadPrefs()) {
     const key = `${design}:${p[id].showFable ? 1 : 0}:${split ? 1 : 0}:${none ? 1 : 0}:${tg}:${figuresStamp(id)}`;
     if (el.dataset.design === key) return;
     el.dataset.design = key;
-    el.innerHTML = split ? limitsHTML("sample", design, false, false, { tg }) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false, false, { credits: true, tg, pace: true });
+    const jump = !split && !none && accounts.find((x) => x.id === id)?.jump ? jumpLineHTML() + jumpPopHTML() : "";
+    el.innerHTML = split ? limitsHTML("sample", design, false, false, { tg }) : none ? limitsHTML(id, design, false, true) : limitsHTML(id, design, false, false, { credits: true, tg, pace: true }) + jump;
     if (!split) el.setAttribute("aria-label", cardLimitsLabel(id, none));   // (what the card shows: its numbers, or none)
   });
 }

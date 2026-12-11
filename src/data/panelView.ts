@@ -5,6 +5,7 @@ import { accounts, rgbOf, updatedLine, type AccountId } from "./demo";
 import { emailHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
 import { creditsBar, creditsColor, CREDITS_WORDS, creditsRow, creditsFill, creditsSegmentTone, creditsBreathing, CREDITS_ROW_WORDS, CREDITS_ROW_COLORS } from "./credits.mjs";
+import { jumpLineHTML, jumpPopHTML } from "./jump";
 import { weekResetInMenu, weekResetAsKey, WEEK_RESET_WORDS } from "./weekReset.mjs";
 
 export type Design = "glow" | "rings" | "numbers" | "segments" | "pace";
@@ -270,7 +271,9 @@ function fullHTML(id: AccountId, design: Design, row: CRow | null = null, large 
  *  on, the Credits row. The card's Time gone (`tg`, Bar as built) and, on Glow bars, the pace tick and its words. A standby
  *  account is never read, so the card shows none. */
 export function cardLimitsHTML(id: AccountId, design: Design, tg: TimeGone = "bar") {
-  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false, false, { credits: true, tg, pace: true })}</div>`;
+  // while the week rose 5 points or more in the last 6 hours (the demo's "Week jumped" state), one line under the limits
+  const jump = accounts.find((x) => x.id === id)?.jump ? jumpLineHTML() + jumpPopHTML() : "";
+  return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false, false, { credits: true, tg, pace: true })}${jump}</div>`;
 }
 /** What the card's limits say to a screen reader: their numbers, or (held back: `none`) that they show none. */
 export function cardLimitsLabel(id: AccountId, none = false) {
