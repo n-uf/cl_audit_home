@@ -82,7 +82,7 @@ Claude Max vs Ultra comes down to usage and one limit. Anthropic's pricing page 
 | Pricing page tagline | "For all-day work" | "For your longest tasks" |
 | Everything else | Everything in Pro | Everything in Max |
 
-The prices are for web subscriptions; Anthropic says mobile pricing may differ by app platform. Both plans are for individuals. Anthropic's help pages send organizations to Team and Enterprise.
+The prices are for web subscriptions; Anthropic says mobile pricing may differ by app platform. Both plans are for individuals. Anthropic's help pages send organisations to Team and Enterprise.
 
 ## What Ultra adds to Max
 
