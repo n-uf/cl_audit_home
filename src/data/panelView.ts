@@ -1,7 +1,7 @@
 // The app's usage panel in its five designs (Glow bars, Twin rings, Big numbers, Segmented, Pace bars),
 // drawn from a profile's figures. "large" is the full panel (Settings preview); otherwise the compact one
 // the Dock shows on a click. Same layout rules as the app's PanelDesigns.swift.
-import { accounts, rgbOf, type AccountId } from "./demo";
+import { accounts, rgbOf, updatedLine, type AccountId } from "./demo";
 import { emailHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
 import { creditsBar, creditsColor, CREDITS_WORDS, creditsRow, creditsFill, creditsSegmentTone, creditsBreathing, CREDITS_ROW_WORDS, CREDITS_ROW_COLORS } from "./credits.mjs";
@@ -16,7 +16,7 @@ const short = (min: number) => (min >= 1440 ? dayWords(min) : min >= 60 ? `${Mat
 
 // `none`: no number to show (the numbers held back): "–" in the secondary colour, an empty meter, no reset words, no pace
 // chip or marker (PanelDesigns.swift with a nil percent and no reset)
-type L = { name: string; title: string; p: number; left: number; elapsed: number; none?: boolean; pace?: { projected: number; reachesMin?: number } };
+type L = { name: string; title: string; p: number; left: number; elapsed: number; none?: boolean; old?: boolean; pace?: { projected: number; reachesMin?: number } };
 /** Time gone (after 26.12.0, TimeGone.swift): how a surface draws how much of a limit's window has gone, Mark (a white tick across
  *  the usage bar) or Bar (a thin bar above it). The dashboard cards and the widget choose it (Bar as built); the Dock panels
  *  keep the tick. `pace`: the card's Glow bars show where the limit is heading (the pace tick and its words). */
@@ -63,7 +63,8 @@ function limits(id: AccountId): L[] {
   ];
   // 26.11.0: Fable's own weekly limit, a third row ("Fable · week" in the large panel); it never takes the full box
   if (fableShown(id)) ls.push({ name: "Fable", title: "Fable · week", p: a.fable!, left: a.fableLeftMin, elapsed: Math.round((1 - a.fableLeftMin / 10080) * 100) });
-  return ls;
+  // old numbers show no pace and no time gone
+  return a.oldMin != null ? ls.map((l) => ({ ...l, old: true, pace: undefined })) : ls;
 }
 /** The Credits bar (26.12.0, CreditsBarView): "Credits" and the value on one line (the percent's size, in the level's
  *  colour), the bar when there is a cap, the period under it. After 26.12.0 the card and the Dock panels draw the Credits row
@@ -173,10 +174,11 @@ const segments: Draw = (l, large, o) => {
 /** A limit that shows time gone (PanelDesigns.timed): its name, the chip and the percent, the bar with the time on it (a thin
  *  bar above it or the tick across it), and the words under. */
 function timed(l: L, large: boolean, style: TimeGone, bar: (mark: string) => string) {
-  const v = verdict(l.p, l.elapsed), full = l.p >= 100;
-  const mark = style === "mark" && !full ? `<b class="pn-mark" style="left:${l.elapsed}%"></b>` : "";
-  const body = style === "bar" ? `<div class="tg-wrap">${full ? '<div class="tg-bar none"></div>' : tgBar(l.elapsed)}${bar("")}</div>` : `<div style="padding:4px 0">${bar(mark)}</div>`;
-  const line = full ? `full · ${backWords(l.left)}` : `resets in ${short(l.left)} · ${goneWords(l.elapsed)}`;   // words: SEO (the app's, PanelDesigns.timeLine)
+  // old numbers show no time bar, no mark and no chip (the bar's room stays, so cards side by side keep their rows level)
+  const v = l.old ? null : verdict(l.p, l.elapsed), full = l.p >= 100, none = full || !!l.old;
+  const mark = style === "mark" && !none ? `<b class="pn-mark" style="left:${l.elapsed}%"></b>` : "";
+  const body = style === "bar" ? `<div class="tg-wrap">${none ? '<div class="tg-bar none"></div>' : tgBar(l.elapsed)}${bar("")}</div>` : `<div style="padding:4px 0">${bar(mark)}</div>`;
+  const line = full ? `full · ${backWords(l.left)}` : l.old ? `resets in ${short(l.left)}` : `resets in ${short(l.left)} · ${goneWords(l.elapsed)}`;   // words: SEO (the app's, PanelDesigns.timeLine)
   return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${v ? `<span class="pn-chip ${v[1]}">${v[0]}</span>` : ""}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>${body}<div class="pn-sub small">${line}</div></div>`;
 }
 const pace: Draw = (l, large, o) => {
@@ -207,7 +209,9 @@ export function limitsHTML(id: AccountId | "sample", design: Design, large: bool
   const cls = design === "rings" ? "pn-limits rings" : design === "numbers" ? "pn-limits numbers" : "pn-limits";
   // three limits side by side (Fable's, or the Credits row) are drawn a size smaller in Rings and Numbers, as in the app
   const n = ls.length + (row ? 1 : 0);
-  return `<div class="${cls}${large ? " large" : ""}${n > 2 ? " three" : ""}${n > 3 ? " four" : ""}">${ls.map((l) => draw(l, large, { tg: o.tg, pace: o.pace && l.name !== "Fable" })).join("")}${row ? crRowHTML(row, design, large) : ""}</div>`;
+  // old numbers (3 missed reads and 30 minutes): the bars hatched, the percents dimmed and semibold; no time gone, no chip, no pace
+  const old = id !== "sample" && accounts.find((x) => x.id === id)?.oldMin != null;
+  return `<div class="${cls}${old ? " old-numbers" : ""}${large ? " large" : ""}${n > 2 ? " three" : ""}${n > 3 ? " four" : ""}">${ls.map((l) => draw(l, large, { tg: o.tg, pace: o.pace && l.name !== "Fable" })).join("")}${row ? crRowHTML(row, design, large) : ""}</div>`;
 }
 
 export const designs: [Design, string][] = [["glow", "Glow"], ["rings", "Rings"], ["numbers", "Numbers"], ["segments", "Segments"], ["pace", "Pace"]];
@@ -316,5 +320,5 @@ export function detailsHTML(id: AccountId, design: Design, opts: { name?: string
     `<span class="spacer"></span>` +
     `<a class="pill small pn-gear" href="/settings/" data-profile-settings="${id}" title="Settings…" aria-label="Profile settings">⚙︎</a></div>`;
   const limits = split ? limitsHTML("sample", design, true) : limitsHTML(id, design, true, false, { credits: true });
-  return `<div class="pn large${split ? " split" : ""}">${head}${limits}${split ? windowLineHTML(id) : ""}${keys}<div class="pn-sub pn-upd">Updated ${a.updated}</div></div>`;
+  return `<div class="pn large${split ? " split" : ""}">${head}${limits}${split ? windowLineHTML(id) : ""}${keys}<div class="pn-sub pn-upd">${updatedLine(a)}</div></div>`;
 }

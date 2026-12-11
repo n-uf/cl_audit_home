@@ -5,7 +5,8 @@
 // data/cardState.ts moves them, with a spinner, and keeps the state across pages.
 import { cardLimitsHTML, fullLimit, weekResetFor } from "../data/panelView";
 import { cardKeysHTML, fullKeys, usualKeys, inuseHTML } from "../data/cardKeys";
-import { accounts, type AccountId } from "../data/demo";
+import { accounts, updatedBadge, type AccountId } from "../data/demo";
+import { STATUS_WORDS } from "../data/claudeStatus";
 import AccIcon from "./AccIcon.astro";
 interface Props {
   id?: string; icon: string; name: string; email: string; plan: string; color: string; tint: string;
@@ -22,7 +23,9 @@ const full = !!fullLimit(a.id as AccountId);   // a limit is full: the plan badg
     <AccIcon id={a.id!} src={a.icon} size={56} alt={`Dock icon of the ${a.name} profile: ${a.five}% of the 5-hour limit used`} loading="lazy" />
     <div style="display:grid;gap:2px;min-width:0">
       <!-- the profile's own light before its name (26.11.78, ProfileLED: it replaced the flat dot) -->
-      <div class="acc-name"><i class="pled" style={`--c:${a.color}`} aria-hidden="true"></i>Claude {a.name}</div>
+      <!-- after 26.12.0 (ClaudeStatus): a small dot after the name while Claude's status page reports a problem (html.claude-problem,
+           the demo's Claude problem key), unless Show Claude's status problems is off (html.no-status) -->
+      <div class="acc-name"><i class="pled" style={`--c:${a.color}`} aria-hidden="true"></i>Claude {a.name}<i class="sdot" aria-hidden="true"></i></div>
       <!-- the account in use: its lamp and address; while Show emails is off the blurred stand-in, the address while the
            pointer is on it (AccountValue, cl_audit e95e181). In the split, Terminal's account · Terminal (cardState.ts) -->
       <div class="inuse" data-inuse set:html={inuseHTML(a.email)} />
@@ -30,7 +33,7 @@ const full = !!fullLimit(a.id as AccountId);   // a limit is full: the plan badg
            in the limits' place: the demo's Held back state (data/cardStates.ts) -->
       <p class="inuse-note" data-inuse-note hidden></p>
     </div>
-    <span class:list={["plan", { red: full }]}><b data-plan={a.plan}>{a.plan}</b><small>{a.updated}</small></span>
+    <span class:list={["plan", { red: full }]}><b data-plan={a.plan}>{a.plan}</b><small>{updatedBadge(account)}</small></span>
   </div>
 
   <div class="chips2" role="group" aria-label={`Claude window and Dock icon of ${a.name}`}>
@@ -56,6 +59,8 @@ const full = !!fullLimit(a.id as AccountId);   // a limit is full: the plan badg
     <Fragment set:html={cardLimitsHTML(a.id as AccountId, "segments")} />
     <div class="msgslot" data-card-msg hidden></div>
   </div>
+  <!-- Claude's status (after 26.12.0): one boxed line while its status page reports a problem; a click opens status.claude.com -->
+  <a class="status-line" href="https://status.claude.com" target="_blank" rel="noopener" title={STATUS_WORDS.help}>{STATUS_WORDS.problem}<span class="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> ↗</span></a>
   <!-- Waiting on you (26.12.0, Launcher.swift's WaitingCardList; data/waiting.ts draws it): one line under the bars, open a
        list of at most 3 rows -->
   <div class="wy-slot" data-wy-card={a.id} hidden></div>

@@ -255,4 +255,8 @@ export function applyPrefs(p = loadPrefs()) {
   let history = true;
   try { history = localStorage.getItem("cl_audit.usageHistory") !== "0"; } catch {}
   root.classList.toggle("no-history", !history);
+  // General ▸ Privacy ▸ Show Claude's status problems (after 26.12.0): off, the status page isn't read and no dot or line shows
+  let status = true;
+  try { status = localStorage.getItem("cl_audit.showStatus") !== "0"; } catch {}
+  root.classList.toggle("no-status", !status);
 }
