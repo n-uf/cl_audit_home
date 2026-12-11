@@ -3,10 +3,10 @@
 // 5-hour inside), Ring + number, Number (the fuller limit), Two numbers. Colours: the level colours, System (the menu
 // bar's own colour), Accent (the Mac's accent colour) or the profile's colour. A full limit shows the countdown beside
 // the icon ("1h 42m"), or only turns red; in System it's never red (the countdown shows it).
-import { accounts, standby, offerOrder, clockAgo, oldSpan, type AccountId, type CreditsOn } from "./demo";
+import { accounts, standby, offerOrder, clockAgo, oldSpan, updatedLine, type AccountId, type CreditsOn } from "./demo";
 import { STATUS_WORDS } from "./claudeStatus";
 import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
-import { backWords, countdownWords, fableShown, fullLimit, weekResetFor } from "./panelView";
+import { backWords, countdownWords, fableShown, fullLimit, weekResetFor, numlineHTML } from "./panelView";
 import { WEEK_RESET_WORDS } from "./weekReset.mjs";
 import { menuWaitingHTML } from "./waiting";
 import { addressRowHTML, shortText } from "./emails";
@@ -76,6 +76,12 @@ export const lane: [string, number | null, number | null, string | undefined][] 
   ["at limit", 88, 72, undefined], ["full", 100, 64, "1h 42m"],
 ];
 
+/** "Using usage credits · $148.00 of $164.00 spent": the menu's line while credits are being spent (Credits.line, spentWords). */
+const creditsLine = (c: CreditsOn) => {
+  const money = (v: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: c.currency ?? "USD" }).format(v);
+  return `Using usage credits · ${c.cap != null ? `${money(c.used!)} of ${money(c.cap)} spent` : `${money(c.used!)} spent`}`;   // words: SEO (the app's, Credits.line)
+};
+
 /** The Credits row (26.12.0, MenuBarRow): the third row while credits are on, in the limits' own columns: "Credits", the
  *  bar in their bar column (an empty column without a cap), then the value across the percent and reset columns in the
  *  level's colour, the period after it in the reset words' grey ("$6.40 of $10 this month"). The period is dropped when it
@@ -105,7 +111,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   const a = o.split ? { ...a0, five: 34, week: 61, fiveLeftMin: 192, weekLeftMin: 3 * 1440, credits: null, creditsOn: null } : a0;
   // a limit's line (MenuBarRow): its name, its bar, its share and when it resets, "in 1h 42m", or "back at 15:28" when full
   const row = (n: string, p: number, minLeft: number) =>
-    `<div class="mbm-row"><span>${n}</span><span class="mbm-bar"><i style="width:${Math.min(100, p)}%;background:${level(p)}"></i></span><b style="color:${level(p)}">${p}%</b>` +
+    `<div class="mbm-row${a0.oldMin != null ? " old" : ""}"><span>${n}</span><span class="mbm-bar"><i style="width:${Math.min(100, p)}%;background:${level(p)}"></i></span><b style="color:${level(p)}">${p}%</b>` +
     `<span class="mbm-when">${p >= 100 ? backWords(minLeft) : `in ${countdownWords(minLeft)}`}</span></div>`;   // words: SEO (the app's, TimeWords)
   // (DockMenuAccounts, 26.11.89: a row names its account by the address as it is; while addresses are hidden the
   // blurred stand-in, and the address only while the pointer is on the row (.arow))
@@ -133,10 +139,10 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // the profile's light before its name (26.11.81, ProfileLED), in its colour as set in Settings; a full limit at the
   // right, in crimson, with the time to its reset (no plan here)
   const oldTag = a.oldMin != null ? `<span class="mbm-old">${oldSpan(a.oldMin).toUpperCase()} OLD</span>` : "";   // words: SEO (the app's, MenuBar: the tag beside the name)
-  return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b><i class="sdot" aria-hidden="true"></i>${oldTag}${full ? `<span class="hot">${full}</span>` : ""}</div>` +
-    // Claude's status (after 26.12.0): one plain line with an arrow while its page reports a problem (html.claude-problem)
-    `<a class="mbm-status" href="https://status.claude.com" target="_blank" rel="noopener" title="${STATUS_WORDS.help}">${STATUS_WORDS.problem} ↗<span class="sr-only"> (opens in a new tab)</span></a>` +
-    (a.oldMin != null ? `<div class="mbm-sub old-line">Updated ${clockAgo(a.oldMin)} · ${oldSpan(a.oldMin)} ago</div>` : "") +
+  // the header (MenuBarRow.header): the light and name, a full limit's words (crimson), then old numbers' amber tag or, for fresh
+  // numbers, when they were read ("Updated 14:02 · 12 min ago"; on a line of its own when it doesn't fit); no status dot: it is on the icon
+  const read = a.oldMin == null ? `<span class="mbm-read">${updatedLine(a)}</span>` : "";
+  return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b>${full ? `<span class="hot">${full}</span>` : ""}${oldTag}${read}</div>` +
     // the account in use under the name, with its lamp and its short name (plain text: the menu is built each time it
     // opens, so the short name reads as the setting says then); in the split by hand Terminal's account, " · Terminal",
     // and the amber line, a link to Settings ▸ Accounts, under the numbers (they are that account's)
@@ -146,7 +152,11 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     row("Week", a.week, a.weekLeftMin) +
     (fableShown(id) ? row("Fable", a.fable!, a.fableLeftMin) : "") +
     creditsRowHTML(a) +
-    (a.credits != null ? `<div class="mbm-sub credit">Using usage credits · $${a.credits.toFixed(2)} spent</div>` : "") +
+    // right under the bars: old numbers' amber line, then Claude's status (after 26.12.0: a lamp, the words, an arrow; html.claude-problem),
+    // then, while credits are being spent (a limit is full), the Credits line (Credits.line)
+    (a.oldMin != null ? numlineHTML(id).replace('class="numline"', 'class="numline mbm-numline"') : "") +
+    `<a class="mbm-status" href="https://status.claude.com" target="_blank" rel="noopener" title="${STATUS_WORDS.help}"><i aria-hidden="true"></i><span>${STATUS_WORDS.problem}<span class="sr-only"> (opens in a new tab)</span></span><span class="arr" aria-hidden="true">↗</span></a>` +
+    (!o.split && f && a.creditsOn?.enabled && a.creditsOn.used != null ? `<div class="mbm-sub credit">${creditsLine(a.creditsOn)}</div>` : "") +
     (o.split ? `<div class="mbm-split">${windowLineHTML(id)}</div>` : "") +
     reset +
     // Waiting on you (26.12.0, MenuBar.swift WaitingMenu.add, data/waiting.ts): after the row and "Use a week reset…", a

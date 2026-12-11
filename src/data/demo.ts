@@ -78,8 +78,11 @@ export const clockAgo = (min: number, now = new Date()) => {
 };
 /** The card's read badge: "Updated 14:02" (its help says "12 min ago"), or "43 min old" once the numbers are old. */
 export const updatedBadge = (a: Pick<Acc, "updated" | "oldMin">) => (a.oldMin != null ? `${oldSpan(a.oldMin)} old` : `Updated ${clockAgo(ageMin(a))}`);   // words: SEO (the app's, CardParts)
-/** The same, as the menu and the Dock panel say it: "Updated 14:02 · 12 min ago". */
-export const updatedLine = (a: Pick<Acc, "updated" | "oldMin">) => `Updated ${clockAgo(ageMin(a))} · ${ageMin(a) < 1 ? "just now" : `${oldSpan(ageMin(a))} ago`}`;   // words: SEO (the app's, Details)
+/** The menu's header and the Dock panel's age line, as the app says them: "Updated 14:02 · 12 min ago"; the Dock panel's with old
+ *  numbers "Updated 14:02 · 43 min old", the age in amber (AgoButton); the menu's header shows it for fresh numbers only. */
+export const updatedLine = (a: Pick<Acc, "updated" | "oldMin">) => `Updated ${clockAgo(ageMin(a))} · ${a.oldMin != null ? `<span class="amber">${oldSpan(a.oldMin)} old</span>` : ageMin(a) < 1 ? "just now" : `${oldSpan(ageMin(a))} ago`}`;   // words: SEO (the app's, Details)
+/** Old numbers' amber line under the bars: "Numbers from 14:02 · the usage service is busy, next try in 2 min" (NumbersLine). */
+export const numbersWords = (a: Pick<Acc, "oldMin">) => `Numbers from ${clockAgo(a.oldMin ?? 0)} · the usage service is busy, next try in 2 min`;   // words: SEO (the app's, OldNumbers.line)
 /** The demo states with numbers (data/cardStates.ts, a state's `figures`: Credits on, Week full) change a profile's own
  *  figures, so its card, its menu bar menu and its Dock panels all draw them, from these same objects. The profile's
  *  figures as built are kept, and each change starts from them. */

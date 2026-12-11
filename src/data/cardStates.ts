@@ -4,7 +4,7 @@
 // Terminal's sign-in and one sentence saying what to do, and the keys row changes to match. Red: the sign-in is on the
 // wrong account or gone. Amber: the sign-in is fine but can't be read yet, or a switch is under way.
 // Sample data only; every address is written in full, so Show emails off can hide it (data/emails.ts).
-import { accounts, clockAgo } from "./demo";
+import { accounts } from "./demo";
 import { emailsHTML } from "./emails";
 import { usualKeys, type KeysSpec } from "./cardKeys";
 
@@ -139,7 +139,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
     sentence: () => "",
     keys: usualKeys,
     figures: { oldMin: 43 },
-    note: (a) => `Numbers from ${clockAgo(43)} · the usage service is busy, next try in 2 min`,   // words: SEO (the app's, OldNumbers.line)
+    // (its amber line, NumbersLine, goes under the bars: data/panelView.ts numlineHTML)
   },
   // After 26.12.0 (ClaudeStatus): Claude's status page reports an open incident: a small amber dot after each profile's name on
   // its card and at the top right of its menu bar icon, with one line saying what it is; a click opens status.claude.com.

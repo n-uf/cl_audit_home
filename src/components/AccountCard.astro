@@ -60,7 +60,13 @@ const full = !!fullLimit(a.id as AccountId);   // a limit is full: the plan badg
     <div class="msgslot" data-card-msg hidden></div>
   </div>
   <!-- Claude's status (after 26.12.0): one boxed line while its status page reports a problem; a click opens status.claude.com -->
-  <a class="status-line" href="https://status.claude.com" target="_blank" rel="noopener" title={STATUS_WORDS.help}>{STATUS_WORDS.problem}<span class="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> ↗</span></a>
+  <!-- under the bars, in the app's order: old numbers' amber line, Claude's status line, the week's jump line (data/prefs.ts
+       fillCardLimits fills the first and the last); then Waiting on you -->
+  <div class="card-extra">
+    <div data-numline-slot={a.id}></div>
+    <a class="status-line" href="https://status.claude.com" target="_blank" rel="noopener" title={STATUS_WORDS.help}><i aria-hidden="true"></i><span>{STATUS_WORDS.problem}<span class="sr-only"> (opens in a new tab)</span></span><span class="arr" aria-hidden="true">↗</span></a>
+    <div data-jump-slot={a.id}></div>
+  </div>
   <!-- Waiting on you (26.12.0, Launcher.swift's WaitingCardList; data/waiting.ts draws it): one line under the bars, open a
        list of at most 3 rows -->
   <div class="wy-slot" data-wy-card={a.id} hidden></div>

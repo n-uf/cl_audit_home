@@ -309,14 +309,17 @@ export function initCards() {
         return;
       }
       closeCardMenus();
-      // the week's jump line: its popover ranks the likely drivers; a click elsewhere closes it
+      // the week's jump line: with Usage history on a click opens the history on the Limit card at that jump (the dashboard, from
+      // another page); with it off there is no history to open and the drivers open in a popover beside the line (LimitJumpLine)
       document.querySelectorAll<HTMLElement>(".jump-pop:not([hidden])").forEach((pop) => {
         if (!pop.contains(t) && !t.closest("[data-jump-open]")) { pop.hidden = true; pop.parentElement?.querySelector("[data-jump-open]")?.setAttribute("aria-expanded", "false"); }
       });
       if ((b = t.closest("[data-jump-open]"))) {
-        const pop = b.parentElement!.querySelector<HTMLElement>(".jump-pop")!;
-        pop.hidden = !pop.hidden;
-        b.setAttribute("aria-expanded", String(!pop.hidden));
+        const pop = b.parentElement!.querySelector<HTMLElement>(".jump-pop");
+        if (pop) { pop.hidden = !pop.hidden; b.setAttribute("aria-expanded", String(!pop.hidden)); return; }
+        const id = b.dataset.jumpOpen!;
+        if (document.getElementById("history")) document.dispatchEvent(new CustomEvent("cl:open-limit", { detail: { id } }));
+        else location.href = `/dashboard/?limit=${id}`;
         return;
       }
       if ((b = t.closest("[data-win-switch]"))) { setWin(b.dataset.winSwitch!, !state[b.dataset.winSwitch!].win); return; }

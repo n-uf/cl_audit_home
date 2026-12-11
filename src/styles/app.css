@@ -300,21 +300,35 @@ body {
 .ov-tile { display: grid; gap: 3px; align-content: start; padding: 9px 10px; border-radius: 6px; background: #0e1011; box-shadow: var(--well); min-width: 0; }
 .ov-tile b { font: 700 19px/1.1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-s { font-size: 11px; color: var(--muted); }
-.ov-act { margin: 14px 0 6px; }
-.ov-map { display: flex; gap: 3px; padding: 10px; border-radius: 6px; background: #0e1011; box-shadow: var(--well); overflow-x: auto; contain: inline-size; }
+.ov-act { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 14px 0 6px; }
+.ov-hint { text-align: right; font-size: 11px; }
+.ov-panel { padding: 10px; border-radius: 6px; background: #0e1011; box-shadow: var(--well); min-width: 0; }
+.ov-map { display: flex; gap: 3px; overflow-x: auto; contain: inline-size; padding-bottom: 2px; }
 .ov-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
 .ov-c, .ov-dot { display: block; width: 11px; height: 11px; border-radius: 2px; flex: none; }
 .ov-c { background: rgba(217,119,87,var(--a)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
 .ov-c[style*="--a:0"]:not([style*="--a:0."]) { background: rgba(255,255,255,.05); }
 .ov-dot { position: relative; background: none; }
 .ov-dot::after { content: ""; position: absolute; left: 4px; top: 4px; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.28); }
-.ov-leg { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.ov-leg { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 10px; color: var(--muted); }
 .ov-leg .grow { flex: 1; }
-.lm-t { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.lm-t th { padding: 4px 8px; text-align: left; font: 600 9.5px/1.2 var(--font); letter-spacing: .14em; color: rgba(255,255,255,.55); }
-.lm-t td { padding: 6px 8px; border-top: 1px solid rgba(255,255,255,.07); color: var(--soft); font-variant-numeric: tabular-nums; }
-.lm-t td b { color: #f59e0b; font-family: var(--mono); }
-.face-silver .ov-l, .face-silver .lm-t th { color: rgba(30,32,34,.6); }
+.ov-nk { display: inline-flex; align-items: center; gap: 4px; }
+/* the Limit card: a key per profile, the jumps as rows (the chosen one lit), the drivers beside them */
+.lm-pick { margin: 0 0 10px; }
+.lm-body { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.lm-t { flex: 1 1 360px; min-width: 0; display: grid; gap: 2px; }
+.lm-h, .lm-r { display: grid; grid-template-columns: 118px 40px minmax(0, 1fr) 56px; gap: 10px; padding: 5px 8px; align-items: baseline; }
+.lm-h { padding-top: 0; font: 600 9.5px/1.2 var(--font); letter-spacing: .1em; color: rgba(255,255,255,.55); }
+.lm-r { border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; font-size: 11.5px; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+.lm-r:hover { background: rgba(255,255,255,.05); }
+.lm-r.sel { background: rgba(10,100,214,.35); }
+.lm-r b { font-weight: 600; }
+.lm-r .lm-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-t .r { text-align: right; color: var(--muted); }
+.lm-d { flex: 0 1 300px; min-width: 240px; }
+.jump-drv[hidden] { display: none; }
+@media (max-width: 560px) { .lm-h, .lm-r { grid-template-columns: 96px 32px minmax(0, 1fr) 50px; gap: 6px; } .lm-d { flex-basis: 100%; } }
+.face-silver .ov-l, .face-silver .lm-h { color: rgba(30,32,34,.6); }
 .heat-scroll, .tchart { padding: 10px; border-radius: 6px; background: #0e1011; box-shadow: var(--well); }
 .heat-scroll { overflow-x: auto; }
 .heat { display: grid; grid-template-columns: 54px 1fr; row-gap: 3px; min-width: 560px; }
@@ -1620,12 +1634,20 @@ input.field.problem, input.field.problem:focus { box-shadow: 0 1px 0 var(--dange
    Claude's status: a small dot (7 px, amber) after the profile's name and at the top right of its menu bar icon, one boxed line on
    the card, a plain one in the menu; all hidden unless html.claude-problem (the demo's key) and not html.no-status (Privacy). */
 .old-numbers .pn-bar i, .old-numbers .pn-segs i[style*="background"] { background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.4) 0 2px, transparent 2px 4px); box-shadow: none !important; }
-.old-numbers .pn-pct, .old-numbers .pn-big { opacity: .6; font-weight: 600; }
-.old-numbers .pn-ring svg circle:nth-child(2) { opacity: .5; }
+/* old numbers read as old, not as a level: every colour is grey (Limit.stale, OldLook.dim), the lit parts hatched, the percents muted */
+.old-numbers .pn-bar i, .old-numbers .pn-segs i[style*="background"], .old-numbers .fl-segs i { background-color: #8e8e93 !important; }
+.old-numbers .pn-pct, .old-numbers .pn-big, .old-numbers .pn-pct *, .old-numbers .pn-big * { color: var(--muted) !important; opacity: 1; font-weight: 600; text-shadow: none !important; }
+.old-numbers .pn-ring svg circle:nth-child(2) { stroke: #8e8e93 !important; opacity: .9; }
 .old-numbers .fl-segs i { background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.4) 0 2px, transparent 2px 4px); }
+.mbm-row.old .mbm-bar i { background-color: #8e8e93 !important; background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.4) 0 2px, transparent 2px 4px); }
+.mbm-row.old b { color: var(--muted) !important; }
 .plan small.old { color: #ffb24a; text-shadow: none; }
-.inuse-note.amber { color: #e9d3a8; opacity: 1; display: flex; align-items: baseline; gap: 5px; }
-.inuse-note.amber::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none; background: #ffb24a; box-shadow: 0 0 5px rgba(255,178,74,.85); transform: translateY(-1px); }
+/* old numbers' amber line (NumbersLine): under the bars on the card, the Dock panels and in the menu; a lamp, then the words */
+.numline { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 0; font-size: 11px; line-height: 1.3; color: #e9d3a8; }
+.numline i, .status-line i, .mbm-status i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: #ffb24a; box-shadow: 0 0 5px rgba(255,178,74,.85); transform: translateY(-1px); }
+.mbm-numline { margin: 2px 8px 3px; font-size: 10.5px; }
+.pn-upd .amber { color: #ffb24a; }
+.face-silver .numline { color: #7a4a00; }
 .sdot { display: none; width: 7px; height: 7px; border-radius: 50%; flex: none; background: #ffb24a; box-shadow: 0 0 4px rgba(255,178,74,.7); }
 html.claude-problem:not(.no-status) .sdot { display: inline-block; }
 .mbg { position: relative; }
@@ -1633,23 +1655,36 @@ html.claude-problem:not(.no-status) .sdot { display: inline-block; }
 .mbg-old { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: #ffb24a; }
 .mbg.old :is(.mbg-bars, .mbg-num, .mbg-ring) { opacity: .6; }
 .status-line, .mbm-status { display: none; }
-html.claude-problem:not(.no-status) .status-line { display: block; padding: 5px 8px; border-radius: 6px; font-size: 11.5px; line-height: 1.3; color: #e9d3a8; text-decoration: none; background: rgba(255,178,74,.1); box-shadow: inset 0 0 0 1px rgba(255,178,74,.3); }
-html.claude-problem:not(.no-status) .mbm-status { display: block; padding: 1px 8px 4px; font-size: 11px; color: #ffb24a; text-decoration: none; }
+/* the status line (ClaudeStatusLine): a lamp, the words in amber, the arrow at the right */
+html.claude-problem:not(.no-status) .status-line { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 0; font-size: 11px; line-height: 1.3; color: #ffb24a; text-decoration: none; }
+html.claude-problem:not(.no-status) .mbm-status { display: flex; align-items: baseline; gap: 6px; margin: 2px 8px 3px; font-size: 10.5px; line-height: 1.3; color: #ffb24a; text-decoration: none; }
+.status-line .arr, .mbm-status .arr { margin-left: auto; flex: none; }
 .status-line:hover, .mbm-status:hover { text-decoration: underline; }
 /* The week's jump (after 26.12.0; data/jump.ts): one line under the limits, a click opens its likely drivers */
 .card-limits { position: relative; }
-.jump-line { display: flex; align-items: baseline; gap: 4px; margin: 6px 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: 11.5px; color: #f5b54a; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.card-extra { display: grid; gap: 4px; position: relative; }
+.card-extra:not(:has(*)) { display: none; }
+.card-extra > div:empty { display: none; }
+.jump-line { display: block; width: 100%; margin: 2px 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: 11px; color: var(--muted); text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jump-line:hover { text-decoration: underline; }
-.no-history .jump-line .jn { display: none; }
-.jump-pop { position: absolute; left: 0; right: 0; bottom: calc(100% - 4px); z-index: 5; padding: 10px 12px; border-radius: 8px; font-size: 12px; background: #2c2c30; box-shadow: 0 8px 24px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.12); }
+.jump-pop { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 5; padding: 14px; border-radius: 8px; background: #2c2c30; box-shadow: 0 8px 24px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.12); }
 .jump-pop[hidden] { display: none; }
-.jp-t { display: block; font-size: 13px; }
-.jp-s { margin: 2px 0 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.jp-g { display: grid; gap: 2px; margin-bottom: 6px; }
-.jp-g > b { font: 600 9px/1.2 var(--font); letter-spacing: .14em; color: rgba(255,255,255,.5); }
-.jp-r { display: flex; justify-content: space-between; gap: 8px; }
-.jp-n { margin-top: 4px; }
-.jp-c { margin: 6px 0 0; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.jp-t { display: block; font-size: 13px; font-weight: 600; }
+.jp-s { margin: 2px 0 10px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.jp-g { display: grid; gap: 5px; margin-bottom: 10px; }
+.jp-g > b { font: 600 9.5px/1.2 var(--font); color: var(--muted); }
+.jp-r { display: grid; grid-template-columns: 110px minmax(0, 1fr) 44px; align-items: center; gap: 8px; font-size: 11.5px; }
+.jp-n1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jp-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.jp-bar i { display: block; height: 100%; border-radius: 3px; background: rgba(10,132,255,.8); }
+.jp-p { text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.jp-s2 { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+.jp-c2 { margin: 0 0 10px; font-size: 11px; color: var(--muted); }
+.jp-c { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+.mbm-head { flex-wrap: wrap; }
+.mbm-read { margin-left: auto; font-size: 10.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.mbm-head .hot ~ .mbm-read, .mbm-head .hot ~ .mbm-old { margin-left: 8px; }
+.mbm-head .mbm-old { margin-left: auto; }
 .mbm-old { padding: 0 5px; border-radius: 4px; font: 700 8.5px/1.6 var(--font); letter-spacing: .06em; color: #ffb24a; background: rgba(255,178,74,.14); }
 .face-silver .mbm-sub.credit { color: #8a4f00; }
 /* the Credits row (26.12.0): the bar in the limits' bar column (none without a cap), the value across the percent and
@@ -1682,13 +1717,13 @@ html.claude-problem:not(.no-status) .mbm-status { display: block; padding: 1px 8
 .wg-bar { position: relative; display: block; height: 4px; border-radius: 2px; background: var(--wg-track); overflow: visible; }
 .wg-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
 .wg-bar.glow i { box-shadow: 0 0 6px var(--c); }
-.wg-bar b { position: absolute; top: -2px; width: 1.5px; height: 8px; background: #fff; }
+.wg-bar b { position: absolute; top: -2px; width: 2px; height: 8px; border-radius: 1px; background: currentColor; }   /* the mark: the plate's ink, 2 wide, the bar's height + 4 (WTimeMark) */
 /* the widget's Time gone (after 26.12.0): Bar, a thin bar above the usage bar; Mark, the tick across it (Segmented's too) */
-.wg-m { display: grid; gap: 2px; position: relative; }
-.wg-tg { display: block; position: relative; height: 2px; border-radius: 1px; background: color-mix(in srgb, currentColor 7%, transparent); overflow: hidden; }
+.wg-m { display: grid; gap: 3px; position: relative; }
+.wg-tg { display: block; position: relative; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 7%, transparent); overflow: hidden; }
 .wg-tg i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, currentColor 50%, transparent); }
 .wg-m > .wg-segs, .wg-m > .wg-bar { position: relative; }
-.wg-segs .wg-mk, .wg-m .wg-mk { position: absolute; top: -2px; width: 1.5px; height: 9px; background: #fff; }
+.wg-segs .wg-mk, .wg-m .wg-mk { position: absolute; top: -2px; width: 2px; height: 9px; border-radius: 1px; background: currentColor; }
 .wg-ring { justify-self: end; }
 
 /* the usage history's CSV key and the cost in its totals */
@@ -2312,12 +2347,11 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .wy-h { cursor: pointer; }
 /* Details in the approval sheet: a diff, the path and the hunk's header muted, added lines green, removed ones red */
 .wy-diff { white-space: pre; }
-.wy-d-path { color: var(--soft); font-weight: 600; }
+.wy-diff > span { display: block; min-width: max-content; padding: 0 3px; }
+.wy-d-path { color: var(--soft); font-weight: 600; margin-bottom: 4px; }
 .wy-d-hunk, .wy-d-note { color: var(--muted); }
-.wy-d-add { color: #4ade80; }
-.wy-d-del { color: #f87171; }
-.face-silver .wy-d-add { color: #166534; }
-.face-silver .wy-d-del { color: #b42318; }
+.wy-d-add { background: rgba(34,197,94,.22); }
+.wy-d-del { background: rgba(239,68,68,.22); }
 .g-note.sub.wy-hint { margin: 6px 0 0; padding-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--faint); border-top: 1px solid rgba(0,0,0,.45); box-shadow: inset 0 1px rgba(255,255,255,.035); }
 @media (max-width: 480px) {
   .settings .c-wy .wy-seg { flex-wrap: wrap; padding: 6px 0; }
