@@ -307,6 +307,16 @@ export function initCards() {
         return;
       }
       closeCardMenus();
+      // the week's jump line: its popover ranks the likely drivers; a click elsewhere closes it
+      document.querySelectorAll<HTMLElement>(".jump-pop:not([hidden])").forEach((pop) => {
+        if (!pop.contains(t) && !t.closest("[data-jump-open]")) { pop.hidden = true; pop.parentElement?.querySelector("[data-jump-open]")?.setAttribute("aria-expanded", "false"); }
+      });
+      if ((b = t.closest("[data-jump-open]"))) {
+        const pop = b.parentElement!.querySelector<HTMLElement>(".jump-pop")!;
+        pop.hidden = !pop.hidden;
+        b.setAttribute("aria-expanded", String(!pop.hidden));
+        return;
+      }
       if ((b = t.closest("[data-win-switch]"))) { setWin(b.dataset.winSwitch!, !state[b.dataset.winSwitch!].win); return; }
       // (started from its switch, it runs until quit: it doesn't quit by itself)
       if ((b = t.closest("[data-dock-switch]"))) { forget(b.dataset.dockSwitch!); setDock(b.dataset.dockSwitch!, !state[b.dataset.dockSwitch!].dock); return; }
