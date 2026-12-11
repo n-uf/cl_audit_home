@@ -2,6 +2,7 @@
 import Desktop from "../layouts/Desktop.astro";
 import SettingsPage from "../components/SettingsPage.astro";
 import { orgNode, webPage, breadcrumbs } from "../data/schema";
+import { version, build } from "../data/site";
 
 const title = "cl_audit settings: Claude usage alerts and Dock icons";
 const description =
@@ -15,7 +16,9 @@ const jsonLd = [
 <Desktop title={title} description={description} page="settings" headline="Profile and general settings" jsonLd={jsonLd}>
   <!-- whether everything is saved, and what the selected profile is doing: the display the app's window strip has on its
        Settings page (Launcher.swift: SettingsStatus), here in the window head's row for a page's own controls -->
-  <span slot="top" class="disp fixed s-status" data-status>Saved <em>· as you change</em></span>
+  <!-- after 26.12.0 (Settings.swift): at rest the display shows the version, "26.12.0 · build 1713" (selectable); a change says
+       "Saved · …" for a moment, then it is the version again -->
+  <span slot="top" class="disp fixed s-status" data-status>{version} <em>· build {build}</em></span>
   <div class="content-inner">
     <SettingsPage />
   </div>
@@ -23,7 +26,7 @@ const jsonLd = [
 
 <script>
   import { accounts, standby, offerOrder, type AccountId, type Standby } from "../data/demo";
-  import { repo } from "../data/site";
+  import { repo, version, build } from "../data/site";
   import { chevronHTML } from "../data/chevron";
   import { emailHTML, emailsHTML, emailText, shortText, shortHTML } from "../data/emails";
   import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
@@ -236,7 +239,7 @@ const jsonLd = [
     const drafts: Record<EF, Draft | null> = { name: null, label: null };
     const tidy = (f: EF, v: string) => (f === "label" ? v.toUpperCase().replace(/\s/g, "").slice(0, 6) : v);
     const fieldEl = (f: EF) => $<HTMLInputElement>(`[data-field="${f}"]`)!;
-    const idle = "Saved <em>· as you change</em>";
+    const idle = `${version} <em>· build ${build}</em>`;   // at rest: the version and build (after 26.12.0), selectable
     let flash = 0;
     const status = (html: string, ms = 0) => {
       const s = document.querySelector<HTMLElement>("[data-status]"); if (!s) return;   // (in the window head, outside #settings)
@@ -245,7 +248,7 @@ const jsonLd = [
       if (ms) flash = window.setTimeout(() => { flash = 0; statusIdle(); }, ms);
     };
     // the display by priority: a change in progress (set by whoever makes it), a problem, then what the selected
-    // profile is doing (its Dock icon as the dashboard's switch left it); General keeps "Saved · as you change"
+    // profile is doing (its Dock icon as the dashboard's switch left it); General keeps the version and build
     const stateHTML = () => {
       if (general) return idle;
       const pr = p(), running = (window as any).__clState?.[acc]?.dock ?? false;   // stopped until started (26.11.76)

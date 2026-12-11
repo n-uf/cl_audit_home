@@ -1311,6 +1311,7 @@ a, button, summary, label, select, [role="button"] { -webkit-tap-highlight-color
 
 /* Settings (26.10.2): the saved display (in the window head's row, as the app's window strip has it), the strip's ⓘ,
    General's Dock row, the chosen face's card, faded Dock-only cards */
+.s-status { -webkit-user-select: text; user-select: text; }   /* the version and build at rest can be selected and copied (after 26.12.0) */
 .fascia-slot .s-status { width: auto; height: 26px; flex: 0 1 290px; max-width: 290px; margin-left: auto; }   /* fits "Saved · usage in the Dock off" */
 .settings .strip .strip-i { align-self: center; margin-left: 2px; }
 .dock-order { align-items: flex-start; padding-top: 8px; }
