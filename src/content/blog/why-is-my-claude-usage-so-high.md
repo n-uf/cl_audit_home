@@ -16,9 +16,9 @@ takeaways:
   - "To find a jump, work from the week down: which day, which project, which model, which surface."
 faq:
   - q: "Why is my Claude usage so high?"
-    a: "Most often a long conversation: Claude re-reads the whole history with every request, and a session left open for hours keeps paying for it. Other usual causes are a cache miss after a break, scheduled tasks, background check-ins, subagents and Fable. Claude Code's /usage breakdown names the biggest ones on your machine."
+    a: "Usually a long conversation: Claude Code sends the whole history with every request, so a session left open for hours keeps paying for it. Other usual causes are a cache miss after a break, scheduled tasks, background check-ins, subagents and Fable. Claude Code's /usage breakdown names the biggest ones on your machine."
   - q: "Why is my Claude usage going so fast?"
-    a: "Anthropic says Fable draws from your regular weekly limits and uses them faster than other models. Long chats, tools, large attachments and a high effort level also use more per message. Check whether the same account is in use on another device or in claude.ai, since all of them share one limit."
+    a: "On Max and Ultra, Anthropic says Fable draws from your regular weekly limits and uses them faster than other models. Long chats, tools, large attachments and a high effort level also use more per message. Check whether the same account is in use on another device or in claude.ai, since all of them share one limit."
   - q: "Why did my Claude usage suddenly jump?"
     a: "Look for something that started working without you: a scheduled task, a background command being checked on, a subagent or agent team, or a first message after a long break that reprocessed your full context. Anthropic also says it may adjust usage limits, so the same habits can use a different share."
   - q: "Does claude.ai use the same Claude Code limit?"
@@ -39,6 +39,10 @@ sources:
     url: "https://code.claude.com/docs/en/costs#background-token-usage"
     checked: 2026-12-11
     supports: "Session recap and idle compaction can use tokens while you're idle; prompt suggestions send a short request after Claude responds."
+  - title: "Run prompts on a schedule (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/scheduled-tasks"
+    checked: 2026-12-11
+    supports: "To stop a fixed-interval loop or a task scheduled by asking Claude, ask Claude to cancel it; Esc and Ctrl+C don't stop it."
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
     checked: 2026-12-11
@@ -71,7 +75,7 @@ related:
   - /blog/check-claude-usage-mac/
 ---
 
-Why is my Claude usage so high? Usually because something is re-reading a lot of context on your behalf: a long chat, a Claude Code session left open for hours, a task running while you're away, or another device on the same account. All of them draw on one limit. The quickest way to find yours is to work down from the week to the day, the project and the model. Everything about Claude below comes from Anthropic's own pages, read on 11 December 2026.
+Why is my Claude usage so high? Usually because Claude is re-reading a lot of context on your behalf, in a long chat, a Claude Code session left open for hours or a task running while you're away. The other common cause is usage you didn't see: claude.ai and other devices draw on the same limit. The quickest way to find yours is to work down from the week to the day, the project and the model. Everything about Claude below comes from Anthropic's own pages, read on 11 December 2026.
 
 ## What counts toward your Claude usage
 
@@ -105,7 +109,7 @@ There's a fourth we can't see from here. Anthropic's help page says it may adjus
 
 ## How to find what used your Claude usage
 
-If you're still asking why is my Claude usage so high, work from the top down, and stop when you find something big.
+Work from the top down, and stop when you find something big.
 
 1. **The week.** Settings ▸ Usage in Claude shows your current session with the time remaining and your next weekly reset. That tells you how much is gone and how long you have, not where it went. [When Claude's limits reset](/blog/claude-limit-reset-time/) shows how to read the reset time.
 2. **The breakdown.** In Claude Code on a Pro, Max, Ultra, Team or Enterprise plan, `/usage` shows what counts against your plan limits. Anthropic's costs page says it attributes recent usage to skills, subagents, plugins and individual MCP servers as percentages of the total, and lists recommendations, each starting with a share of your recent usage of at least 10%. It also has rows for the heaviest `/loop` or other scheduled tasks. Press `d` or `w` for the last 24 hours or 7 days.
@@ -114,10 +118,10 @@ If you're still asking why is my Claude usage so high, work from the top down, a
 
 ## Seeing your week by project and model on a Mac
 
-`/usage` answers "what is eating this session". It doesn't draw a week by day. cl_audit, our free Mac app, does the other half. Its usage history reads the session files Claude Code writes on your Mac and charts, over 24 hours, 7 days or 30 days, the tokens per day for each profile and where they go by project, model and surface (Terminal, the desktop Code tab, VS Code, SDK apps). Only the time, model, token counts, project folder and surface of each reply are read, and nothing is uploaded.
+`/usage` gives each cause as a share of recent usage. For the same usage laid out day by day, cl_audit, our free Mac app, has a usage history: it reads the session files Claude Code writes on your Mac and charts, over 24 hours, 7 days or 30 days, the tokens per day for each profile and where they go by project, model and surface (Terminal, the desktop Code tab, VS Code, SDK apps). Only the time, model, token counts, project folder and surface of each reply are read, and nothing is uploaded.
 
 It has the same blind spot as `/usage`, and for the same reason: usage from claude.ai chats, other computers and cloud sessions isn't there. The limit bars on its cards come from Anthropic, so those do include everything; the history explains only what happened in Claude Code on this Mac. [Claude Code usage history](/use-cases/claude-code-usage-history/) goes through it, and [how to check Claude usage on a Mac](/blog/check-claude-usage-mac/) compares it with the other ways. cl_audit is an independent tool, not affiliated with Anthropic. If a week keeps running hot, [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) can tell you at a level you choose, before the limit is full.
 
 ## Cutting Claude usage once you've found it
 
-Match the fix to the cause. For long contexts, Anthropic's costs page suggests `/clear` between unrelated tasks (after `/rename`, so you can find the session again) and custom compaction instructions. For idle work, stop the scheduled task or the background command from `/tasks`. For heavy models and effort, it suggests starting with Opus for complex work and Sonnet for lighter tasks, and lowering the effort level, since extended thinking is on by default and thinking tokens are billed as output tokens. For chats, Anthropic's best-practices page says to plan first, batch similar requests, reuse context and put documents you reference repeatedly into a project. The habits are collected in [how to save Claude usage](/blog/how-to-save-claude-usage/).
+Match the fix to the cause. For long contexts, Anthropic's costs page suggests `/clear` between unrelated tasks (after `/rename`, so you can find the session again) and custom compaction instructions. For idle work, ask Claude to cancel a scheduled task you no longer need, and stop a background command from `/tasks`. For heavy models and effort, it suggests starting with Opus for complex work and Sonnet for lighter tasks, and lowering the effort level, since extended thinking is on by default and thinking tokens are billed as output tokens. For chats, Anthropic's best-practices page says to plan first, batch similar requests, reuse context and put documents you reference repeatedly into a project. The habits are collected in [how to save Claude usage](/blog/how-to-save-claude-usage/).
