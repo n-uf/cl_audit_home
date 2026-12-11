@@ -2371,14 +2371,11 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .wy-nt-ic i { width: 6px; border-radius: 2px; background: #22c55e; box-shadow: 0 0 4px rgba(34,197,94,.6); }
 .wy-nt b { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; }
 .wy-nt > span:last-child { font-size: 11px; color: #b5b5ba; }
-/* General ▸ Billing (and the Capacity card's level field): a row's fields wrap in a line, as the app's WrapLayout; the date and price
+/* General ▸ Billing: a row's fields wrap in a line, as the app's WrapLayout; the date and price
    are the ordinary underlined field, the choice the ordinary small segments */
 .bill-f { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; min-width: 0; }
 .bill-v { font-size: 12px; color: var(--muted); }
 .bill-v[data-bill-verb] { min-width: 44px; }
-.cap-mb { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
-.cap-mb .bill-usd { flex: none; }
-.cap-mb .bill-usd[hidden] { display: none; }
 .bill-v.bill-ends { color: var(--caution); }
 .bill-est { font-size: 10.5px; color: var(--muted); }
 .bill-est.bill-no { visibility: hidden; }
