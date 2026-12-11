@@ -104,6 +104,9 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
               <!-- Sign in… (26.11.79, signInAgainLine): the sign-in window's line while it is open, with Cancel, then how it
                    ended; the line goes after a while -->
               <div class="abox-signin" data-signin-line hidden></div>
+              <!-- the account is in another profile too (after 26.12.0, FolderRules.inUseNote): the IN USE box's last line, in the
+                   info colour, calm: "Also in use in “Studio”, so both show these numbers." Before, an amber line below the boxes -->
+              <small class="abox-info" data-shared-note hidden></small>
             </div>
             <!-- the standby accounts, unlit, in the order a full limit offers them: each is laid out like a display (lamp and
                  Standby level with the address, a pop-up with Switch to it… and Forget…; the plan and when it was last in
@@ -111,12 +114,9 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
                  becomes a Switch account key, which opens the Switch page with it picked -->
             <div class="acc-pick" data-standby-boxes></div>
             <p class="g-note sub" data-pick-hint hidden>Click a standby account to select it, then Switch account.</p>
-            <!-- the shared seat (cl_audit 2550937, 8b67a4e): the account in use is in use in another profile too; one amber
-                 line after any other (FolderRules.sharedNote), never a block -->
             <!-- a switch in the last 7 days (AccountSettings.linkedWords): when, the account it left (now on standby) and
                  what stays with that account, with the README's how-to; settings.astro fills it (the demo's work) -->
             <p class="g-note sub linked-line" data-linked-line hidden></p>
-            <p class="g-note shared-note" data-shared-note hidden></p>
             <!-- demo only, like the dashboard's: Split puts work's Claude app and Terminal on different accounts (Terminal on
                  one the profile doesn't list, so Sign the app in opens the Switch page's finish line); Shared account makes
                  the account in use another profile's too. The same key puts it back. -->

@@ -166,12 +166,12 @@ import { colors } from "../data/prefs";
       // the one grey line under Account (amber for another profile's account); no name: the grey hint only before anything
       // has started (once a folder is connected, the red line under Name says it, once)
       const al = $("[data-np-accline]");
-      let line = "", amber = false;
+      let line = "";
       if (!named) line = made() ? "" : "Name the profile first.";   // words: SEO (v26.11.89): a grey hint, not red
-      else if (s.asking) { const n = sharedNote(s.email); line = n || "Leave it empty to choose the account in your browser."; amber = !!n; }   // words: SEO (v26.11.89)
+      else if (s.asking) { const n = sharedNote(s.email); line = n || "Leave it empty to choose the account in your browser."; }   // words: SEO (v26.11.89)
       else if (s.src === "existing" && made()) line = `Connected ${s.dir} as it is: its sign-in, settings and history stay.`;   // words: SEO (v26.11.89)
-      else if (made()) { const n = sharedNote(s.signedIn); line = n; amber = !!n; }
-      al.hidden = !line; al.textContent = line; al.classList.toggle("np-caution", amber);
+      else if (made()) line = sharedNote(s.signedIn);
+      al.hidden = !line; al.textContent = line;
       // Folder, the one locked note under it, and (a new folder) Share from and Shared
       const fb = $<HTMLButtonElement>("[data-np-folder]");
       fb.textContent = s.src === "existing" ? s.dir : `New folder ${newDir()}`;   // words: SEO (v26.11.89)
@@ -189,7 +189,7 @@ import { colors } from "../data/prefs";
       // signed in: who, then (another profile's account too) the shared note, amber, as under Account (codeSignInLines)
       const n1 = made() ? sharedNote(s.signedIn) : "";
       const x1 = made() ? `<div class="np-sub">Signed in as ${signedAs(s.signedIn)}${s.src === "existing" ? ", already in the folder" : ""}</div>` +   // words: SEO (v26.11.89)
-        (n1 ? `<div class="np-sub np-caution np-pre">${esc(n1)}</div>` : "") : "";
+        (n1 ? `<div class="np-sub np-pre">${esc(n1)}</div>` : "") : "";   // (after 26.12.0 grey, not amber, and no longer like a passed check)
       let html = step(1, made() ? "done" : "now", "Sign in", d1, x1);
       if (s.win) {
         let m: Mark = "todo", x2 = "", note = "";
@@ -241,7 +241,7 @@ import { colors } from "../data/prefs";
         if (s.src === "existing" && !unnamed() && !s.signedIn) s.signedIn = FOUND.email;
         const pos = t.selectionStart; draw(); t.setSelectionRange(pos, pos);
       }
-      if (t.matches("[data-np-email]")) { s.email = t.value; const al = $("[data-np-accline]"); const n = sharedNote(s.email); al.textContent = n || "Leave it empty to choose the account in your browser."; al.classList.toggle("np-caution", !!n); }   // words: SEO (v26.11.89)
+      if (t.matches("[data-np-email]")) { s.email = t.value; const al = $("[data-np-accline]"); const n = sharedNote(s.email); al.textContent = n || "Leave it empty to choose the account in your browser."; al.classList.remove("np-caution"); }   // words: SEO (v26.11.89)
     });
     root.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && (e.target as HTMLElement).matches("[data-np-email]")) signIn(s.email);
