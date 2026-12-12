@@ -6,7 +6,7 @@ mainKeyword: "claude code cost per month"
 kind: what-is
 published: 2026-12-12
 updated: 2026-12-12
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "Claude Code is included in every paid Claude plan, so its cost per month is the plan's price: $17 a month on a yearly Pro plan ($20 monthly), $100 for Max and $200 for Ultra, on Anthropic's pricing page on 30 November 2026."
