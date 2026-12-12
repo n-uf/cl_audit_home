@@ -19,10 +19,15 @@ const hidingNow = () => typeof document !== "undefined" && document.documentElem
 /** "team-2": an address's part before the @ (AccountNames.short). */
 const shortOf = (email: string) => { const at = email.indexOf("@"); return at > 0 ? email.slice(0, at) : email; };
 
+/** A typed or stored text for innerHTML and attribute values: the characters HTML reads as markup, written as text. An address
+ *  is never markup: a profile's name or the address a visitor types in New profile may hold any character. */
+export const escapeHTML = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
 /** An address for innerHTML: the address (shown while Show emails is on), "hidden address" in its place in sentences and
- *  menus while it is off, and the blurred stand-in where Settings draws it as a title. */
+ *  menus while it is off, and the blurred stand-in where Settings draws it as a title. The address is escaped here, once, for
+ *  every caller (an address that is already escaped text, as emailsHTML's, holds none of the characters). */
 export const emailHTML = (email: string) =>
-  `<span class="email">${email}</span><span class="email-m">${HIDDEN}</span><span class="email-s" aria-hidden="true">${STAND_IN}</span>`;
+  `<span class="email">${escapeHTML(email)}</span><span class="email-m">${HIDDEN}</span><span class="email-s" aria-hidden="true">${STAND_IN}</span>`;
 
 /** An address for a hover title, an aria-label or other plain text, as it reads right now: "hidden address" while hidden. */
 export const emailText = (email: string) => (hidingNow() ? HIDDEN : email);
@@ -31,13 +36,13 @@ export const emailText = (email: string) => (hidingNow() ? HIDDEN : email);
 export const shortText = (email: string) => (hidingNow() ? HIDDEN : shortOf(email));
 
 /** A short name for innerHTML, following the setting live: the part before the @, or "hidden address". */
-export const shortHTML = (email: string) => `<span class="email">${shortOf(email)}</span><span class="email-m">${HIDDEN}</span>`;
+export const shortHTML = (email: string) => `<span class="email">${escapeHTML(shortOf(email))}</span><span class="email-m">${HIDDEN}</span>`;
 
 /** An account menu row's address (DockMenuAccounts, MenuRows): the address as it is while shown; while hidden the blurred
  *  stand-in, and the address only while the pointer is on the row (the element with class "arow"; moving to it with the
  *  arrow keys doesn't show it, 26.11.89). */
 export const addressRowHTML = (email: string) =>
-  `<span class="as-real">${email}</span><span class="as-stand" aria-hidden="true">${STAND_IN}</span>`;
+  `<span class="as-real">${escapeHTML(email)}</span><span class="as-stand" aria-hidden="true">${STAND_IN}</span>`;
 
 /** A text for innerHTML (escaped first) in which every address is written with emailHTML, so a sentence that names an
  *  account reads "hidden address" in its place while Show emails is off. */
