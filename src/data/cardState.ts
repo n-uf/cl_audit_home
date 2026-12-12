@@ -193,13 +193,17 @@ export function renderCards() {
   const problem = !!figKey && !!cardStates[figKey].claudeProblem;
   if (root.classList.contains("claude-problem") !== problem) { root.classList.toggle("claude-problem", problem); w.clMenuBar?.(); }
   // (the state's figures go on the profile it names: the demo's own, or another, Plan ended's side)
+  let figuresChanged = false;
   for (const a of accounts) {
     if (!setFigures(a.id, (figKey && stateProfile(figKey) === a.id && cardStates[figKey].figures) || null)) continue;
+    figuresChanged = true;
     w.clMenuBar?.();
     // a card whose figures changed draws again, whatever its key now (back to its own: "", which an unset key also reads as,
     // so the mark is one no state has)
     document.querySelectorAll<HTMLElement>(`.acc[data-account="${a.id}"]`).forEach((c) => (c.dataset.cardStateKey = "-"));
   }
+  // the Capacity card adds up these figures (dashboard.astro draws it again)
+  if (figuresChanged) document.dispatchEvent(new Event("cl:figures"));
   for (const a of accounts) {
     // a plan that ended: the profile's Dock icon tile, on its card, is drawn as its label over "ended"
     document.querySelectorAll<HTMLElement>(`.ico[data-ico="${a.id}"]`).forEach((ico) => {
