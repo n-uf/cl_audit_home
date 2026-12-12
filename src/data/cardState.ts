@@ -3,8 +3,9 @@
 // spinner for a moment ("opening…", "quitting…", "starting…"), then the final state. Opening and closing
 // (Settings) is followed too: the Dock icon quits 10 s after the window, the window opens when the Dock
 // icon starts, and so on. The state lives on window, so it survives page changes (not a reload).
-// The dashboard's "Demo: other states" keys put one card (demoProfile) into a state with no numbers (cardStates.ts) and
-// back: its usage slot, keys row, plan badge and account line change, nothing else.
+// The dashboard's "Demo: other states" keys put one card (the home card, or the profile a state names: Plan ended's side) into
+// a state (cardStates.ts) and back: its usage slot, keys row, plan badge and account line change, and a state with figures
+// changes that profile's menu bar icon and menu too.
 import { accounts, setFigures, updatedBadge, ageMin, NO_PLAN_WORDS, type AccountId } from "./demo";
 import { loadPrefs, fillCardLimits } from "./prefs";
 import { fullLimit, weekResetFor, endedTileHTML } from "./panelView";
@@ -218,7 +219,7 @@ export function renderCards() {
       if (age) {
         const held = card.dataset.cardStateKey === "held";
         age.textContent = held ? "reading…" : updatedBadge(a);   // words: SEO (the app's, CardAgo.words)
-        age.title = held || a.oldMin != null ? "" : `${ageMin(a) < 1 ? "just now" : `${ageMin(a)} min ago`}`;
+        age.title = held || a.oldMin != null || a.endedSince != null ? "" : `${ageMin(a) < 1 ? "just now" : `${ageMin(a)} min ago`}`;
         age.classList.toggle("old", !held && a.oldMin != null);
         // within the badge: "Updated 14:02" when it fits, else the time alone (PlanBadge's ViewThatFits)
         if (!held && a.oldMin == null && age.clientWidth && age.scrollWidth > age.clientWidth + 1) age.textContent = age.textContent!.replace(/^Updated /, "");

@@ -201,7 +201,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
     keys: usualKeys,
     figures: { endedSince: ENDED_DAY },
     // the site's words for it: what the state shows, in the visitor's reach
-    demoNote: () => `Side's Claude plan ended on ${ENDED_DAY}, so cl_audit reads nothing for it and says so on every surface instead of “Usage service busy”.`,
+    demoNote: (a) => `The ${a.name} profile's Claude plan ended on ${ENDED_DAY}, so cl_audit stops reading its usage and says so instead of “Usage service busy”.`,
   },
 };
 
