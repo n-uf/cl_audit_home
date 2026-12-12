@@ -33,6 +33,7 @@ const jsonLd = [
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
   import { loadCap, saveCap, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
+  import { MONTH, dayWords, renewsAt } from "../data/billing";
   import { STATUS_WORDS, saveShowStatus } from "../data/claudeStatus";
   import { limitsHTML, whenWords, type Design, type TimeGone } from "../data/panelView";
   import { showWhatNow } from "../data/whatNow";
@@ -493,6 +494,15 @@ const jsonLd = [
       setSwitch($("[data-cap-launcher]"), c.launcher); $("[data-cap-launcher-t]")!.textContent = c.launcher ? "shown" : "hidden";
       $("[data-cap-sizes]")!.textContent = planSizesLine(c.compared);
     };
+    // General ▸ Billing: renewal days counted from today (the dashboard's Capacity card counts them the same: data/billing.ts)
+    const showBilling = () => {
+      const now = new Date();
+      for (const x of accounts) {
+        const day = renewsAt(x.id, now), el = $<HTMLInputElement>(`[data-bill-id="${x.id}"] [data-bill-day]`);
+        if (day && el && document.activeElement !== el) el.value = dayWords(day);
+      }
+      $("[data-bill-month]")!.textContent = MONTH[now.getMonth()];
+    };
     const showWidget = () => {
       const w = loadWidget();
       $$<HTMLElement>("[data-widget-design]").forEach((b) => b.classList.toggle("on", b.dataset.widgetDesign === w.design));
@@ -576,7 +586,7 @@ const jsonLd = [
         $("[data-card-tg-row]")!.hidden = !(cs === "pace" || cs === "segments");
         $$<HTMLElement>("[data-card-tg]").forEach((b) => b.classList.toggle("on", b.dataset.cardTg === ctg));
         $("[data-card-prev]")!.innerHTML = limitsHTML("sample", cs, false, false, { tg: ctg });
-        showAppIcon(); placeGeneral(); showGeneralState(); showWidget(); showCapacity();
+        showAppIcon(); placeGeneral(); showGeneralState(); showWidget(); showCapacity(); showBilling();
         return;
       }
       const a = accounts.find((x) => x.id === acc)!;

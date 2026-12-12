@@ -16,6 +16,7 @@ import { accounts } from "../data/demo";
 import { colors, tileColors, styles, iconSrc, laneSrc, refreshChoices, dockRunsChoices, menuBarFamilies, appIconStyles, appIconSrc, appIconDefault } from "../data/prefs";
 import { limitsHTML, designs } from "../data/panelView";
 import { COMPARED, PLACES, MENU_BAR } from "../data/capacity";
+import { BILLING, MONTH, dayWords, monthSum, renewsAt } from "../data/billing";
 import { STATUS_WORDS } from "../data/claudeStatus";
 // words: SEO (the app's, SettingNotes: the Time gone row's ⓘ)
 const TIME_GONE_INFO = "How much of a limit's window has gone, as the look draws it: Mark is a white tick across the usage bar, Bar a thin bar above it.";
@@ -31,6 +32,14 @@ import SwitchPage from "./SwitchPage.astro";
 import Experimental from "./Experimental.astro";
 
 const a = accounts[0];
+// Billing draws the same three profiles as the dashboard and its Capacity card (data/billing.ts): home on Max, work a Team seat paid
+// by its organisation, side on Pro, and one December between them. The renewal days are counted from today; the page fills them
+// in again with the visitor's own date (pages/settings.astro).
+const billNow = new Date();
+const billRows = accounts.map((x) => ({ id: x.id, name: x.name, plan: x.plan, org: BILLING[x.id].org, price: BILLING[x.id].price, day: (renewsAt(x.id, billNow) && dayWords(renewsAt(x.id, billNow)!)) || "" }));
+const billCredits = accounts.reduce((s, x) => s + (x.creditsOn?.enabled && x.creditsOn.used ? x.creditsOn.used : 0), 0);
+const billMonth = MONTH[billNow.getMonth()];
+const billSum = monthSum(billRows.filter((r) => r.price != null).map((r) => r.id), billCredits, "extra credits") ?? "";
 const panels = [["glow", "Glow"], ["rings", "Rings"], ["numbers", "Numbers"], ["segments", "Segments"], ["pace", "Pace"]];
 const swatchBg = (hex: string) => (hex === "usage" ? "conic-gradient(#22c55e 0 33%, #f59e0b 0 66%, #ef4444 0)" : hex);
 const mbColours = [["levels", "Levels"], ["system", "System"], ["accent", "Accent"], ["profile", "Profile colour"]];
@@ -298,19 +307,14 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
       <!-- Billing (after 26.12.0, audit_ui BillingViews.swift: the app's words): one row per paid account, then the month's total.
            Sample accounts only; the fields are the app's (a renewal day, a price, Active | Cancelled). A demo: nothing is saved. -->
       <div class="card" data-gcard="billing"><h4>Billing <i class="idot" title="Every paid account on one list, so a renewal date, a price or a cancellation is quick to fix. A renewal date marked est. is worked out from the subscription's start, the same day each month; type a date to correct it. Max and Pro prices are filled in from the plan; Ultra's starts empty until you type it. Nothing cl_audit can read says a plan was cancelled, so that is your switch: Active until you change it. A team seat is paid by its organisation, so it has nothing to set.">i</i></h4>
-        <div class="srow stacked bill-row"><span><b>Work</b> <span class="sub">Ultra</span></span>
-          <span class="bill-f"><span class="bill-v" data-bill-verb>Renews</span><input class="field bill-in" value="22 Dec" aria-label="Work: renewal day" /><small class="bill-est">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="200" aria-label="Work: price a month" /></span><span class="switch small-switch" role="group" aria-label="Work: plan state"><button type="button" class="on" data-bill-choice="active">Active</button><button type="button" data-bill-choice="cancelled">Cancelled</button></span></span></div>
-        <div class="srow stacked bill-row"><span><b>Main</b> <span class="sub">Ultra</span></span>
-          <span class="bill-f"><span class="bill-v" data-bill-verb>Renews</span><input class="field bill-in" value="28 Dec" aria-label="Main: renewal day" /><small class="bill-est bill-no">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="200" aria-label="Main: price a month" /></span><span class="switch small-switch" role="group" aria-label="Main: plan state"><button type="button" class="on" data-bill-choice="active">Active</button><button type="button" data-bill-choice="cancelled">Cancelled</button></span></span></div>
-        <div class="srow stacked bill-row"><span><b>Side</b> <span class="sub">Max</span></span>
-          <span class="bill-f"><span class="bill-v bill-ends" data-bill-verb>Ends</span><input class="field bill-in" value="18 Dec" aria-label="Side: end day" /><small class="bill-est bill-no">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="100" aria-label="Side: price a month" /></span><span class="switch small-switch" role="group" aria-label="Side: plan state"><button type="button" data-bill-choice="active">Active</button><button type="button" class="on" data-bill-choice="cancelled">Cancelled</button></span></span></div>
-        <div class="srow stacked bill-row"><span><b>Test</b> <span class="sub">Pro</span></span>
-          <span class="bill-f"><span class="bill-v" data-bill-verb>Renews</span><input class="field bill-in" value="15 Dec" aria-label="Test: renewal day" /><small class="bill-est">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value="20" aria-label="Test: price a month" /></span><span class="switch small-switch" role="group" aria-label="Test: plan state"><button type="button" class="on" data-bill-choice="active">Active</button><button type="button" data-bill-choice="cancelled">Cancelled</button></span></span></div>
-        <div class="srow stacked bill-row"><span><b>Org</b> <span class="sub">Team</span></span>
-          <span class="bill-f"><span class="bill-v">paid by the organisation</span></span></div>
-        <div class="srow stacked bill-row"><span><b>Spare</b> <span class="sub">Ultra</span></span>
-          <span class="bill-f"><span class="bill-v">Not billed here · since 10 Nov</span><span class="bill-v">Ends</span><input class="field bill-in" value="" placeholder="end date" aria-label="Spare: end day" /></span></div>
-        <div class="srow bill-total"><b>December</b><b class="bill-sum">$520 plans + $12 extra credits</b></div>
+        {billRows.map((r) => (
+          <div class="srow stacked bill-row" data-bill-id={r.id}><span><b>{r.name}</b> <span class="sub">{r.plan}</span></span>
+            {r.org
+              ? <span class="bill-f"><span class="bill-v">paid by the organisation</span></span>
+              : <span class="bill-f"><span class="bill-v" data-bill-verb>Renews</span><input class="field bill-in" value={r.day} data-bill-day aria-label={`${r.name}: renewal day`} /><small class="bill-est">est.</small><span class="bill-usd">$<input class="field bill-in bill-p" value={String(r.price)} aria-label={`${r.name}: price a month`} /></span><span class="switch small-switch" role="group" aria-label={`${r.name}: plan state`}><button type="button" class="on" data-bill-choice="active">Active</button><button type="button" data-bill-choice="cancelled">Cancelled</button></span></span>}
+          </div>
+        ))}
+        <div class="srow bill-total"><b data-bill-month>{billMonth}</b><b class="bill-sum" data-bill-sum>{billSum}</b></div>
         <p class="g-note sub">The same fields are on each account's own page, under Accounts.</p>
       </div>
       <div class="card" data-gcard="about"><h4>About</h4>

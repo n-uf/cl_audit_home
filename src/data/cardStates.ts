@@ -4,7 +4,7 @@
 // Terminal's sign-in and one sentence saying what to do, and the keys row changes to match. Red: the sign-in is on the
 // wrong account or gone. Amber: the sign-in is fine but can't be read yet, or a switch is under way.
 // Sample data only; every address is written in full, so Show emails off can hide it (data/emails.ts).
-import { accounts, clockAgo, noPlanLimitsLine, type AccountId } from "./demo";
+import { accounts, clockAgo, noPlanLimitsLine, type AccountId, type NoReading } from "./demo";
 import { emailsHTML } from "./emails";
 import { usualKeys, type KeysSpec } from "./cardKeys";
 
@@ -24,6 +24,8 @@ export type CardState = {
   /** A state with numbers: the profile's figures as it has them (its own otherwise). The card keeps its numbers, keys
    *  and plan badge as those figures make them; heading, sentence and keys are not used. */
   figures?: Partial<Acc>;
+  /** Why the profile has no weekly reading in this state, for the Capacity card (demo.ts NoReading): it is not counted there. */
+  noReading?: NoReading;
   label: string;                 // the demo row's key
   tone: "red" | "amber" | "muted" | "";   // the plan badge takes it ("": its usual colour; "muted": a plain grey line, the badge as it is)
   out?: boolean;                 // signed out or expired: the account line gets a red lamp and a red address
@@ -59,6 +61,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
   out: {
     label: "Signed out",   // words: SEO
     tone: "red",
+    noReading: "signedOut",   // (StatusRecord.current drops every number of a signed-out record)
     out: true,
     heading: () => "Terminal is signed out",   // words: SEO
     sentence: signInAs,
@@ -67,6 +70,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
   expired: {
     label: "Expired",   // words: SEO
     tone: "red",
+    noReading: "signedOut",   // (an expired sign-in shows no numbers at all: StatusRecord.current)
     out: true,
     heading: () => "Terminal's sign-in has expired",   // words: SEO
     sentence: signInAs,
@@ -75,6 +79,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
   mismatch: {
     label: "Different account",   // words: SEO
     tone: "red",
+    noReading: "otherAccount",   // (the numbers were read for the account the sign-in is on, not the folder's: Capacity.line)
     lampOff: true,
     heading: () => "Terminal is signed in to another account",   // words: SEO
     sentence: signInAs,
@@ -85,6 +90,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
   denied: {
     label: "Keychain denied",   // words: SEO
     tone: "amber",
+    noReading: "none",   // (the card's notice shows only while there are no numbers: CardParts, `.unreadable where d.usage == nil`)
     lampOff: true,
     heading: () => "Can't read Terminal's sign-in yet",   // words: SEO
     sentence: () => "The Keychain didn't hand it over: unlock it, then Refresh now.",   // words: SEO
@@ -93,6 +99,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
   unreadable: {
     label: "Unreadable",   // words: SEO
     tone: "amber",
+    noReading: "none",   // (as Keychain denied)
     lampOff: true,
     heading: () => "Can't read Terminal's sign-in",   // words: SEO
     sentence: () => "Claude Code saved it in a form cl_audit doesn't know.",   // words: SEO
@@ -111,6 +118,7 @@ export const cardStates: Record<CardStateKey, CardState> = {
   held: {
     label: "Held back",   // (the demo row's key: a label of the site's, after the app's line)
     tone: "",
+    noReading: "none",   // (a held reading is not in the record: ReaderMachine `held`, no usage until the account is confirmed)
     heading: () => "",
     sentence: () => "",
     keys: usualKeys,
@@ -185,6 +193,8 @@ export const cardStates: Record<CardStateKey, CardState> = {
     sentence: () => "",
     keys: usualKeys,
     figures: { week: 100, weekWhen: "in 1 day", weekLeftMin: 1440 + 380, weekResets: true },
+    // (the Capacity card's "full" is the other way round: an account is "full" there while nothing of its week is used)
+    demoNote: () => "The week is used up here. In the Capacity card, “full” means the opposite: an account whose week has nothing used yet.",
   },
   // After 26.12.0 (NoPlanWords): the profile's account has no Claude plan any more (a free organisation, the subscription
   // cancelled), here side's on 11 Dec. Nothing is read for it, so no surface pretends to wait: the card's badge reads NO PLAN

@@ -118,6 +118,23 @@ export function setFigures(id: AccountId, patch: Partial<Acc> | null) {
   figuresNow[id] = stamp;
   return true;
 }
+/** Why a profile has no weekly reading while a demo state shows it (data/cardStates.ts, a state's `noReading`), for the Capacity
+ *  card, which counts a profile only with one (cl_audit Sources/Capacity.swift line(), StatusRecord.current):
+ *  - signedOut: signed out or the sign-in expired. `current()` drops every number of such a record: "Signed out", not counted;
+ *  - otherAccount: the sign-in is on another account than the folder's, so its numbers were read for another one: not counted;
+ *  - none: nothing was read yet (the Keychain refused it, a sign-in in a form it can't read, a reading held back until its
+ *    account is known): "No weekly reading yet", not counted.
+ *  The profile keeps its plan and its payment, so its renewal and the month's sum stay. */
+export type NoReading = "signedOut" | "otherAccount" | "none";
+const noReadingNow: Partial<Record<AccountId, NoReading>> = {};
+export const noReadingOf = (id: AccountId): NoReading | null => noReadingNow[id] ?? null;
+/** Sets a profile's reason (null: it has a reading); true when it changed. */
+export function setNoReading(id: AccountId, why: NoReading | null) {
+  if ((noReadingNow[id] ?? null) === why) return false;
+  if (why) noReadingNow[id] = why; else delete noReadingNow[id];
+  return true;
+}
+
 /** What a profile's figures are now ("" as built): what's drawn from them is drawn again when it changes. */
 export const figuresStamp = (id: AccountId) => figuresNow[id] ?? "";
 

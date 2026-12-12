@@ -6,7 +6,7 @@
 // The dashboard's "Demo: other states" keys put one card (the home card, or the profile a state names: Plan ended's side) into
 // a state (cardStates.ts) and back: its usage slot, keys row, plan badge and account line change, and a state with figures
 // changes that profile's menu bar icon and menu too.
-import { accounts, setFigures, updatedBadge, ageMin, NO_PLAN_WORDS, type AccountId } from "./demo";
+import { accounts, setFigures, setNoReading, updatedBadge, ageMin, NO_PLAN_WORDS, type AccountId } from "./demo";
 import { loadPrefs, fillCardLimits } from "./prefs";
 import { fullLimit, weekResetFor, endedTileHTML } from "./panelView";
 import { weekResetNote, WEEK_RESET_WORDS } from "./weekReset.mjs";
@@ -194,6 +194,10 @@ export function renderCards() {
   if (root.classList.contains("claude-problem") !== problem) { root.classList.toggle("claude-problem", problem); w.clMenuBar?.(); }
   // (the state's figures go on the profile it names: the demo's own, or another, Plan ended's side)
   let figuresChanged = false;
+  // (a state with no weekly reading: the Capacity card doesn't count the profile, demo.ts NoReading)
+  for (const a of accounts) {
+    if (setNoReading(a.id, (figKey && stateProfile(figKey) === a.id && cardStates[figKey].noReading) || null)) figuresChanged = true;
+  }
   for (const a of accounts) {
     if (!setFigures(a.id, (figKey && stateProfile(figKey) === a.id && cardStates[figKey].figures) || null)) continue;
     figuresChanged = true;
