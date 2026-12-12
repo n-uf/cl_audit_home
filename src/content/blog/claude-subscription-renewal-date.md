@@ -10,7 +10,7 @@ draft: true
 author: n-uf
 takeaways:
   - "Open Settings ▸ Billing in Claude. The line under your plan's name says when the subscription will auto renew. We saw it there in December 2026 on an individual plan billed by Anthropic."
-  - "Your renewal date is not your limit reset time. Anthropic says weekly limits reset at a fixed time assigned to your account, whenever you started using Claude or subscribed."
+  - "Your renewal date is not your limit reset time. Anthropic says weekly limits reset at a fixed time assigned to your account, regardless of when you started using Claude or subscribed."
   - "To avoid the next charge, cancel at least 24 hours before your next billing date. Two days is safer, going by the example in Anthropic's Consumer Terms. Paid access lasts until the period ends."
   - "A plan bought in the Claude iOS or Android app is billed by the App Store or Google Play, and you cancel it there, not with the web Cancel button."
   - "On Team plans the organisation is billed, and only Owners and Primary Owners can open the billing page, cancel or buy seats."
@@ -119,9 +119,9 @@ We describe the Billing page as we saw it in December 2026, on an individual pla
 
 1. In Claude on the web or the desktop app, click your initials or name in the lower left and choose Settings.
 2. Open Billing.
-3. Read the top of the page: your plan's name, a line about its usage, then the auto-renew line with the date. The "Adjust plan" button is beside it.
+3. Read the top of the page: your plan's name, a line about its usage, then the auto-renew line with the date. The page also has an "Adjust plan" button.
 
-Below that come Payment, with your saved payment method, and Invoices, a table with a "Download PDF" link for each one. Cancellation, with its Cancel button, is last.
+Below that come Payment, with your saved payment method, and Invoices, where you can "Download PDF". Cancellation, with its Cancel button, is last.
 
 We haven't checked this page for an annual plan, a Team plan, a plan bought in the iOS or Android app, or one that's already cancelled. The line may read differently there, or be missing.
 
@@ -140,7 +140,7 @@ Anthropic's billing FAQ says there's no direct way to change your billing date. 
 
 ## Your renewal date is not your limit reset time
 
-The renewal date is when you pay again. The reset time is when your usage limits refill, and the two aren't linked. Anthropic says weekly limits reset at a fixed time assigned to your account, whenever your subscription began. So paying on the 14th doesn't mean your week resets on the 14th.
+The renewal date is when you pay again. The reset time is when your usage limits refill, and the two aren't linked. Anthropic says weekly limits reset at a fixed time assigned to your account, regardless of when your subscription began. So paying on the 14th doesn't mean your week resets on the 14th.
 
 Settings ▸ Usage shows your next reset. [When Claude's limits reset](/blog/claude-limit-reset-time/) covers how to read it.
 
