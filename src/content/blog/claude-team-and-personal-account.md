@@ -53,8 +53,13 @@ sources:
   - title: "cl_audit CHANGELOG, 26.11.87"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/CHANGELOG.md"
     checked: 2026-11-23
-    supports: "26.11.87: with Show emails off, an address in a sentence, a menu row, an alert or a tooltip reads \"hidden address\"; where Settings draws one (an account's title, the Account pop-up, the Switch page, first run) it draws one fixed blurred stand-in, the same for every account, and the address itself only while the pointer is on it; the Switch account menus draw the stand-in per row and show the address only while the row is highlighted; a fresh install starts hidden and stays so."
-    quote: "the address itself only while the pointer is on it"
+    supports: "26.11.87: with Show emails off, an address in a sentence, a menu row, an alert or a tooltip reads \"hidden address\"; where Settings draws one (an account's title, the Account pop-up, the Switch page, first run) it draws one fixed blurred stand-in, the same for every account; the Switch account menus draw the stand-in per row and show the address only while the row is highlighted; a fresh install starts hidden and stays so."
+    quote: "each account row draws the stand-in and shows its address only while the menu highlights it"
+  - title: "cl_audit CHANGELOG, Unreleased (a hidden address shows on a click)"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-12
+    supports: "After 26.12.0 (unreleased on main; pin to the new tag at release): with Show emails off, the blurred stand-in shows the address on a click, not when the pointer is on it; a second click, moving the pointer off it or switching away hides it again; the menu bar icon's menu and the dashboard's Switch account menu still show the address while the pointer is on the row."
+    quote: "A hidden email address shows on a click, not when the pointer is on it"
   - title: "cl_audit source at v26.11.88, Sources/Details.swift (the Dock icon's panel)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/Sources/Details.swift#L216-L219"
     checked: 2026-11-23
@@ -228,7 +233,7 @@ Commenters give their reasons. One wants a hard wall between work and personal f
 
 Some habits that help, whatever tool you use:
 
-- **Name and colour each profile differently.** In cl_audit a profile has a name, an icon label of up to six letters and its own colour, so you can tell the windows apart. For screen sharing, turn **Show emails** off in Settings ▸ General ▸ Privacy; a fresh install starts with it off. The launcher, the dashboard's account lines and the panels then leave addresses out, and the Dock's folder warning says only "a different account". In a sentence or a tooltip an address reads "hidden address". Settings and the Switch account menus draw the same blurred stand-in for every account and show the real address only while your pointer is on it.
+- **Name and colour each profile differently.** In cl_audit a profile has a name, an icon label of up to six letters and its own colour, so you can tell the windows apart. For screen sharing, turn **Show emails** off in Settings ▸ General ▸ Privacy; a fresh install starts with it off. The launcher, the dashboard's account lines and the panels then leave addresses out, and the Dock's folder warning says only "a different account". In a sentence or a tooltip an address reads "hidden address". Settings draws the same blurred stand-in for every account, and a click on one shows the real address (a second click, or moving the pointer off it, hides it again). The Switch account menus show it while your pointer is on the row.
 - **Separate Claude Code folders.** Give each profile its own folder, so each keeps its own sign-in. cl_audit can share items such as `CLAUDE.md`, agents, skills, commands or memory from one folder with a new profile; sign-ins and usage stay separate. Share only what belongs on both sides (the [Claude Code multiple accounts](/blog/claude-code-multiple-accounts/) guide shows how the folders work). A personal notes file doesn't belong in a work folder.
 - **Check for an API key.** Anthropic's help page for Claude Code says that if an `ANTHROPIC_API_KEY` environment variable is set, Claude Code uses the key instead of your subscription, and you get API charges rather than the plan's included usage. A profile that uses an API key has no usage limits for cl_audit to show.
 - **Keep personal work out of the Team seat.** The Primary Owner can request data exports, and your organization may have its own policies. Ask your Primary Owner what applies to you.

@@ -109,6 +109,7 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
   import { signInNote, signInOtherNote } from "../data/signInNotes";
   import { weekResetNote, WEEK_RESET_WORDS } from "../data/weekReset.mjs";
   import { menuCountHTML, menuCountWords, initWaiting } from "../data/waiting";
+  import "../data/reveal";   // a hidden address shows on a click
   // The profiles' menu bar icons: drawn for the menu bar's look (dark, or light on the Silver face); a click opens that
   // profile's own menu. applyPrefs calls this whenever the settings change.
   const w_ = window as any;
