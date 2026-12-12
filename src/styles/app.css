@@ -240,8 +240,12 @@ body {
 .hide-emails .email { display: none; }
 .email-m, .email-s { display: none; }
 .hide-emails .email-m { display: inline; }
-.hide-emails .settings :is(.abox-title, .abox-t > b, .login-menu .lm-row) .email-m { display: none; }
+.hide-emails .settings .login-menu .lm-row .email-m { display: none; }
 .hide-emails .settings :is(.abox-title, .abox-t > b, .login-menu .lm-row) .email-s { display: inline; filter: blur(3.5px); }
+/* a screen reader reads "hidden address" where the stand-in is drawn (the stand-in itself is aria-hidden): the words are clipped
+   to nothing visible, never the address. A row of a menu keeps its own (an item's label is its address while the pointer is on it) */
+.hide-emails :is(.addr, .settings .abox-title, .settings .abox-t > b) .email-m { display: inline; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.hide-emails :is(.addr, .settings .abox-title, .settings .abox-t > b).revealed .email-m { display: none; }   /* (shown, the address is what is read) */
 /* a menu's rows (the account pop-up's here, the menu bar icon's and the Switch account menu's below) still show the address
    while the pointer is on the row: they are the Mac's menu rows, which take no click on a part of a row */
 .hide-emails .settings .login-menu .lm-row:hover .email-s { display: none; }
@@ -257,6 +261,7 @@ body {
 .hide-emails :is(.addr, .settings .abox-title, .settings .abox-t > b).revealed .email { display: inline; position: absolute; left: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* while hidden only the arrows (⌃⌄) open the title's menu, so they get a hit area of about 20 × 20 px that takes no room */
 .hide-emails .settings .abox-title .chev2 { box-sizing: content-box; padding: 5px 8px 5px 5px; margin: -5px -8px -5px 0; }
+.hide-emails [data-rv]:focus-visible { outline: 2px solid rgba(var(--led), .8); outline-offset: 2px; border-radius: 3px; }   /* (an address the keyboard reaches) */
 .hide-emails .np-well .addr { cursor: inherit; }   /* (the well of a pop-up: a click opens the pop-up and the address stays hidden) */
 .addr { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hide-emails .addr:not(.revealed) { text-overflow: clip; }   /* (a stand-in cut short is only clipped: no "…" after a blur) */
@@ -2488,6 +2493,7 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .cap-pl { flex: none; font: 600 9.5px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .cap-pt { flex: none; font-size: 22px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .cap-pm { font-size: 13px; color: var(--muted); }
+.cap-panel.old .cap-pt { color: var(--cap-warn); }   /* old numbers: the total in the caution colour, as the app's panel */
 .cap-spark { flex: 1 1 60px; min-width: 40px; height: 32px; }
 .cap-spark-svg { display: block; width: 100%; height: 100%; }
 .cap-spark-svg * { vector-effect: non-scaling-stroke; fill: none; stroke-width: 1; }
