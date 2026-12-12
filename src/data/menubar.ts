@@ -105,8 +105,8 @@ export function fitMenuCredits(root: ParentNode) {
 
 /** The profile's own menu, opened from its menu bar icon (26.11.88, MenuBar.swift): its row (name, the account in use,
  *  the limits), then the accounts and the actions, as the Dock icon's menu has them. `open`: its Claude window is open;
- *  `win`: the profile has one (Claude window on); `split`: the split by hand (data/split.ts). */
-export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?: boolean; split?: boolean } = {}) {
+ *  `win`: the profile has one (Claude window on); `split`: the split by hand (data/split.ts); `cap`: Capacity's two lines, or "". */
+export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?: boolean; split?: boolean; cap?: string } = {}) {
   const a0 = accounts.find((x) => x.id === id)!, ended = a0.endedSince;   // ended: the day its plan ended (NoPlanWords), or null
   // in the split the numbers are Terminal's account's (the sample figures), read through Terminal's sign-in
   const a = o.split ? { ...a0, five: 34, week: 61, fiveLeftMin: 192, weekLeftMin: 3 * 1440, credits: null, creditsOn: null } : a0;
@@ -162,6 +162,8 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     `<a class="mbm-status" href="https://status.claude.com" target="_blank" rel="noopener" title="${STATUS_WORDS.help}"><i aria-hidden="true"></i><span>${STATUS_WORDS.problem}<span class="sr-only"> (opens in a new tab)</span></span><span class="arr" aria-hidden="true">↗</span></a>` +
     (!o.split && f && a.creditsOn?.enabled && a.creditsOn.used != null ? `<div class="mbm-sub credit">${creditsLine(a.creditsOn)}</div>` : "") +
     (o.split ? `<div class="mbm-split">${windowLineHTML(id)}</div>` : "") +
+    // Capacity (data/capacityParts.ts barLineHTML): "All accounts 188% · 3 of 5 full" and the next reset, there while the item in the bar is
+    (o.cap ? `<hr>${o.cap}` : "") +
     reset +
     // Waiting on you (26.12.0, MenuBar.swift WaitingMenu.add, data/waiting.ts): after the row and "Use a week reset…", a
     // separator, then its header and at most 3 rows, then "2 more"

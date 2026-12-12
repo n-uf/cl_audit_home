@@ -10,17 +10,20 @@ export type Measure = (text: string, bold?: boolean) => number;
 /** The width of a 10 px label before the browser can measure it (the server's guess; the page measures and draws again). */
 export const guess: Measure = (s, bold) => s.length * (bold ? 5.7 : 5.3);
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const r1 = (n: number) => Math.round(n * 10) / 10;
 /** A profile named by an address (the app's `hides`): drawn as the blurred stand-in in the list, said as "hidden address" in a sentence and the chart. */
 const hides = (n: string) => n.includes("@");
-const nameHTML = (n: string) => (hides(n) ? `<span class="addr">${emailHTML(n)}</span>` : esc(n));
+export const nameHTML = (n: string) => (hides(n) ? `<span class="addr">${emailHTML(n)}</span>` : esc(n));
+/** The same in a sentence that has no click (the launcher's block, the widget): "hidden address" while addresses are hidden (the app's words). */
+export const nameWordsHTML = (n: string) => (hides(n) ? emailHTML(n) : esc(n));
 const nameText = (n: string) => (hides(n) ? emailText(n) : n);
 
 // ── Sentences made of runs ───────────────────────────────────────────────────────────────────────────────────────────
-function runsHTML(runs: Run[]) {
+/** `names`: how a name is drawn: the card's own (a click shows a hidden address) or plain words. */
+export function runsHTML(runs: Run[], names: (n: string) => string = nameHTML) {
   return runs.map((r) => {
-    const t = r.k === "name" ? nameHTML(r.t) : esc(r.t);
+    const t = r.k === "name" ? names(r.t) : esc(r.t);
     return r.k === "strong" ? `<b>${t}</b>` : r.k === "good" ? `<span class="cap-good">${t}</span>` : r.k === "caution" ? `<span class="cap-warn">${t}</span>` : r.k === "muted" ? `<span class="cap-mu">${t}</span>` : t;
   }).join("");
 }

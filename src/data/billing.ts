@@ -28,9 +28,12 @@ export function monthLine(now: Date, ids: AccountId[], credits: number) {
   const sum = monthSum(ids, credits, "credits");
   return sum ? MONTH[now.getMonth()] + " " + sum : null;
 }
+/** What the plans of these profiles cost a month: the one sum every surface that names the month uses (the card, the launcher's
+ *  block, the widget, Billing). */
+export const plansOf = (ids: AccountId[]) => ids.reduce((s, id) => s + (BILLING[id].price ?? 0), 0);
 /** The month's sum, "$120 plans + $4.20 credits": the Capacity card says "credits" and Billing's total "extra credits" (the app's words). */
 export function monthSum(ids: AccountId[], credits: number, word: "credits" | "extra credits") {
-  const plans = ids.reduce((s, id) => s + (BILLING[id].price ?? 0), 0);
+  const plans = plansOf(ids);
   let m = "";
   if (plans > 0) m += money(plans) + " plans";
   if (credits > 0) m += (plans > 0 ? " + " : "") + money(credits) + " " + word;
