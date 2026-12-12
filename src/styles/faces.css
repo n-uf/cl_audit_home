@@ -134,6 +134,7 @@
 .face-silver .msgslot .redline b { color: #b42318; }
 .face-silver .msgslot.amber .redline { color: #6b4a12; }
 .face-silver .msgslot.amber .redline b { color: #a85f00; }
+.face-silver .msgslot.muted .redline { color: var(--muted); }
 .face-silver .disp em:not(.amber) { color: rgba(28,30,32,.45); }
 .face-silver .disp em.amber { color: #a85f00 !important; }
 

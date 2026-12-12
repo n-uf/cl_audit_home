@@ -117,9 +117,10 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
     const box = document.querySelector<HTMLElement>("[data-mb-icons]");
     if (!box) return;
     const dark = !document.documentElement.classList.contains("face-silver");
-    box.innerHTML = ordered(accounts).filter((a) => p[a.id].mb.on).map((a) =>
+    box.innerHTML = ordered(accounts).filter((a) => p[a.id].mb.on || a.endedSince != null).map((a) =>
       `<button type="button" class="mb-icon${openId === a.id ? " open" : ""}" data-mb-id="${a.id}" aria-haspopup="menu" aria-label="cl_audit ${p[a.id].name} in the menu bar${menuCountWords(a.id)}">${profileGlyph(a.id, p[a.id].mb, p[a.id].label, a.hex, dark)}${menuCountHTML(a.id)}</button>`).join("");
-    if (openId && !p[openId as AccountId].mb.on) { closeMenu(); return; }
+    // (a profile whose plan ended shows its icon while the demo's Plan ended state is on, whatever its setting: nothing is saved)
+    if (openId && !p[openId as AccountId].mb.on && accounts.find((a) => a.id === openId)!.endedSince == null) { closeMenu(); return; }
     // the open menu follows too (a demo state, Waiting on you), drawn again only when what it shows changed, so an open
     // submenu stays open through redraws that change nothing
     const menu = document.querySelector<HTMLElement>("[data-mb-menu]");
