@@ -1,7 +1,7 @@
 // The app's usage panel in its five designs (Glow bars, Twin rings, Big numbers, Segmented, Pace bars),
 // drawn from a profile's figures. "large" is the full panel (Settings preview); otherwise the compact one
 // the Dock shows on a click. Same layout rules as the app's PanelDesigns.swift.
-import { accounts, rgbOf, updatedLine, numbersWords, type AccountId } from "./demo";
+import { accounts, rgbOf, updatedLine, numbersWords, NO_PLAN_WORDS, type AccountId } from "./demo";
 import { emailHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
 import { creditsRow, creditsFill, creditsSegmentTone, creditsBreathing, CREDITS_NEAR_FROM, CREDITS_ROW_WORDS, CREDITS_ROW_COLORS } from "./credits.mjs";
@@ -213,6 +213,11 @@ export function numlineHTML(id: AccountId | "sample") {
   const a = id === "sample" ? undefined : accounts.find((x) => x.id === id);
   return a && a.oldMin != null ? `<p class="numline"><i aria-hidden="true"></i><span>${numbersWords(a)}</span></p>` : "";
 }
+
+/** A plan that ended (NoPlanWords): the Dock icon's tile drawn as the profile's label over "ended", laid over its picture (`size`:
+ *  the picture's width, which the tile's type follows); the demo's Plan ended state, data/cardState.ts. */
+export const endedTileHTML = (a: { id: string; label: string }, size: number) =>
+  `<span class="ico-ended" aria-hidden="true" style="--s:${size}px;color:var(--acc-${a.id})">${a.label}<i>${NO_PLAN_WORDS.ended}</i></span>`;
 
 export const designs: [Design, string][] = [["glow", "Glow"], ["rings", "Rings"], ["numbers", "Numbers"], ["segments", "Segments"], ["pace", "Pace"]];
 

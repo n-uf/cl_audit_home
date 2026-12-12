@@ -4,7 +4,7 @@
 // Terminal's sign-in and one sentence saying what to do, and the keys row changes to match. Red: the sign-in is on the
 // wrong account or gone. Amber: the sign-in is fine but can't be read yet, or a switch is under way.
 // Sample data only; every address is written in full, so Show emails off can hide it (data/emails.ts).
-import { accounts, clockAgo } from "./demo";
+import { accounts, clockAgo, noPlanLimitsLine, type AccountId } from "./demo";
 import { emailsHTML } from "./emails";
 import { usualKeys, type KeysSpec } from "./cardKeys";
 
@@ -14,13 +14,18 @@ type Acc = (typeof accounts)[number];
 // profiles, so there is no clash, only Settings' amber shared note.)
 // (26.12.0: the demo row also has states WITH numbers, which change the profile's own figures (`figures`, demo.ts
 // setFigures) on its card, its menu bar menu and its Dock panels: Credits on, Week full.)
-export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "creditsfull" | "weekfull" | "old" | "problem" | "jump";
+export type CardStateKey = "out" | "expired" | "mismatch" | "denied" | "unreadable" | "switching" | "held" | "credits" | "creditsfull" | "weekfull" | "old" | "problem" | "jump" | "ended";
 export type CardState = {
+  /** The profile whose card (and menu bar icon and menu) the state changes; the demo's own profile if not named. */
+  profile?: AccountId;
+  /** A state with figures that also says something in the limits' place: its heading and sentence fill the usage slot, the
+   *  card keeps its keys. */
+  notice?: boolean;
   /** A state with numbers: the profile's figures as it has them (its own otherwise). The card keeps its numbers, keys
    *  and plan badge as those figures make them; heading, sentence and keys are not used. */
   figures?: Partial<Acc>;
   label: string;                 // the demo row's key
-  tone: "red" | "amber" | "";    // the plan badge takes it ("": its usual colour)
+  tone: "red" | "amber" | "muted" | "";   // the plan badge takes it ("": its usual colour; "muted": a plain grey line, the badge as it is)
   out?: boolean;                 // signed out or expired: the account line gets a red lamp and a red address
   lampOff?: boolean;             // the sign-in can't be read, or is on another account: the green lamp goes off
                                  // (26.11.41, ProfileDisplay.lamp)
@@ -43,6 +48,7 @@ export type CardState = {
 /** The demo's profile whose card the "Demo: other states" row changes. */
 export const demoProfile = "home";
 
+const ENDED_DAY = "11 Dec";   // the day the sample account's plan ended, as the app says a short date (NoPlanWords.day)
 const OTHER = "other@example.com";   // an account the profile doesn't use: the one a switch is moving to
 const signInAs = (a: Acc) => `Sign in as ${a.email} to read ${a.name}'s usage.`;   // words: SEO
 
@@ -180,10 +186,33 @@ export const cardStates: Record<CardStateKey, CardState> = {
     keys: usualKeys,
     figures: { week: 100, weekWhen: "in 1 day", weekLeftMin: 1440 + 380, weekResets: true },
   },
+  // After 26.12.0 (NoPlanWords): the profile's account has no Claude plan any more (a free organisation, the subscription
+  // cancelled), here side's on 11 Dec. Nothing is read for it, so no surface pretends to wait: the card's badge reads NO PLAN
+  // over SINCE 11 DEC and one muted line takes the limits' place; the card's icon tile and the menu bar icon say "SIDE ended";
+  // its menu says "Plan ended · …" and "No plan to read" under the account (the demo draws no Dock on this page, so none of
+  // the Dock's panels or menu)
+  ended: {
+    label: "Plan ended",   // (the demo row's key: a label of the site's)
+    profile: "side",
+    tone: "muted",
+    notice: true,
+    heading: () => "",
+    sentence: (a) => noPlanLimitsLine(a.endedSince ?? ENDED_DAY),
+    keys: usualKeys,
+    figures: { endedSince: ENDED_DAY },
+    // the site's words for it: what the state shows, in the visitor's reach
+    demoNote: () => `Side's Claude plan ended on ${ENDED_DAY}, so cl_audit reads nothing for it and says so on every surface instead of “Usage service busy”.`,
+  },
 };
 
 /** The demo row's keys, in the table's order. */
 export const cardStateKeys = Object.keys(cardStates) as CardStateKey[];
 
-/** The usage slot's content: the heading, then the sentence. */
-export const stateSlotHTML = (a: Acc, s: CardState) => `<p class="redline"><b>${emailsHTML(s.heading(a))}</b><span>${emailsHTML(s.sentence(a))}</span></p>`;
+/** The profile a state changes: its own, or the demo's. */
+export const stateProfile = (k: CardStateKey): AccountId => cardStates[k].profile ?? demoProfile;
+
+/** The usage slot's content: the heading, then the sentence (a state with no heading has the sentence alone). */
+export const stateSlotHTML = (a: Acc, s: CardState) => {
+  const h = s.heading(a);
+  return `<p class="redline">${h ? `<b>${emailsHTML(h)}</b>` : ""}<span>${emailsHTML(s.sentence(a))}</span></p>`;
+};

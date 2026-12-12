@@ -47,13 +47,13 @@ export type CreditsOn = { enabled: boolean; out?: boolean; used: number | null; 
 export const accounts = [
   { id: "home" as AccountId, name: "home", label: "HOME", email: "you@example.com", plan: "Max", hex: "#d97757", color: "var(--acc-home)", tint: "t-orange",
     icon: "/img/acc/home-bars-orange.png", dir: "~/.claude", data: "~/Library/Application Support/Claude", five: 34, fiveWhen: "in 3 h 12 min", week: 12, weekWhen: "in 6 days", fiveLeftMin: 192, weekLeftMin: 6 * 1440 + 200, updated: "just now", winOpen: true,
-    fable: 41 as number | null, fableLeftMin: 2 * 1440 + 620, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false, oldMin: null as number | null, jump: false as boolean },
+    fable: 41 as number | null, fableLeftMin: 2 * 1440 + 620, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false, oldMin: null as number | null, jump: false as boolean, endedSince: null as string | null },
   { id: "work" as AccountId, name: "work", label: "WORK", email: "team-1@work.example", plan: "Team", hex: "#14b8a6", color: "var(--acc-work)", tint: "t-teal",
     icon: "/img/acc/work-full.png", dir: "~/.claude-work", data: "~/Library/Application Support/Claude-work", five: 100, fiveWhen: "in 1h 42m", week: 61, weekWhen: "in 3 days", fiveLeftMin: 102, weekLeftMin: 3 * 1440 + 300, updated: "1 min ago", winOpen: true,
-    fable: null as number | null, fableLeftMin: 0, credits: 4.2 as number | null, creditsOn: { enabled: true, used: 4.2, cap: null, currency: "USD" } as CreditsOn | null, weekResets: false, oldMin: null as number | null, jump: false as boolean },
+    fable: null as number | null, fableLeftMin: 0, credits: 4.2 as number | null, creditsOn: { enabled: true, used: 4.2, cap: null, currency: "USD" } as CreditsOn | null, weekResets: false, oldMin: null as number | null, jump: false as boolean, endedSince: null as string | null },
   { id: "side" as AccountId, name: "side", label: "SIDE", email: "side@example.com", plan: "Pro", hex: "#8b5cf6", color: "var(--acc-side)", tint: "t-purple",
     icon: "/img/acc/side-statusBar.png", dir: "~/.claude-side", data: "~/Library/Application Support/Claude-side", five: 12, fiveWhen: "in 4 h 40 min", week: 40, weekWhen: "in 5 days", fiveLeftMin: 280, weekLeftMin: 5 * 1440 + 90, updated: "2 min ago", winOpen: false,
-    fable: null as number | null, fableLeftMin: 0, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false, oldMin: null as number | null, jump: false as boolean },
+    fable: null as number | null, fableLeftMin: 0, credits: null as number | null, creditsOn: null as CreditsOn | null, weekResets: false, oldMin: null as number | null, jump: false as boolean, endedSince: null as string | null },
 ];
 
 type Acc = (typeof accounts)[number];
@@ -77,12 +77,33 @@ export const clockAgo = (min: number, now = new Date()) => {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
 /** The card's read badge: "Updated 14:02" (its help says "12 min ago"), or "43 min old" once the numbers are old. */
-export const updatedBadge = (a: Pick<Acc, "updated" | "oldMin">) => (a.oldMin != null ? `${oldSpan(a.oldMin)} old` : `Updated ${clockAgo(ageMin(a))}`);   // words: SEO (the app's, CardParts)
+export const updatedBadge = (a: Pick<Acc, "updated" | "oldMin"> & { endedSince?: string | null }) =>
+  a.endedSince != null ? noPlanBadgeBottom(a.endedSince)
+  : a.oldMin != null ? `${oldSpan(a.oldMin)} old` : `Updated ${clockAgo(ageMin(a))}`;   // words: SEO (the app's, CardParts)
 /** The menu's header and the Dock panel's age line, as the app says them: "Updated 14:02 · 12 min ago"; the Dock panel's with old
  *  numbers "Updated 14:02 · 43 min old", the age in amber (AgoButton); the menu's header shows it for fresh numbers only. */
 export const updatedLine = (a: Pick<Acc, "updated" | "oldMin">) => `Updated ${clockAgo(ageMin(a))} · ${a.oldMin != null ? `<span class="amber">${oldSpan(a.oldMin)} old</span>` : ageMin(a) < 1 ? "just now" : `${oldSpan(ageMin(a))} ago`}`;   // words: SEO (the app's, Details)
 /** Old numbers' amber line under the bars: "Numbers from 14:02 · the usage service is busy, next try in 2 min" (NumbersLine). */
 export const numbersWords = (a: Pick<Acc, "oldMin">) => `Numbers from ${clockAgo(a.oldMin ?? 0)} · the usage service is busy, next try in 2 min`;   // words: SEO (the app's, OldNumbers.line)
+// ── A plan that ended (after 26.12.0, StatusRecord NoPlanWords) ───────────────────────────────────────────────────────────
+// `endedSince`: set while the demo shows a profile whose account has no Claude plan any more ("11 Dec", the day as the app
+// says it): nothing is read for it, and every surface says so in these words in place of bars, ring or numbers.
+/** The words of the app's NoPlanWords, for a profile's account whose plan ended on `since` ("11 Dec"). */
+export const NO_PLAN_WORDS = {   // words: SEO (the app's, NoPlanWords)
+  /** After the label, in place of the icon (the menu bar icon, and the Dock icon's tile, drawn on the card): "SIDE ended". */
+  ended: "ended",
+  /** The plan badge's top. */
+  badgeTop: "NO PLAN",
+  /** Under the account row (the profile menu). */
+  underRow: "No plan to read",
+};
+/** The plan badge's bottom: "SINCE 11 DEC". */
+export const noPlanBadgeBottom = (since: string) => `SINCE ${since.toUpperCase()}`;
+/** The profile menu's line, in place of the limits: "Plan ended · no Claude plan on this account since 11 Dec". */
+export const noPlanMenuLine = (since: string) => `Plan ended · no Claude plan on this account since ${since}`;
+/** The limits area's one muted line (the card; the app's Dock panel has it too). */
+export const noPlanLimitsLine = (since: string) => `This account's plan ended on ${since}. Its limits come back when it has a plan again.`;
+
 /** The demo states with numbers (data/cardStates.ts, a state's `figures`: Credits on, Week full) change a profile's own
  *  figures, so its card, its menu bar menu and its Dock panels all draw them, from these same objects. The profile's
  *  figures as built are kept, and each change starts from them. */

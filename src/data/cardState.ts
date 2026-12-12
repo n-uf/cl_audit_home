@@ -5,14 +5,14 @@
 // icon starts, and so on. The state lives on window, so it survives page changes (not a reload).
 // The dashboard's "Demo: other states" keys put one card (demoProfile) into a state with no numbers (cardStates.ts) and
 // back: its usage slot, keys row, plan badge and account line change, nothing else.
-import { accounts, setFigures, updatedBadge, ageMin, type AccountId } from "./demo";
+import { accounts, setFigures, updatedBadge, ageMin, NO_PLAN_WORDS, type AccountId } from "./demo";
 import { loadPrefs, fillCardLimits } from "./prefs";
-import { fullLimit, weekResetFor } from "./panelView";
+import { fullLimit, weekResetFor, endedTileHTML } from "./panelView";
 import { weekResetNote, WEEK_RESET_WORDS } from "./weekReset.mjs";
 import { showWhatNow } from "./whatNow";
 import { signInNote, signInOtherNote } from "./signInNotes";
 import { cardKeysHTML, fullKeys, usualKeys, inuseHTML } from "./cardKeys";
-import { cardStates, demoProfile, stateSlotHTML, type CardStateKey } from "./cardStates";
+import { cardStates, demoProfile, stateProfile, stateSlotHTML, type CardStateKey } from "./cardStates";
 import { isSplit, setSplit, windowLineHTML, TERMINAL, SPLIT_PROFILE } from "./split";
 
 type S = { win: boolean; dock: boolean; winBusy?: "opening" | "quitting"; dockBusy?: "starting" | "quitting"; quitAt?: number };
@@ -61,6 +61,12 @@ export function dockLeft(id: string) {
 let ticker = 0;
 // the state each card is shown in ("" = its own, with numbers), kept on window like the switches'
 const shown: Record<string, CardStateKey | ""> = (w.__clCardShown ??= {});
+/** The demo state a profile's card is in now: the one the demo row shows, on the profile it changes (the demo's own, or the one
+ *  the state names); only on the page with the demo row (the home page's cards always have their numbers). */
+const stateOf = (id: string): CardStateKey | "" => {
+  const k = document.querySelector("[data-card-demo]") ? shown[demoProfile] ?? "" : "";
+  return k && stateProfile(k) === id ? k : "";
+};
 
 // Opening and closing links a profile's Dock icon and Claude window; without a window there's nothing to link
 const follows = (id: string) => {
@@ -138,11 +144,12 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   // the split (data/split.ts) shows wherever the profile's card is; the other states only on the page with the demo
   // row (the home page's cards always have their numbers)
   const split = isSplit(a.id);
-  const key = split ? "split" : document.querySelector("[data-card-demo]") ? shown[a.id] ?? "" : "";
+  const key = split ? "split" : stateOf(a.id);
   if ((card.dataset.cardStateKey ?? "") === key) return;
   card.dataset.cardStateKey = key;
-  // a state with numbers (its `figures`, already put on the profile by renderCards) draws the card as its own
-  const st = key && key !== "split" && !cardStates[key].figures ? cardStates[key] : undefined, full = !split && !!fullLimit(a.id);
+  // a state with numbers (its `figures`, already put on the profile by renderCards) draws the card as its own, unless it also
+  // has a notice in the limits' place (Plan ended)
+  const st = key && key !== "split" && (!cardStates[key].figures || cardStates[key].notice) ? cardStates[key] : undefined, full = !split && !!fullLimit(a.id);
   // a state with a line (Held back) has no notice: its limits stay, with no numbers, and the line goes under the account
   const notice = st && !st.line ? st : undefined, held = !!st?.line;
   const msg = card.querySelector<HTMLElement>("[data-card-msg]")!;
@@ -169,7 +176,8 @@ function paintState(card: HTMLElement, a: (typeof accounts)[number], win: boolea
   const planName = plan?.querySelector<HTMLElement>("[data-plan]");
   // held back: no plan and no read time to show (the badge's "–" over "reading…", PlanBadge with neither: a seat not known
   // is a stale reading, Headline.otherReading, so StatusRecord.shown drops the plan and updatedAt, CardAgo.words(nil))
-  if (planName) planName.textContent = held ? "–" : split ? TERMINAL.plan : planName.dataset.plan!;
+  // a plan that ended: NO PLAN over SINCE 11 DEC (NoPlanWords)
+  if (planName) planName.textContent = held ? "–" : split ? TERMINAL.plan : a.endedSince != null ? NO_PLAN_WORDS.badgeTop : planName.dataset.plan!;
   card.querySelector(".inuse")?.classList.toggle("split", split);
   card.querySelector(".inuse")?.classList.toggle("out", !!st?.out);
   card.querySelector(".inuse")?.classList.toggle("unlit", !!st?.lampOff);
@@ -183,13 +191,23 @@ export function renderCards() {
   // Claude's status page reports a problem (the demo's Claude problem key): every profile's dot and line, and the menu bar icons'
   const problem = !!figKey && !!cardStates[figKey].claudeProblem;
   if (root.classList.contains("claude-problem") !== problem) { root.classList.toggle("claude-problem", problem); w.clMenuBar?.(); }
-  if (setFigures(demoProfile, (figKey && cardStates[figKey].figures) || null)) {
+  // (the state's figures go on the profile it names: the demo's own, or another, Plan ended's side)
+  for (const a of accounts) {
+    if (!setFigures(a.id, (figKey && stateProfile(figKey) === a.id && cardStates[figKey].figures) || null)) continue;
     w.clMenuBar?.();
     // a card whose figures changed draws again, whatever its key now (back to its own: "", which an unset key also reads as,
     // so the mark is one no state has)
-    document.querySelectorAll<HTMLElement>(`.acc[data-account="${demoProfile}"]`).forEach((c) => (c.dataset.cardStateKey = "-"));
+    document.querySelectorAll<HTMLElement>(`.acc[data-account="${a.id}"]`).forEach((c) => (c.dataset.cardStateKey = "-"));
   }
   for (const a of accounts) {
+    // a plan that ended: the profile's Dock icon tile, on its card, is drawn as its label over "ended"
+    document.querySelectorAll<HTMLElement>(`.ico[data-ico="${a.id}"]`).forEach((ico) => {
+      const tile = ico.querySelector(":scope > .ico-ended");
+      if (a.endedSince == null) { tile?.remove(); ico.classList.remove("ended"); return; }
+      if (tile) return;
+      ico.classList.add("ended");
+      ico.insertAdjacentHTML("beforeend", endedTileHTML(a, parseFloat(ico.querySelector("img")?.getAttribute("width") ?? "") || 56));
+    });
     const s = state[a.id];
     root.classList.toggle(`win-${a.id}`, s.win && !s.winBusy);
     document.querySelectorAll<HTMLElement>(`.acc[data-account="${a.id}"]`).forEach((card) => {
@@ -220,8 +238,8 @@ export function renderCards() {
   }
   // the site's one sentence under the demo row for the state shown (if it has one)
   document.querySelectorAll<HTMLElement>("[data-card-demo-note]").forEach((n) => {
-    const k = shown[demoProfile], home = accounts.find((x) => x.id === demoProfile);
-    const text = k && home && cardStates[k].demoNote ? cardStates[k].demoNote!(home) : "";
+    const k = shown[demoProfile], target = k ? accounts.find((x) => x.id === stateProfile(k)) : undefined;
+    const text = k && target && cardStates[k].demoNote ? cardStates[k].demoNote!(target) : "";
     n.textContent = text; n.hidden = !text;
   });
   // the demo row's keys: lit while their state is shown
@@ -298,10 +316,10 @@ function closeCardMenus() {
 }
 
 /** Registers the click handling once and paints the cards of the page that just loaded. */
-/** Links to demo states for guide images: /dashboard/?state=old-numbers, week-jumped, claude-problem, credits-in-use
+/** Links to demo states for guide images: /dashboard/?state=old-numbers, week-jumped, claude-problem, credits-in-use, plan-ended
  *  (any other value, or none, leaves the card as built). Read once on load, like the other demo keys' state. */
 const URL_STATES: Record<string, CardStateKey> = {
-  "old-numbers": "old", "week-jumped": "jump", "claude-problem": "problem", "credits-in-use": "creditsfull",
+  "old-numbers": "old", "week-jumped": "jump", "claude-problem": "problem", "credits-in-use": "creditsfull", "plan-ended": "ended",
 };
 export function applyUrlState() {
   const key = URL_STATES[new URLSearchParams(location.search).get("state") ?? ""];
