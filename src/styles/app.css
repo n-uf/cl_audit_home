@@ -235,23 +235,31 @@ body {
 /* Show emails off, as 26.11.87 does it (data/emails.ts, cl_kit's AddressText): a hidden address shows nothing of itself.
    One inside a sentence, a menu, a toast or a tooltip reads "hidden address" (.email-m). Where a view draws one as a
    value (Settings' account boxes, the Switch page, the dashboard card, the Dock icon's details panel) it is one fixed
-   stand-in, the same for every account, blurred (.email-s), and the address itself only while the pointer is on it. */
+   stand-in, the same for every account, blurred (.email-s), and the address itself after a click on it (data/reveal.ts,
+   class .revealed; the pointer on it only turns into a hand). */
 .hide-emails .email { display: none; }
 .email-m, .email-s { display: none; }
 .hide-emails .email-m { display: inline; }
 .hide-emails .settings :is(.abox-title, .abox-t > b, .login-menu .lm-row) .email-m { display: none; }
 .hide-emails .settings :is(.abox-title, .abox-t > b, .login-menu .lm-row) .email-s { display: inline; filter: blur(3.5px); }
-/* (the pointer on the title's whole line, which keeps its width, so the swap never moves the title from under it) */
-.hide-emails .settings :is(.abox-t:hover :is(.abox-title, b), .login-menu .lm-row:hover) .email-s { display: none; }
-.hide-emails .settings :is(.abox-t:hover :is(.abox-title, b), .login-menu .lm-row:hover) .email { display: inline; }
+/* a menu's rows (the account pop-up's here, the menu bar icon's and the Switch account menu's below) still show the address
+   while the pointer is on the row: they are the Mac's menu rows, which take no click on a part of a row */
+.hide-emails .settings .login-menu .lm-row:hover .email-s { display: none; }
+.hide-emails .settings .login-menu .lm-row:hover .email { display: inline; }
 /* outside Settings too (cl_audit e95e181, 2f1fa08: AccountValue): the dashboard card's account line and the Dock icon's
-   details panel draw the same blurred stand-in for a hidden address (.addr), and the address while the pointer is on it */
+   details panel draw the same blurred stand-in for a hidden address (.addr), and the address after a click */
 .hide-emails .addr .email-m { display: none; }
 .hide-emails .addr .email-s { display: inline; filter: blur(3.5px); }
-.hide-emails .addr:hover .email-s { display: none; }
-.hide-emails .addr:hover .email { display: inline; }
+/* a hidden address that a click shows: the pointing hand is its one hint. A shown address keeps the stand-in's room (the
+   stand-in stays, unseen, and the address is laid over it), so the swap never moves its neighbours or from under the pointer */
+.hide-emails :is(.addr, .settings .abox-title, .settings .abox-t > b) { position: relative; cursor: pointer; }
+.hide-emails :is(.addr, .settings .abox-title, .settings .abox-t > b).revealed .email-s { display: inline; visibility: hidden; }
+.hide-emails :is(.addr, .settings .abox-title, .settings .abox-t > b).revealed .email { display: inline; position: absolute; left: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* while hidden only the arrows (⌃⌄) open the title's menu, so they get a hit area of about 20 × 20 px that takes no room */
+.hide-emails .settings .abox-title .chev2 { box-sizing: content-box; padding: 5px 8px 5px 5px; margin: -5px -8px -5px 0; }
+.hide-emails .np-well .addr { cursor: inherit; }   /* (the well of a pop-up: a click opens the pop-up and the address stays hidden) */
 .addr { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hide-emails .addr:not(:hover) { text-overflow: clip; }   /* (a stand-in cut short is only clipped: no "…" after a blur) */
+.hide-emails .addr:not(.revealed) { text-overflow: clip; }   /* (a stand-in cut short is only clipped: no "…" after a blur) */
 .addr > * { white-space: nowrap; }
 /* an account's menu row (.arow: the menu bar menu's accounts, the card's Switch menu): the address as it is while shown;
    hidden, the blurred stand-in, and the address only while the pointer is on the row, never from the arrow keys

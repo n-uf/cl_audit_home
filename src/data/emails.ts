@@ -3,7 +3,8 @@
 //  - "hidden address": inside a sentence, a menu, a toast or a hover text (the `.email-m` twin emailHTML writes);
 //  - one fixed blurred stand-in, the same for every account: where a view draws an address as a value (Settings' account
 //    box titles, the Switch page; since cl_audit e95e181 and 2f1fa08 the dashboard card's account line and the Dock
-//    icon's details panel too, `.addr`), the `.email-s` twin, and the address itself only while the pointer is on it;
+//    icon's details panel too, `.addr`), the `.email-s` twin, and the address itself after a click on it (data/reveal.ts:
+//    a second click, the pointer leaving or switching away hides it again; the pointer on it only turns into a hand);
 //  - in the account menus (the menu bar menu, the card's Switch menu), a row draws the address as it is while shown, and
 //    while hidden the stand-in, with the address only while the pointer is on the row, never from the arrow keys
 //    (addressRowHTML, 26.11.89); a short name in words is "hidden address" (shortText, shortHTML).

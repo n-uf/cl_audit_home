@@ -91,8 +91,13 @@ sources:
   - title: "cl_audit CHANGELOG, 26.11.87"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/CHANGELOG.md"
     checked: 2026-11-23
-    supports: "26.11.87: with Show emails off, an address in a sentence, a menu row, an alert or a tooltip reads \"hidden address\"; where Settings draws one (an account's title, the Account pop-up, the Switch page, first run) it draws one fixed blurred stand-in, the same for every account, and the address itself only while the pointer is on it; the Switch account menus draw the stand-in per row and show the address only while the row is highlighted; an unset setting means hidden, except that the first time 26.11.87 starts on a Mac where cl_audit was already set up and neither setting is stored, it stores Show emails on, once; a fresh install starts hidden and stays so."
-    quote: "the address itself only while the pointer is on it"
+    supports: "26.11.87: with Show emails off, an address in a sentence, a menu row, an alert or a tooltip reads \"hidden address\"; where Settings draws one (an account's title, the Account pop-up, the Switch page, first run) it draws one fixed blurred stand-in, the same for every account; the Switch account menus draw the stand-in per row and show the address only while the row is highlighted; an unset setting means hidden, except that the first time 26.11.87 starts on a Mac where cl_audit was already set up and neither setting is stored, it stores Show emails on, once; a fresh install starts hidden and stays so."
+    quote: "each account row draws the stand-in and shows its address only while the menu highlights it"
+  - title: "cl_audit CHANGELOG, Unreleased (a hidden address shows on a click)"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-12
+    supports: "After 26.12.0 (unreleased on main; pin to the new tag at release): with Show emails off, the blurred stand-in shows the address on a click, not when the pointer is on it; a second click, moving the pointer off it or switching away hides it again; the menu bar icon's menu and the dashboard's Switch account menu still show the address while the pointer is on the row."
+    quote: "A hidden email address shows on a click, not when the pointer is on it"
   - title: "cl_audit source at v26.11.88, Sources/Details.swift (the Dock icon's panel)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/Sources/Details.swift#L216-L219"
     checked: 2026-11-23
@@ -225,7 +230,7 @@ Each profile keeps its own:
 
 When you create a new folder, you can copy some Claude Code setup into it from another folder you pick: instructions, agents, skills, commands or memory. That way a new profile starts with your usual `CLAUDE.md` and skills.
 
-cl_audit can show each account's email address in the launcher, on the cards and in the menus, and **Show emails** in Settings ▸ General ▸ Privacy decides whether it does. A fresh install starts with it off. A Mac already set up with an earlier version, where the setting was never changed, keeps addresses shown until you turn it off. While it's off, the launcher, the dashboard's account lines and the panels leave addresses out, and the Dock's folder warning says only "a different account". An address in a sentence, an alert or a tooltip reads "hidden address" instead. In Settings and in the Switch account menus, each address is the same blurred stand-in for every account, and the real one shows only while your pointer is on it. Nothing of a hidden address shows when you share your screen.
+cl_audit can show each account's email address in the launcher, on the cards and in the menus, and **Show emails** in Settings ▸ General ▸ Privacy decides whether it does. A fresh install starts with it off. A Mac already set up with an earlier version, where the setting was never changed, keeps addresses shown until you turn it off. While it's off, the launcher, the dashboard's account lines and the panels leave addresses out, and the Dock's folder warning says only "a different account". An address in a sentence, an alert or a tooltip reads "hidden address" instead. In Settings and on a card's account line, each address is the same blurred stand-in for every account, and a click on one shows the real address (a second click, or moving the pointer off it, hides it again). In the Switch account menus the real one shows while your pointer is on the row. Nothing of a hidden address shows when you share your screen.
 
 ## Is it allowed to have multiple Claude accounts?
 
