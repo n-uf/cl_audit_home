@@ -37,6 +37,9 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
       <!-- the profiles' menu bar icons (cl_audit 26.11.0): one for each profile with "In the menu bar" on, each with its
            own menu; drawn by data/menubar.ts from the demo's numbers and the profile's Menu bar settings -->
       <span class="mb-icons" data-mb-icons></span>
+      <!-- Capacity across accounts (after 26.12.0): its own item after the profiles' icons, with its own menu; drawn by data/capacityParts.ts
+           from Settings ▸ General ▸ Capacity (Always, Only when little is left, Off, and the level) -->
+      <span class="mb-cap" data-mb-cap-slot></span>
       <span class="mb-clock" aria-hidden="true"></span>
       <div class="mb-menu" data-mb-menu role="menu" hidden></div>
       <!-- phones: the faceplate keys live here, at the right end of the menu bar (the title bar's are hidden there) -->
@@ -102,6 +105,8 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
 <script>
   import { applyPrefs, loadPrefs, savePrefs, ordered, type Prefs } from "../data/prefs";
   import { profileGlyph, menuHTML, fitMenuCredits } from "../data/menubar";
+  import { capNow, fitCapCharts } from "../data/capacityFit";
+  import { barItemHTML, barMenuHTML, barLineHTML } from "../data/capacityParts";
   import { accounts, type AccountId } from "../data/demo";
   import { isWindowOpen, setWin } from "../data/cardState";
   import { isSplit, SPLIT_WORDS } from "../data/split";
@@ -121,35 +126,90 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
     box.innerHTML = ordered(accounts).filter((a) => p[a.id].mb.on || a.endedSince != null).map((a) =>
       `<button type="button" class="mb-icon${openId === a.id ? " open" : ""}" data-mb-id="${a.id}" aria-haspopup="menu" aria-label="cl_audit ${p[a.id].name} in the menu bar${menuCountWords(a.id)}">${profileGlyph(a.id, p[a.id].mb, p[a.id].label, a.hex, dark)}${menuCountHTML(a.id)}</button>`).join("");
     // (a profile whose plan ended shows its icon while the demo's Plan ended state is on, whatever its setting: nothing is saved)
-    if (openId && !p[openId as AccountId].mb.on && accounts.find((a) => a.id === openId)!.endedSince == null) { closeMenu(); return; }
+    if (openId && openId !== CAP && !p[openId as AccountId].mb.on && accounts.find((a) => a.id === openId)!.endedSince == null) { closeMenu(); return; }
     // the open menu follows too (a demo state, Waiting on you), drawn again only when what it shows changed, so an open
     // submenu stays open through redraws that change nothing
     const menu = document.querySelector<HTMLElement>("[data-mb-menu]");
-    if (openId && menu && !menu.hidden) {
+    if (openId && openId !== CAP && menu && !menu.hidden) {
       const html = menuFor(openId as AccountId);
       if (html !== menuDrawn) { menu.innerHTML = menuDrawn = html; fitMenuCredits(menu); }
     }
+    drawCap();
   };
   let menuDrawn = "";
-  const menuFor = (id: AccountId) => menuHTML(id, loadPrefs()[id].name, { open: isWindowOpen(id), win: loadPrefs()[id].win, split: isSplit(id) });
-  const closeMenu = () => { openId = null; const m = document.querySelector<HTMLElement>("[data-mb-menu]"); if (m) m.hidden = true; document.querySelectorAll(".mb-icon.open").forEach((x) => x.classList.remove("open")); };
+  // The Capacity item after the icons (data/capacityParts.ts): drawn again only when what it says changed (the minute's countdown, a demo
+  // state, Settings ▸ General ▸ Capacity), so a key the keyboard has reached keeps its focus. Its menu follows the same way.
+  const CAP = "capacity";
+  let capDrawn: string | null = null;
+  const drawCap = () => {
+    const slot = document.querySelector<HTMLElement>("[data-mb-cap-slot]");
+    if (!slot) return;
+    const { card, cap } = capNow(), now = new Date();
+    const html = card ? barItemHTML(card, cap, now) : "";
+    if (html !== capDrawn || !slot.firstElementChild !== !html) {
+      capDrawn = html;
+      const focused = slot.contains(document.activeElement);
+      slot.innerHTML = html;
+      slot.querySelector(".capitem")?.classList.toggle("open", openId === CAP);
+      if (focused) slot.querySelector<HTMLElement>(".capitem")?.focus();
+    }
+    const menu = document.querySelector<HTMLElement>("[data-mb-menu]");
+    if (openId === CAP && menu) {
+      if (!html) { closeMenu(); return; }
+      const m = barMenuHTML(card!, cap, now);
+      if (m !== menuDrawn) { menu.innerHTML = menuDrawn = m; fitCapCharts(menu, card); }
+    }
+  };
+  const menuFor = (id: AccountId) => {
+    const { card, cap } = capNow();
+    return menuHTML(id, loadPrefs()[id].name, { open: isWindowOpen(id), win: loadPrefs()[id].win, split: isSplit(id), cap: card ? barLineHTML(card, cap, new Date()) : "" });
+  };
+  const closeMenu = () => { openId = null; const m = document.querySelector<HTMLElement>("[data-mb-menu]"); if (m) m.hidden = true; document.querySelectorAll(".mb-icon.open, .capitem.open").forEach((x) => x.classList.remove("open")); };
   document.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     const icon = t.closest<HTMLElement>("[data-mb-id]");
     const menu = document.querySelector<HTMLElement>("[data-mb-menu]");
+    // the Capacity item (in the menu bar, or its copy in Settings ▸ General ▸ Capacity): its own menu, under the key
+    const capBtn = t.closest<HTMLElement>("[data-mb-cap]");
+    if (capBtn && menu) {
+      if (openId === CAP) { closeMenu(); return; }
+      const { card, cap } = capNow();
+      if (!card) return;
+      openId = CAP;
+      menu.innerHTML = menuDrawn = barMenuHTML(card, cap, new Date());
+      menu.hidden = false;
+      const r = capBtn.getBoundingClientRect();
+      menu.style.top = capBtn.dataset.mbCap === "preview" ? `${Math.round(r.bottom + 6)}px` : "";
+      menu.style.left = `${Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left))}px`;
+      fitCapCharts(menu, card);
+      document.querySelectorAll(".mb-icon, .capitem").forEach((x) => x.classList.toggle("open", x === capBtn));
+      return;
+    }
     if (icon && menu) {
       const id = icon.dataset.mbId as AccountId;
       if (openId === id) { closeMenu(); return; }
       openId = id;
       menu.innerHTML = menuDrawn = menuFor(id);
       menu.hidden = false;
+      menu.style.top = "";
       fitMenuCredits(menu);
       const r = icon.getBoundingClientRect();
       menu.style.left = `${Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left))}px`;
-      document.querySelectorAll(".mb-icon").forEach((x) => x.classList.toggle("open", x === icon));
+      document.querySelectorAll(".mb-icon, .capitem").forEach((x) => x.classList.toggle("open", x === icon));
       return;
     }
     const item = t.closest<HTMLElement>("[data-mbm]");
+    if (item && openId === CAP) {
+      const what = item.dataset.mbm;
+      closeMenu();
+      if (what === "capdash") location.href = "/dashboard/";
+      else if (what === "capsettings") {
+        // Settings ▸ General at the Capacity card, whether this page is Settings or not
+        if (location.pathname.startsWith("/settings") && w_.clOpenGeneral) w_.clOpenGeneral("capacity");
+        else { try { sessionStorage.setItem("cl_audit.settingsProfile", "general"); } catch {} location.href = "/settings/"; }
+      }
+      return;
+    }
     if (item && openId) {
       const id = openId as AccountId, what = item.dataset.mbm;
       // Claude window › and Waiting on you's "2 more ›": the submenu opens under it (the menu stays open)
@@ -190,6 +250,10 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
   });
   // the Silver face has a light menu bar: redraw the icons for it
   new MutationObserver(() => w_.clMenuBar()).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  // Capacity: a change in Settings ▸ General ▸ Capacity (cl:capacity), in the demo's figures (cl:figures) and the minutes going by
+  document.addEventListener("cl:capacity", () => w_.clMenuBar());   // (the icons and an open profile menu carry the line too)
+  document.addEventListener("cl:figures", () => w_.clMenuBar());
+  setInterval(() => drawCap(), 30000);
   import { initCards } from "../data/cardState";
   import { initWhatNow } from "../data/whatNow";
   import { initDockLamps } from "../data/dockLamps";

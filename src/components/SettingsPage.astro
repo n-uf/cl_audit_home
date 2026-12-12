@@ -358,17 +358,23 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
           <span class="switch small-switch" role="group" aria-label="Time gone on the widget"><button type="button" data-widget-tg="mark">Mark</button><button type="button" data-widget-tg="bar" class="on">Bar</button></span></div>
         <div class="srow stacked"><span>Look <i class="idot" title="System: the Mac's own widget background, light or dark, tinted like the other widgets. Std, Black and Silver: cl_audit's faces, as in this window.">i</i></span>
           <span class="switch small-switch" role="group" aria-label="Look">{widgetPlates.map(([k, n]) => <button type="button" data-widget-plate={k}>{n}</button>)}</span></div>
+        <!-- the Capacity widget (after 26.12.0, CapacityWidgetViews.swift): small, medium and large, on the look chosen above; drawn from the demo's profiles
+             and Settings ▸ General ▸ Capacity (Compare with) by the script -->
+        <div class="srow stacked"><span>Capacity widget <i class="idot" title="Capacity across accounts, in three sizes: what is left, what comes back at each weekly reset, and whether that covers what you use. It reads only what cl_audit saves, like the usage widget.">i</i></span>
+          <div class="wg-stage wgc-stage"><div class="wgc-set" data-cap-widgets></div></div></div>
       </div>
       <!-- Capacity (after 26.12.0, audit_ui CapacitySettingsCard.swift: the app's words): the display choices of the Capacity card.
-           Compare with and On the Dashboard work on the Dashboard demo (data/capacity.ts keeps them); the menu bar item and the
-           launcher block are not in the app's build yet (its README says so), so those two rows only keep their value here. -->
+           Compare with and On the Dashboard move the Dashboard demo, Menu bar item (and its level) the item in the menu bar and the
+           line in each profile's menu, In the launcher the block on the home page's launcher (data/capacity.ts keeps the choices). -->
       <div class="card" data-gcard="capacity"><h4>Capacity <i class="idot" title="Capacity across accounts: how much is left now across every account, what comes back at each weekly reset, and whether that covers what you use. These are the display choices; what you pay is in Billing.">i</i></h4>
         <div class="srow vcol"><span>Compare with <i class="idot" title="100% is one full week of this plan. A full week of a smaller plan adds its share of it.">i</i></span><select class="menu" data-cap-compare aria-label="Compare with">{COMPARED.map(([k, n]) => <option value={k}>{n}</option>)}</select></div>
         <div class="srow vcol"><span>On the Dashboard <i class="idot" title="Where the capacity card sits: top of the Dashboard, first card, above usage history, in the top panel, or off.">i</i></span><select class="menu" data-cap-place aria-label="On the Dashboard">{PLACES.map(([k, n]) => <option value={k}>{n}</option>)}</select></div>
         <div class="srow vcol"><span>Menu bar item <i class="idot" title="The total and the next reset, in the menu bar: always, only when little is left, or off. It lights up below the level you set.">i</i></span><span class="cap-mb"><select class="menu" data-cap-menubar aria-label="Menu bar item">{MENU_BAR.map(([k, n]) => <option value={k}>{n}</option>)}</select><span class="bill-usd" data-cap-level title="The item lights up below this much of the compared plan's week"><input class="field bill-in bill-p" value="30" inputmode="numeric" maxlength="3" data-cap-below aria-label="Menu bar item: lights up below this level, in percent" />%</span></span></div>
+        <!-- the item as it is drawn in the menu bar (a copy of the real one, so a phone, whose menu bar has no room for it, sees it too); a click opens its menu -->
+        <div class="cap-mbprev" data-cap-mbprev role="group" aria-label="The Capacity item as the menu bar draws it"></div>
         <div class="srow"><span>In the launcher <i class="idot" title="The capacity block on top of the launcher, above the search field.">i</i></span><span class="ctl-pair"><button type="button" class="mswitch on" role="switch" aria-checked="true" data-cap-launcher aria-label="In the launcher"></button><span class="sw-t" data-cap-launcher-t>shown</span></span></div>
         <div class="srow stacked"><span>Plan sizes <i class="idot" title="From each account's usage tier in Claude Code's record, against the plan you compare with.">i</i></span><span class="v-soft" data-cap-sizes>Ultra = 100% · Max = 50% · Pro = 10%</span></div>
-        <p class="g-note sub">The menu bar item and the launcher block are not in this build yet; their choices are kept for them. Compare with and On the Dashboard work on the Dashboard.</p>
+        <div class="srow stacked"><span>Widget <i class="idot" title="The Capacity widget comes in three sizes. It takes the look chosen under Widget.">i</i></span><span class="v-soft">There is a Capacity widget too: click the date in the menu bar, then Edit Widgets, and add Capacity.</span></div>
       </div>
     </div>
     <div class="g-col" data-gcol="3">

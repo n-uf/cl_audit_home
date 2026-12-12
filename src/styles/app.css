@@ -2512,3 +2512,131 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .cap-x { flex: none; width: 22px; height: 22px; margin: -4px -4px 0 4px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
 .cap-x:hover { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
 [data-cap-host][hidden] { display: none; }
+
+/* ── Capacity in the launcher, the widget and the menu bar (data/capacityParts.ts) ──────────────────────────────────────
+   Three more forms of the same value. The launcher's block sits on top of the home page's palette, above where the app has its search
+   field; the widget draws on the Widget card's look; the menu bar item sits after the profiles' icons, with its menu. The colours are the
+   face's own tokens (faces.css has Silver's green, blue and amber for .capcard); nothing here is told by colour alone. */
+.cap-launch { display: grid; gap: 6px; margin-bottom: 6px; padding: 10px 12px 8px; border-radius: 8px; color: var(--text); text-decoration: none; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); }
+.cap-launch:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.cap-launch:focus-visible { outline: 2px solid rgba(var(--led), .8); outline-offset: 2px; }
+.cap-launch[hidden], [data-cap-launcher-host][hidden] { display: none; }
+.cl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; min-width: 0; }
+.cl-label { flex: none; font: 600 9px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.cl-line { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.cl-total { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.cl-total.warn { color: var(--cap-warn); }
+.cl-msg { font-size: 12px; color: var(--muted); }
+.cap-launch .cap-chart, .wgc .cap-chart { min-width: 0; }
+.cl-use { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 10px; font-size: 11px; line-height: 1.35; color: var(--soft); }
+.cl-use b { color: var(--text); font-weight: 600; }
+.cl-month { margin-left: auto; text-align: right; }
+.mini-palette .cap-launch .cap-svg text { font-size: 10px; }
+/* the widget: three sizes on the plate the Widget card's Look gives them */
+.wgc-set { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: center; width: 100%; }
+.wgc-set figure { margin: 0; display: grid; gap: 6px; justify-items: center; min-width: 0; max-width: 100%; }
+.wgc-set figcaption { font-size: 11px; color: rgba(255,255,255,.7); }
+.wgc-stage { display: block; }
+.wgc { --text: currentColor; --muted: color-mix(in srgb, currentColor 60%, transparent); --soft: color-mix(in srgb, currentColor 72%, transparent);
+  --cap-unit: #38bdf8; --cap-good: #4ade80; --cap-warn: #fbbf24; gap: 8px; align-content: start; font-size: 11px; }
+.wg-silver.wgc { --cap-unit: #0a6aa1; --cap-good: #2f7d3f; --cap-warn: #8a4f00; }
+.wgc-l { max-width: 330px; }
+.wgc-m { max-width: 330px; min-height: 150px; }
+.wgc-s { width: 158px; min-height: 158px; max-width: 100%; padding: 12px; gap: 4px; }
+.wc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.wc-head b { font: 700 11.5px/1.2 var(--font); letter-spacing: .12em; }
+.wc-meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wc-meta.warn, .wc-sub2.warn, .wc-foot .warn, .wc-v.warn { color: var(--cap-warn); }
+.wc-foot .good, .wc-v.good { color: var(--cap-good); }
+.wc-big { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.wc-num { display: inline-flex; align-items: baseline; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.wc-num b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.wc-num i { font-style: normal; font-weight: 700; font-size: .5em; }
+.wc-words { display: grid; gap: 1px; font-size: 12px; line-height: 1.25; color: var(--muted); min-width: 0; }
+.wc-fullrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+.wc-cells { display: inline-flex; gap: 3px; }
+.wc-cells span { position: relative; width: 14px; height: 7px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); }
+.wc-cells span.w { width: 24px; }
+.wc-cells i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, currentColor 85%, transparent); }
+.wc-needs { font-size: 11px; line-height: 1.35; color: var(--soft); }
+.wc-needs b { color: var(--text); font-weight: 600; }
+.wc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 8px; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
+.wc-foot b { font-weight: 600; }
+.wc-foot > span:last-child { margin-left: auto; text-align: right; }
+.wc-nc { font-size: 10px; line-height: 1.35; color: var(--muted); }
+.wc-mid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: start; }
+.wc-left { display: grid; gap: 1px; align-content: start; min-width: 0; }
+.wc-sub { font-size: 12px; color: var(--muted); }
+.wgc-s .wc-sub { font-size: 11.5px; }
+.wc-sub2 { font-size: 10.5px; color: var(--muted); }
+.wc-back { display: grid; gap: 3px; min-width: 0; }
+.wc-back > b { font: 700 9.5px/1.2 var(--font); letter-spacing: .14em; color: var(--muted); }
+.wc-ch { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: baseline; font-size: 11.5px; min-width: 0; }
+.wgc-m .wc-ch { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.wgc-s .wc-ch { grid-template-columns: minmax(0, 1fr) auto; font-size: 11px; margin-top: auto; }
+.wc-when { color: var(--muted); white-space: nowrap; }
+.wc-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-amt { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--cap-good); }
+.wc-none, .wc-msg span { font-size: 11.5px; color: var(--muted); }
+.wc-v { font-size: 11px; }
+.wc-msg { display: grid; gap: 6px; align-content: center; min-height: 80px; }
+.wc-msg b { font-size: 17px; font-weight: 600; line-height: 1.2; }
+.wgc-s .wc-msg b { font-size: 14px; }
+/* the menu bar item: after the profiles' icons, in the menu bar's own ink; lit below the level (an outline and a countdown, not the colour alone) */
+.mb-cap { display: inline-flex; align-items: center; margin-left: 2px; }
+.mb-cap:empty { display: none; }
+.capitem { --ci-ink: #f2f2f2; --ci-blue: #38bdf8; --ci-red: #ff5a52; --ci-green: #34d399; --ci-amber: #fbb040;
+  display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border: 0; border-radius: 5px; cursor: pointer; white-space: nowrap;
+  font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--ci-ink); background: rgba(255,255,255,.1); }
+.capitem:hover, .capitem.open { background: rgba(255,255,255,.2); }
+.capitem.lit, .capitem.lit:hover { background: rgba(56,189,248,.22); box-shadow: inset 0 0 0 1px rgba(56,189,248,.8); }
+.capitem:focus-visible { outline: 2px solid rgba(var(--led), .8); outline-offset: 1px; }
+.ci-gauge { position: relative; flex: none; width: 24px; height: 7px; border-radius: 2px; background: color-mix(in srgb, var(--ci-ink) 28%, transparent); }
+.ci-gauge i { position: absolute; inset: 0 auto 0 0; min-width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ci-ink) 90%, transparent); }
+.ci-gauge b { position: absolute; top: -1.5px; bottom: -1.5px; width: 1.5px; background: var(--ci-blue); }
+.capitem.lit .ci-gauge i { background: var(--ci-red); }
+.ci-sep { opacity: .45; font-weight: 400; margin: 0 -1px; }
+.ci-tail { font-weight: 500; opacity: .92; }
+.capitem.lit .ci-tail { font-weight: 600; }
+.ci-amt { color: var(--ci-green); }
+.capitem.old .ci-total { color: var(--ci-amber); }
+.capitem.none .ci-total { opacity: .6; }
+.face-silver .capitem { --ci-ink: #1d1d1f; --ci-blue: #0a6aa1; --ci-red: #c62828; --ci-green: #0f763d; --ci-amber: #a15c00; background: rgba(0,0,0,.07); }
+.face-silver .capitem:hover, .face-silver .capitem.open { background: rgba(0,0,0,.14); }
+.face-silver .capitem.lit, .face-silver .capitem.lit:hover { background: rgba(10,106,161,.16); box-shadow: inset 0 0 0 1px rgba(10,106,161,.75); }
+/* the bar has no spare room under 1440 px (its own clock already runs out below about 1260): the item shortens to gauge and total, then steps aside;
+   the copy in Settings and the Dashboard card keep saying the same numbers */
+@media (max-width: 1439px) { .menubar .capitem .ci-sep, .menubar .capitem .ci-tail, .menubar .capitem .ci-amt { display: none; } }
+@media (min-width: 861px) and (max-width: 1319px) { .mb-cap { display: none; } }
+@media (max-width: 600px) { .mb-cap { display: none; } }
+/* its menu, and the two lines in a profile's own menu */
+.mbm-cap { --text: currentColor; --muted: color-mix(in srgb, currentColor 62%, transparent); --cap-unit: #38bdf8; --cap-good: #4ade80; --cap-warn: #fbb040;
+  display: grid; gap: 4px; padding: 4px 8px 2px; min-width: 0; }
+.face-silver .mbm-cap { --cap-unit: #0a6aa1; --cap-good: #2f7d3f; --cap-warn: #8a4f00; }
+.cm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cm-head b { font: 600 10.5px/1.2 var(--font); letter-spacing: .12em; }
+.cm-head span { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.cm-head span.lit { color: #ff6b63; font-weight: 600; }
+.face-silver .cm-head span.lit { color: #b42318; }
+.cm-next { display: flex; align-items: baseline; gap: 8px; }
+.cm-next > span { font-size: 12px; color: var(--muted); }
+.cm-next b { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cm-next .cm-r { margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.cm-who, .cm-note { margin: 0; font-size: 11px; line-height: 1.35; color: var(--muted); }
+.cm-note { font-size: 10.5px; }
+.cm-note.warn { color: var(--cap-warn); }
+.mbm-cap .cap-chart { min-width: 0; margin-top: 2px; }
+.mbm-capline { display: grid; gap: 1px; padding: 3px 8px; }
+.cl-1 { display: flex; align-items: baseline; gap: 8px; font-size: 11px; color: var(--muted); }
+.cl-1 b { font-size: 12px; font-weight: 600; color: inherit; font-variant-numeric: tabular-nums; }
+.cl-1 .cl-f { margin-left: auto; }
+.cl-2 { font-size: 10.5px; line-height: 1.35; color: var(--muted); }
+.mbm-capline { color: inherit; }
+.mbm-capline .cl-1 > b { color: color-mix(in srgb, currentColor 100%, transparent); }
+/* Settings ▸ General ▸ Capacity: the item as it sits in a menu bar, so a phone sees it too (its own bar is not there below 600 px) */
+.cap-mbprev { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 6px; background: rgba(24,24,26,.9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.face-silver .cap-mbprev { background: rgba(246,246,244,.92); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+[data-gcard="capacity"] .srow.stacked > .v-soft { text-align: left; }   /* (Plan sizes and the Widget line, one or two lines, read from the left) */
+.cap-mbprev .cap-none { margin-right: auto; font-size: 11.5px; color: rgba(255,255,255,.7); }
+.face-silver .cap-mbprev .cap-none { color: rgba(0,0,0,.65); }
