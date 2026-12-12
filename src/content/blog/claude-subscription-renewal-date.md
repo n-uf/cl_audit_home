@@ -1,6 +1,6 @@
 ---
-title: "Claude subscription renewal date: how renewal works"
-description: "Claude subscription renewal date: where to look, how monthly and annual billing renew, how to stop auto-renewal and how long a cancelled plan works."
+title: "Claude subscription renewal date: where to find it"
+description: "Your Claude subscription renewal date is in Settings ▸ Billing, under your plan's name. What moves it, how to stop auto-renewal and what cancelling does."
 h1: "Claude subscription renewal date: where to look and how renewal works"
 mainKeyword: "claude subscription renewal date"
 kind: how-to
@@ -9,7 +9,7 @@ updated: 2026-12-29
 draft: true
 author: n-uf
 takeaways:
-  - "Pro, Max and Ultra renew automatically until you cancel. Settings ▸ Billing on the web or desktop app is where Anthropic's help pages send you to see invoices, update a card or cancel."
+  - "Open Settings ▸ Billing in Claude. The line under your plan's name says when the subscription will auto renew. We saw it there in December 2026 on an individual plan billed by Anthropic."
   - "Your renewal date is not your limit reset time. Anthropic says weekly limits reset at a fixed time assigned to your account, whenever you started using Claude or subscribed."
   - "To avoid the next charge, Anthropic says to cancel at least 24 hours before your next billing date. Cancelling takes effect at the end of the current billing period, and paid access lasts until then."
   - "A plan bought in the Claude iOS or Android app is billed by the App Store or Google Play, and you cancel it there, not with the web Cancel button."
@@ -29,7 +29,7 @@ sources:
   - title: "Cancel your Pro, Max, or Ultra subscription (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription"
     checked: 2026-12-11
-    supports: "Cancel on the platform where you subscribed; web and desktop: Settings > Billing > Cancel; iOS: Billing > Manage subscription; Android: Billing > Manage subscriptions (Google Play); cancel at least 24 hours before your next billing date to avoid the next charge; cancellation takes effect at the end of the current billing period and paid access continues until then; purchased usage credits aren't refunded and only work with an active paid plan; monthly API credits expire at the end of each billing cycle and new ones stop; use any unused limit resets before the plan ends. The page doesn't say where the billing date is shown."
+    supports: "Cancel on the platform where you subscribed; web and desktop: Settings > Billing > Cancel; iOS: Billing > Manage subscription; Android: Billing > Manage subscriptions (Google Play); cancel at least 24 hours before your next billing date to avoid the next charge; cancellation takes effect at the end of the current billing period and paid access continues until then; purchased usage credits aren't refunded and only work with an active paid plan; monthly API credits expire at the end of each billing cycle and new ones stop; use any unused limit resets before the plan ends."
     quote: "Your cancellation will take effect at the end of your current billing period."
   - title: "Paid plan billing FAQs (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs"
@@ -107,23 +107,38 @@ related:
   - /blog/claude-max-vs-pro/
 ---
 
-Your Claude subscription renewal date is the day Anthropic charges you for the next billing period. It starts when you subscribe, and Anthropic's billing FAQ says there isn't a direct way to change it. Pro, Max and Ultra renew automatically until you cancel. Team plans are invoiced at the start of each billing cycle, every month or once a year. Everything about Claude below comes from Anthropic's own pages, read on 11 December 2026. Prices exclude tax and can change.
+To find your Claude subscription renewal date, open Settings ▸ Billing in Claude and look under your plan's name. The line there reads "Your subscription will auto renew on", followed by the date. That's the day you're charged for the next billing period. Pro, Max and Ultra keep renewing until you cancel.
 
-## Your renewal date is not your limit reset time
-
-These are two separate clocks. The renewal date is about money: when the plan is charged again. The reset time is about usage: when your limits refill.
-
-Anthropic's usage page says weekly limits reset at a fixed time each week that is assigned to your account. Your reset day and time stay the same regardless of when you start using Claude or when your subscription begins. So paying on the 14th doesn't mean your week resets on the 14th. Settings ▸ Usage shows your next reset time; [when Claude's limits reset](/blog/claude-limit-reset-time/) covers how to read it.
+We describe the Billing page as we saw it in December 2026, on an individual plan billed monthly by Anthropic. The rest comes from Anthropic's own pages, read on 11 December 2026.
 
 ## Where to find your Claude subscription renewal date
 
-On the web and in the Claude desktop app, open your initials or name in the lower left, choose Settings, then Billing. That is the page Anthropic's help pages use for everything about a paid plan: the Cancel button, the Update button next to your payment method, the Invoices list and, for Pro, Adjust plan.
+1. In Claude on the web or the desktop app, click your initials or name in the lower left and choose Settings.
+2. Open Billing.
+3. Read the top of the page: your plan's name, a line about its usage, then the auto-renew line with the date. The "Adjust plan" button is beside it.
 
-Here is what we couldn't confirm. None of the Anthropic pages we read says which label on that page shows the renewal date, so we won't describe one. Look at Settings ▸ Billing first. If you can't see a date, the invoices are the record. Anthropic says each renewal produces an invoice, emailed after each charge with the subject "Your receipt from Anthropic" and listed under Invoices in Settings ▸ Billing. The invoice date is a renewal day, so a month (or a year) after your latest one is the next. That last step is our reading, not Anthropic's wording.
+Below that come Payment, with your saved payment method, and Invoices, a table with a "Download PDF" link for each one. Cancellation, with its Cancel button, is last.
 
-Two events move the date. Anthropic says a mid-cycle upgrade resets your billing cycle, and that upgrading from Pro to Max restarts it on the day you upgrade. The result is that a plan changed halfway through the month renews on a different day from before. [Claude Max vs Pro](/blog/claude-max-vs-pro/) covers what the upgrade is worth.
+We haven't checked this page for an annual plan, a Team plan, a plan bought in the iOS or Android app, or one that's already cancelled. The line may read differently there, or be missing.
 
-If you have a second plan, each one renews on its own date. [Claude Max multiple accounts](/blog/claude-max-multiple-accounts/) is about running more than one.
+If you can't open the page, search your inbox for "Your receipt from Anthropic". Anthropic emails an invoice after each renewal, so the latest one for your plan shows when you were last charged. Usage credits you buy come with receipts of their own, so check which kind you're looking at.
+
+If you pay for more than one account, look at Billing in each. [Claude Max multiple accounts](/blog/claude-max-multiple-accounts/) is about running more than one.
+
+## What moves the date
+
+Anthropic's billing FAQ says there's no direct way to change your billing date. These things do move it:
+
+- **Upgrading mid-cycle.** Going from Pro to Max restarts the billing cycle that day. You pay for a full cycle of Max, minus a credit for the unused time on Pro. [Claude Max vs Pro](/blog/claude-max-vs-pro/) covers what the upgrade is worth.
+- **Upgrading through Google Play.** You pay the full price, and the unused value of the old plan becomes extra days. The renewal date lands a few days later than a full month.
+- **Switching Pro from monthly to annual.** The next billing date becomes one year from the day you switch.
+- **Cancelling and subscribing again.** This is the FAQ's suggestion if you want a particular day: resubscribe on that day and the new monthly cycle starts there. Use any unused limit resets before the old plan ends, because Anthropic can't guarantee they'll be there when you come back.
+
+## Your renewal date is not your limit reset time
+
+The renewal date is when you pay again. The reset time is when your usage limits refill, and the two aren't linked. Anthropic says weekly limits reset at a fixed time assigned to your account, whenever your subscription began. So paying on the 14th doesn't mean your week resets on the 14th.
+
+Settings ▸ Usage shows your next reset. [When Claude's limits reset](/blog/claude-limit-reset-time/) covers how to read it.
 
 ## How monthly and annual Claude billing renew
 
@@ -139,8 +154,6 @@ Which options you have depends on the plan. This is from Anthropic's pricing pag
 Anthropic's invoice page puts it plainly: a monthly plan is invoiced every month, an annual plan once a year, and the subscription renews automatically until you cancel it. {{live:/blog/claude-max-vs-ultra/}}If you want to see how the plans differ beyond price, [Claude Max vs Ultra](/blog/claude-max-vs-ultra/) has the table.{{/live}}
 
 To move Pro from monthly to annual, go to Settings ▸ Billing, click Adjust plan next to Pro, choose the annual option and confirm. The switch is immediate. Unused time on the monthly plan is credited toward the first annual invoice, and your next billing date becomes one year after the switch.
-
-You can't move the date by asking. The billing FAQ says there isn't a direct way to change it. It suggests unsubscribing and resubscribing on the date you want, which starts a new cycle, and it says to use any unused limit resets before the plan ends, because they may not be there after you resubscribe. It gives no further steps.
 
 If you change your card, Anthropic says the updated payment method is charged the next time the subscription renews. A failed payment can downgrade a paid plan, which is worth checking before a renewal.
 
@@ -175,8 +188,6 @@ A plan bought in the Claude iOS or Android app is billed by Apple or Google, not
 - **Android.** The same menu, then Billing and Manage subscriptions, which takes you to Google Play.
 
 Deleting the app doesn't cancel anything: Anthropic's iOS page says your subscription will not be automatically cancelled. For an App Store charge, Anthropic says its support team can't access or refund it. Apple alone decides refunds, and asking for one doesn't cancel the subscription, so cancel separately to stop the next charge.
-
-On Google Play there is one date quirk. Anthropic says that when a Google Play subscriber upgrades from Pro to Max, the unused value becomes extra days, so the renewal date lands a few days later than a full month.
 
 ## Who pays and who sees billing on a Team plan
 
