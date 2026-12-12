@@ -5,11 +5,14 @@
 //
 // The figures are the demo's own, so the card agrees with the dashboard's profile cards: each profile's week now (the card's
 // percent and "resets in"), its plan, and its usage credits. What the demo has no record of (the app reads the limit history and
-// the plan's tier) is made up from the cards: an account's pace is its week so far spread over the days gone, its past two days
-// follow that pace, and the prices are the Billing card's (Max $100, Pro $20; a team seat is paid by its organisation and its
-// size is not in Claude Code's record, so the demo's Team profile is listed and not counted, as the app does).
-import { accounts, ageMin, type AccountId } from "./demo";
-import { loadOrder, loadPrefs } from "./prefs";
+// the plan's tier) is made up: each counted profile has a fixed demo pace (DEMO_RATE, a steady use per day, below what would fill
+// its week), the next 7 days and the past 2 are drawn from the same rates, and the prices are the Billing card's (data/billing.ts:
+// Max $100, Pro $20; a team seat is paid by its organisation and its size is not in Claude Code's record, so the demo's Team
+// profile is listed and not counted, as the app does). A demo state with no weekly reading (cardStates.ts `noReading`) takes a
+// profile out of the sum, as the app's reader does (demo.ts NoReading). No imports of the page's own prefs: the caller says the
+// profiles' order and names (`Who`), so this file runs under node for the tests.
+import { accounts, ageMin, noReadingOf, type AccountId, type NoReading } from "./demo";
+import { BILLING, dayWords, money, monthLine, renewsAt } from "./billing";
 
 // ── What Settings ▸ General ▸ Capacity chooses ───────────────────────────────────────────────────────────────────────
 export type Compared = "ultra" | "max" | "pro";
@@ -62,16 +65,11 @@ export function change(v: number) {
   if (r === 0) return v === 0 ? "±0%" : v > 0 ? "+<1%" : "−<1%";
   return (v > 0 ? "+" : "−") + `${r}%`;
 }
-export const money = (v: number) => (Number.isInteger(v) ? `$${v}` : `$${v.toFixed(2)}`);
 const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const hm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 /** "Sat 09:00": the weekday and the time. */
 export const moment = (d: Date) => `${WD[d.getDay()]} ${hm(d)}`;
 export const weekday = (d: Date) => WD[d.getDay()];
-/** "22 Dec". */
-export const dayWords = (d: Date) => `${d.getDate()} ${MON[d.getMonth()]}`;
 /** How long ago: "just now", "2 min ago", "3 h ago", "2 days ago". */
 export function ago(min: number) {
   const m = Math.max(0, Math.floor(min));
@@ -81,13 +79,10 @@ export function ago(min: number) {
 export const weekOf = (plan: string) => (/^[AEIOUaeiou]/.test(plan) ? "an " : "a ") + plan + " week";
 
 // ── The accounts ─────────────────────────────────────────────────────────────────────────────────────────────────────
-/** What the demo knows of each profile's account beyond the card: the plan's price, and when it renews (days from now). A team
- *  seat is paid by its organisation. */
-const BILLING: Record<AccountId, { price: number | null; renewInDays: number | null; org: boolean }> = {
-  home: { price: 100, renewInDays: 11, org: false },   // Max
-  work: { price: null, renewInDays: null, org: true },   // Team seat
-  side: { price: 20, renewInDays: 4, org: false },   // Pro
-};
+/** The demo's steady use of each counted profile, in points of its own week a day: a fixed pace below what would fill its week
+ *  (home's Max week lasts over 16 days at this rate, side's Pro week 25), so the card reads covered and never over its own
+ *  ceiling. The next 7 days and the past 2 are drawn from these same rates. */
+export const DEMO_RATE: Record<AccountId, number> = { home: 6, work: 0, side: 4 };
 /** A plan's weekly multiple of Pro's week; nil when Claude Code's record doesn't say (a standard Team seat has no usage tier). */
 const planMultiple = (plan: string): number | null => (plan === "Ultra" ? 10 : plan === "Max" ? 5 : plan === "Pro" ? 1 : null);
 
@@ -103,6 +98,8 @@ export type Line = {
   resetsAt: Date | null;
   isFull: boolean;
   counted: boolean;
+  /** Why there is no weekly reading (a demo state, demo.ts NoReading); null: there is one, or the plan ended. */
+  noReading: NoReading | null;
   noPlan: boolean; endedSince: string | null;
   price: number | null; renewAt: Date | null; org: boolean;
   credits: number;
@@ -113,28 +110,32 @@ export type Line = {
 const STALE_AFTER = 30;   // minutes (Capacity.staleAfter)
 const FULL_BELOW = 0.5;   // points of its own week (Capacity.fullBelow)
 
-/** The profiles' lines, in the profiles' order, from the demo's accounts as they are now (a demo state may have changed them). */
-export function lines(now: Date, c: Compared): Line[] {
-  // (the server draws the profiles as built; the page reads the visitor's own order and names)
-  const order = typeof document === "undefined" ? accounts.map((a) => a.id) : loadOrder();
-  const names = typeof document === "undefined" ? Object.fromEntries(accounts.map((a) => [a.id, { name: a.name }])) as Record<AccountId, { name: string }> : loadPrefs();
-  return [...accounts].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((a) => {
-    const noPlan = a.endedSince != null;
+/** The profiles as the page has them: the order they are in (the Dashboard's cards, which a drag changes) and the names. */
+export type Who = { order: AccountId[]; names: Partial<Record<AccountId, string>> };
+
+/** The profiles' lines, in the profiles' order, from the demo's accounts as they are now (a demo state may have changed them).
+ *  `who` is the visitor's own order and names; the profiles as built without it. */
+export function lines(now: Date, c: Compared, who?: Who): Line[] {
+  const order = who?.order ?? accounts.map((a) => a.id);
+  const rank = (id: AccountId) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
+  return [...accounts].sort((a, b) => rank(a.id) - rank(b.id)).map((a) => {
+    const ended = a.endedSince != null;
+    const why = ended ? null : noReadingOf(a.id);
     const mult = planMultiple(a.plan);
     const size = mult == null ? null : mult / multiple(c);
     const bill = BILLING[a.id];
-    const used = noPlan ? null : a.week;
+    // a reading: none while the plan ended or a state says there is none (the record carries no number then)
+    const used = ended || why ? null : a.week;
     const readMin = ageMin(a);
-    const elapsedDays = 7 - a.weekLeftMin / 1440;
-    const rate = used != null && elapsedDays >= 0.25 ? used / elapsedDays : null;
-    const counted = !noPlan && size != null && used != null;
+    const rate = used != null && DEMO_RATE[a.id] > 0 ? DEMO_RATE[a.id] : null;
+    const counted = size != null && used != null;
     return {
-      id: a.id, name: names[a.id].name, plan: a.plan, size, used, readMin, stale: readMin > STALE_AFTER,
-      resetsAt: noPlan ? null : new Date(now.getTime() + a.weekLeftMin * 60000),
-      isFull: used != null && used < FULL_BELOW, counted, noPlan, endedSince: a.endedSince,
-      price: noPlan ? null : bill.price, org: bill.org,
-      renewAt: noPlan || bill.renewInDays == null ? null : new Date(now.getTime() + bill.renewInDays * 86400000),
-      credits: a.creditsOn?.enabled && a.creditsOn.used ? a.creditsOn.used : 0,
+      id: a.id, name: who?.names[a.id]?.trim() || a.name, plan: a.plan, size, used, readMin, stale: readMin > STALE_AFTER,
+      resetsAt: used == null ? null : new Date(now.getTime() + a.weekLeftMin * 60000),
+      isFull: used != null && used < FULL_BELOW, counted, noReading: why, noPlan: ended, endedSince: a.endedSince,
+      price: ended ? null : bill.price, org: bill.org,
+      renewAt: ended ? null : renewsAt(a.id, now),
+      credits: why === "signedOut" || why === "none" || !a.creditsOn?.enabled || !a.creditsOn.used ? 0 : a.creditsOn.used,
       rate,
       left: counted ? (100 - used!) * size! : null,
       capacity: counted ? size! * 100 : null,
@@ -235,18 +236,23 @@ function simplified(pts: Pt[]): Pt[] {
   return out;
 }
 
-/** The last 2 days as they were. The demo has no record of readings, so each counted account's week is its pace over the days
- *  since its week began (and, before that, the week before it at the same pace), every half hour. */
+/** The last 2 days as they were: drawn from the same fixed rates as the next 7 (the demo has no record of readings). Back from now
+ *  an account's capacity rises by its rate until the reset that began its week, where it stood at the end of the week before
+ *  (its full capacity less a week's use at that rate) and rises again, every half hour. */
 function pastSeries(ls: Line[], t0: number, leftNow: number): Pt[] {
-  const cs = ls.filter((l) => l.counted && l.rate != null && l.resetsAt);
+  const cs = ls.filter((l) => l.counted && l.resetsAt);
   if (!cs.length) return [];
   const out: Pt[] = [];
   for (let at = t0 - 2 * DAY; at < t0; at += 30 * 60000) {
     let v = 0;
     for (const l of cs) {
-      const sinceReset = (at - (l.resetsAt!.getTime() - 7 * DAY)) / DAY;   // days since this week began (negative: the week before)
-      const used = Math.min(100, l.rate! * (sinceReset >= 0 ? sinceReset : 7 + sinceReset));
-      v += l.size! * (100 - used);
+      const perDay = (l.rate ?? 0) * l.size!, cap = l.capacity!;
+      const weekStart = l.resetsAt!.getTime() - 7 * DAY;
+      const afterReset = Math.min(cap, l.left! + (perDay * (t0 - weekStart)) / DAY);   // where this week began, at this rate
+      const beforeReset = Math.min(cap - perDay * 7, afterReset);   // where the week before ended: never above what a reset leaves
+      v += at >= weekStart
+        ? Math.min(cap, l.left! + (perDay * (t0 - at)) / DAY)
+        : Math.min(cap, beforeReset + (perDay * (weekStart - at)) / DAY);
     }
     out.push({ at, v });
   }
@@ -270,8 +276,8 @@ export type Card = {
 };
 
 /** The card for the demo's profiles as they are now. `null`: there are no profiles. */
-export function build(now = new Date(), c: Compared = loadCap().compared): Card | null {
-  const ls = lines(now, c);
+export function build(now: Date, c: Compared, who?: Who): Card | null {
+  const ls = lines(now, c, who);
   if (!ls.length) return null;
   const unit = comparedTitle(c);
   const counted = ls.filter((l) => l.counted);
@@ -300,13 +306,9 @@ export function build(now = new Date(), c: Compared = loadCap().compared): Card 
   } else needs.push({ t: "Pace not known yet: it needs about 3 days of readings", k: "muted" });
   if (tl.cover.kind === "covered") needs.push({ t: " · " }, { t: tl.nextBack ? "covered to every reset" : "covered for 7 days", k: "good" });
   else if (tl.cover.kind === "short") needs.push({ t: " · " }, { t: tl.cover.from - now.getTime() <= 60000 ? "nothing left now" : "runs out " + moment(new Date(tl.cover.from)), k: "caution" });
-  const plans = ls.reduce((s, l) => s + (l.price ?? 0), 0), credits = ls.reduce((s, l) => s + l.credits, 0);
-  if (plans > 0 || credits > 0) {
-    let m = MONTH[now.getMonth()];
-    if (plans > 0) m += " " + money(plans) + " plans";
-    if (credits > 0) m += (plans > 0 ? " +" : "") + " " + money(credits) + " credits";
-    needs.push({ t: " · " }, { t: m });
-  }
+  // the month, as Settings ▸ General ▸ Billing says it (data/billing.ts): the plans still paid, and the credits spent
+  const month = monthLine(now, ls.filter((l) => l.price != null).map((l) => l.id), ls.reduce((s, l) => s + l.credits, 0));
+  if (month) needs.push({ t: " · " }, { t: month });
   const notes: Run[][] = [];
   if (missing > 0) notes.push([{ t: `${missing} of ${ls.length} accounts ${missing === 1 ? "isn't" : "aren't"} counted: the list says why.`, k: "muted" }]);
   if (anyStale) notes.push([{ t: `Some numbers are old: the oldest was read ${ago(oldest!)}. They still count.`, k: "caution" }]);
@@ -324,13 +326,21 @@ function row(l: Line, now: Date, unit: string): Row {
   const line: Run[] = [];
   let tag: string | null = null, money_: Run[] = [];
   if (!l.counted) {
-    line.push({ t: l.noPlan ? "No plan on this account" : l.used != null || l.size == null ? "Plan size not known" : "No weekly reading yet", k: "muted" });
-    if (l.noPlan) { tag = "ended"; if (l.endedSince) money_ = [{ t: l.endedSince }]; }
-    else if (l.org) money_ = [{ t: "Paid by your organisation", k: "muted" }];
+    // why not, in the app's order (CapacityCard.row): the size first, then the reading (signed out says so, in the caution colour)
+    if (l.size == null) line.push(l.noReading === "signedOut" ? { t: "Signed out", k: "caution" } : { t: l.noPlan ? "No plan on this account" : "Plan size not known", k: "muted" });
+    else if (l.noPlan) line.push({ t: "No plan on this account", k: "muted" });
+    else if (l.noReading === "signedOut") line.push({ t: "Signed out", k: "caution" });
+    else if (l.noReading === "otherAccount") line.push({ t: "Its numbers were read for another account", k: "muted" });
+    else line.push({ t: "No weekly reading yet", k: "muted" });
+    // an ended plan carries only the "ended" tag (no date: the record no longer shows a plan, Payment.Kind.ended)
+    if (l.noPlan) tag = "ended";
   } else {
     if (l.isFull) line.push({ t: "Full" });
     line.push({ t: (l.isFull ? " · resets " : "Resets ") + moment(l.resetsAt!) });
     if (l.stale) line.push({ t: (line.length ? " · read " : "Read ") + ago(l.readMin), k: "caution" });
+  }
+  // what it pays, counted or not: a seat of an organisation, or the renewal and its price
+  if (!l.noPlan) {
     if (l.org) money_ = [{ t: "Paid by your organisation", k: "muted" }];
     else if (l.renewAt) money_ = [{ t: "Renews " + dayWords(l.renewAt) }, { t: " est.", k: "muted" }, ...(l.price != null ? [{ t: " · " + money(l.price) }] : [])];
   }
