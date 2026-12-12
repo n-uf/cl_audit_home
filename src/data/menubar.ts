@@ -3,7 +3,7 @@
 // 5-hour inside), Ring + number, Number (the fuller limit), Two numbers. Colours: the level colours, System (the menu
 // bar's own colour), Accent (the Mac's accent colour) or the profile's colour. A full limit shows the countdown beside
 // the icon ("1h 42m"), or only turns red; in System it's never red (the countdown shows it).
-import { accounts, standby, offerOrder, clockAgo, oldSpan, updatedLine, type AccountId, type CreditsOn } from "./demo";
+import { accounts, standby, offerOrder, clockAgo, oldSpan, updatedLine, NO_PLAN_WORDS, noPlanMenuLine, type AccountId, type CreditsOn } from "./demo";
 import { STATUS_WORDS } from "./claudeStatus";
 import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
 import { backWords, countdownWords, fableShown, fullLimit, weekResetFor, numlineHTML } from "./panelView";
@@ -17,7 +17,7 @@ const level = (p: number) => (p >= 95 ? "#eb445b" : p >= 80 ? "#ef4444" : p >= 5
 const RED = "#eb445b", ACCENT = "#0a84ff";   // a full limit is crimson (26.11.1: from 95 %)
 
 /** The icon as HTML. `five`/`week` null = no numbers yet; `dark` = the menu bar it sits in. */
-export function glyphHTML(look: MenuBarLook, five: number | null, week: number | null, o: { label?: string; hex?: string; dark: boolean; countdown?: string; old?: string }) {
+export function glyphHTML(look: MenuBarLook, five: number | null, week: number | null, o: { label?: string; hex?: string; dark: boolean; countdown?: string; old?: string; ended?: boolean }) {
   const fg = o.dark ? "#f2f2f2" : "#1d1d1f";
   const track = o.dark ? "rgba(255,255,255,.28)" : "rgba(0,0,0,.2)";
   const full = (five ?? 0) >= 100 || (week ?? 0) >= 100;
@@ -43,7 +43,8 @@ export function glyphHTML(look: MenuBarLook, five: number | null, week: number |
   const two = `<span class="mbg-num" style="color:${col(five)}">${five == null ? "–" : Math.round(five)}</span><span class="mbg-dot" style="color:${fg}">·</span><span class="mbg-num" style="color:${col(week)}">${week == null ? "–" : Math.round(week)}</span>`;
   const cd = full && look.whenFull === "countdown" && o.countdown ? `<span class="mbg-cd" style="color:${sys ? fg : RED}">${o.countdown}</span>` : "";
   // full with the countdown: the number styles show only the countdown; the bars and rings keep their drawing
-  const body = o.old ? "" : cd && (look.style === "number" || look.style === "twoNumbers") ? ""
+  // a plan that ended (NoPlanWords): "SIDE ended", the word after the label in place of the drawing and the countdown
+  const body = o.ended ? `<span class="mbg-ended" style="color:${fg}">${NO_PLAN_WORDS.ended}</span>` : o.old ? "" : cd && (look.style === "number" || look.style === "twoNumbers") ? ""
     : cd && (look.style === "barsNumber" || look.style === "ringNumber") ? (look.style === "barsNumber" ? bars : ring)
     : { bars, barsNumber: bars + num, ring, ringNumber: ring + num, number: num, twoNumbers: two }[look.style];
   const label = look.label && o.label ? `<span class="mbg-lab" style="color:${fg}">${o.label}</span>` : "";
@@ -55,10 +56,10 @@ export function glyphHTML(look: MenuBarLook, five: number | null, week: number |
   const tri = sys
     ? `<svg width="12" height="11" viewBox="0 0 11 10" aria-hidden="true"><path d="M5.5 .9 10.2 9H.8z" fill="none" stroke="${fg}" stroke-width="1" stroke-linejoin="round"/><path d="M5.5 3.7v2.6M5.5 7.4v.1" stroke="${fg}" stroke-width="1.1" stroke-linecap="round"/></svg>`
     : `<svg width="12" height="11" viewBox="0 0 11 10" aria-hidden="true"><path d="M5.5 .6 10.6 9.4H.4z" fill="#ffb24a" stroke="#ffb24a" stroke-width=".8" stroke-linejoin="round"/><path d="M5.5 3.6v2.8M5.5 7.6v.1" stroke="#1c1c1e" stroke-width="1.1" stroke-linecap="round"/></svg>`;
-  const old = o.old ? `<span class="mbg-old" title="Numbers are ${o.old} old" style="color:${sys ? fg : "#ffb24a"}">${tri}${cd ? "" : o.old}</span>` : "";
+  const old = o.old && !o.ended ? `<span class="mbg-old" title="Numbers are ${o.old} old" style="color:${sys ? fg : "#ffb24a"}">${tri}${cd ? "" : o.old}</span>` : "";
   // Claude's status (after 26.12.0, ClaudeStatus): a small dot at the top right of the icon, on its own ring (html.claude-problem)
   const dot = `<i class="sdot sdot-mb" aria-hidden="true"></i>`;
-  return `<span class="mbg${o.old ? " old" : ""}">${label}${body}${old}${cd}${dot}</span>`;
+  return `<span class="mbg${o.old && !o.ended ? " old" : ""}">${label}${body}${old}${o.ended ? "" : cd}${dot}</span>`;
 }
 /** "48m", "3h", "2d": the age beside the warning triangle in the menu bar. */
 export const ageShort = (min: number) => (min < 60 ? `${min}m` : min < 1440 ? `${Math.floor(min / 60)}h` : `${Math.min(99, Math.floor(min / 1440))}d`);
@@ -67,7 +68,7 @@ export const ageShort = (min: number) => (min < 60 ? `${min}m` : min < 1440 ? `$
 export function profileGlyph(id: AccountId, look: MenuBarLook, label: string, hex: string, dark: boolean) {
   const a = accounts.find((x) => x.id === id)!, f = fullLimit(id);
   // (the countdown of the full limit that holds it back: the 5-hour, or the week in the demo's Week full state)
-  return glyphHTML(look, a.five, a.week, { label, hex, dark, countdown: f ? countdownWords(f.left) : undefined, old: a.oldMin != null ? ageShort(a.oldMin) : undefined });
+  return glyphHTML(look, a.five, a.week, { label, hex, dark, countdown: f ? countdownWords(f.left) : undefined, old: a.oldMin != null ? ageShort(a.oldMin) : undefined, ended: a.endedSince != null });
 }
 
 /** The preview lane: from "no numbers yet" to "full", as the app's card shows it. */
@@ -106,7 +107,7 @@ export function fitMenuCredits(root: ParentNode) {
  *  the limits), then the accounts and the actions, as the Dock icon's menu has them. `open`: its Claude window is open;
  *  `win`: the profile has one (Claude window on); `split`: the split by hand (data/split.ts). */
 export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?: boolean; split?: boolean } = {}) {
-  const a0 = accounts.find((x) => x.id === id)!;
+  const a0 = accounts.find((x) => x.id === id)!, ended = a0.endedSince;   // ended: the day its plan ended (NoPlanWords), or null
   // in the split the numbers are Terminal's account's (the sample figures), read through Terminal's sign-in
   const a = o.split ? { ...a0, five: 34, week: 61, fiveLeftMin: 192, weekLeftMin: 3 * 1440, credits: null, creditsOn: null } : a0;
   // a limit's line (MenuBarRow): its name, its bar, its share and when it resets, "in 1h 42m", or "back at 15:28" when full
@@ -122,6 +123,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // demo's split is one the profile doesn't list, so it has no row of its own.
   const accountRows =
     `<div class="mbm-it cur arow"><span class="ck">✓</span><span>${addressRowHTML(a.email)}</span></div>` +
+    (ended != null ? `<div class="mbm-sub">${NO_PLAN_WORDS.underRow}</div>` : "") +
     // (26.11.89, MenuRows' MenuAccountRowView: while addresses are hidden the words after the address, its tag, are a step
     // smaller and quieter: .arow-tag; shown, a native item's title, all one size)
     (o.split ? `<button type="button" class="mbm-it arow lined" data-mbm="signin"><span>${SPLIT_WORDS.terminalKey} to</span><span class="ad">${addressRowHTML(a.email)}</span><span class="arow-tag">…</span></button>` : "") +   // words: SEO (v26.11.88, DockMenuAccounts.swift)
@@ -141,17 +143,19 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   const oldTag = a.oldMin != null ? `<span class="mbm-old">${oldSpan(a.oldMin).toUpperCase()} OLD</span>` : "";   // words: SEO (the app's, MenuBar: the tag beside the name)
   // the header (MenuBarRow.header): the light and name, a full limit's words (crimson), then old numbers' amber tag or, for fresh
   // numbers, when they were read ("Updated 14:02 · 12 min ago"; on a line of its own when it doesn't fit); no status dot: it is on the icon
-  const read = a.oldMin == null ? `<span class="mbm-read">${updatedLine(a)}</span>` : "";
+  // a plan that ended (NoPlanWords): nothing is read, so no "Updated …"; one line in place of the limits, "No plan to read" under the account
+  const read =a.oldMin == null && ended == null ? `<span class="mbm-read">${updatedLine(a)}</span>` : "";
   return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b>${full ? `<span class="hot">${full}</span>` : ""}${oldTag}${read}</div>` +
     // the account in use under the name, with its lamp and its short name (plain text: the menu is built each time it
     // opens, so the short name reads as the setting says then); in the split by hand Terminal's account, " · Terminal",
     // and the amber line, a link to Settings ▸ Accounts, under the numbers (they are that account's)
     (o.split ? `<div class="mbm-acc split"><i></i>${shortText(TERMINAL.email)} · ${SPLIT_WORDS.terminal}</div>`   // words: SEO (v26.11.88)
       : `<div class="mbm-acc"><i></i>${shortText(a.email)}</div>`) +
-    row("5-hour", a.five, a.fiveLeftMin) +
-    row("Week", a.week, a.weekLeftMin) +
-    (fableShown(id) ? row("Fable", a.fable!, a.fableLeftMin) : "") +
-    creditsRowHTML(a) +
+    (ended != null ? `<div class="mbm-sub">${noPlanMenuLine(ended)}</div>` :
+      row("5-hour", a.five, a.fiveLeftMin) +
+      row("Week", a.week, a.weekLeftMin) +
+      (fableShown(id) ? row("Fable", a.fable!, a.fableLeftMin) : "") +
+      creditsRowHTML(a)) +
     // right under the bars: old numbers' amber line, then Claude's status (after 26.12.0: a lamp, the words, an arrow; html.claude-problem),
     // then, while credits are being spent (a limit is full), the Credits line (Credits.line)
     (a.oldMin != null ? numlineHTML(id).replace('class="numline"', 'class="numline mbm-numline"') : "") +
