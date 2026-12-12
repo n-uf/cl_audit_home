@@ -8,8 +8,13 @@ import Experimental from "../components/Experimental.astro";
 import { accounts } from "../data/demo";
 import { repo, site, version, released, releasedText, changelog, download, requires, checkedWith, stage } from "../data/site";
 import { cardLimitsHTML } from "../data/panelView";
+import { build as buildCapacity } from "../data/capacity";
+import { launcherHTML } from "../data/capacityParts";
 import { getPosts, pathOf } from "../data/content";
 import { orgNode, orgRef } from "../data/schema";
+
+// the launcher's Capacity block as built: compared with Ultra, drawn again in the page with the visitor's own choices
+const capacity = buildCapacity(new Date(), "ultra");
 
 // "Guides" near the end: three articles, the most searched topics first (then the newest)
 const featured = ["claude-usage-limits", "check-claude-usage-mac", "best-claude-usage-trackers-mac"];
@@ -201,6 +206,9 @@ const jsonLd = [orgNode, {
         <h4>1 · Multiple Claude accounts</h4>
         <h2 class="h3">Several Claude accounts, side by side</h2>
         <div class="mini-palette">
+          <!-- Capacity on top of the launcher (after 26.12.0): the block above the palette's rows, drawn as built (compared with Ultra) and again by the
+               script below from Settings ▸ General ▸ Capacity ▸ In the launcher and the profiles as the visitor has them -->
+          <div data-cap-launcher-host set:html={capacity ? launcherHTML(capacity, new Date()) : ""} hidden={!capacity}></div>
           {accounts.map((a, i) => <Row id={a.id} icon={a.icon} name={a.name} color={a.color} five={a.five} week={a.week} key={`⌘${i + 1}`} sel={i === 0} open={i < 2} />)}
           <div class="foot">click or ↩ Claude window · ⌘↩ Terminal</div>
         </div>
@@ -303,7 +311,7 @@ const jsonLd = [orgNode, {
           <div><b>Usage credits</b><span>While a profile spends them, its menu bar menu also says “Using usage credits · $4.20 spent”. Alerts come at 50% and 80% of the cap, at the cap, and when they run out.</span></div>
           <div><b>CSV and cost</b><span>The usage history saves as a CSV file. Its totals add what the same tokens would cost at API list prices. Not your bill.</span></div>
           <div><b>Billing</b><span>Settings ▸ General ▸ Billing lists each paid Claude account once: the day it renews, what it costs a month, and Active or Cancelled. It adds up the month, e.g. “December $120 plans + $4.20 extra credits”. A team seat reads “paid by the organisation”. cl_audit can't see a cancellation, so you set Cancelled yourself.</span></div>
-          <div><b>Capacity</b><span>A card on top of the Dashboard adds up what is left across all your accounts as a share of one week of one plan, Ultra unless you pick another. A timeline shows what each weekly reset brings back and whether your pace gets you to it. Settings ▸ General ▸ Capacity moves the card or turns it off.</span></div>
+          <div><b>Capacity</b><span>A card on top of the Dashboard adds up what is left across all your accounts as a share of one week of one plan, Ultra unless you pick another. A timeline shows what each weekly reset brings back and whether your pace gets you to it. The launcher, a widget and the menu bar show it too. Settings ▸ General ▸ Capacity moves each one or turns it off.</span></div>
         </div>
         <a class="more" href="/dashboard/">The demo dashboard ›</a>
       </div>
@@ -498,6 +506,28 @@ cd cl_audit && ./build.sh</code></pre>
     show(0);
   }
   document.addEventListener("astro:page-load", setupRel);
+</script>
+
+<script>
+  // Capacity on top of the launcher: the block follows Settings ▸ General ▸ Capacity (Compare with, In the launcher), the profiles' order and
+  // names, and the minutes; its timeline is drawn at the width it has.
+  import { capNow, fitCapCharts } from "../data/capacityFit";
+  import { launcherHTML } from "../data/capacityParts";
+  let drawn = "";
+  function setupLauncherBlock() {
+    const host = document.querySelector<HTMLElement>("[data-cap-launcher-host]");
+    if (!host) return;
+    const { card, cap } = capNow(), now = new Date();
+    host.hidden = !card || !cap.launcher;
+    if (host.hidden) { drawn = ""; host.innerHTML = ""; return; }
+    const html = launcherHTML(card!, now);
+    if (html !== drawn || !host.firstElementChild) { drawn = html; host.innerHTML = html; }
+    host.querySelectorAll<HTMLElement>("[data-cap-fit]").forEach((e) => delete e.dataset.w);
+    fitCapCharts(host, card);
+  }
+  document.addEventListener("astro:page-load", setupLauncherBlock);
+  document.addEventListener("cl:figures", setupLauncherBlock);
+  window.addEventListener("resize", () => { const h = document.querySelector<HTMLElement>("[data-cap-launcher-host]"); if (h && !h.hidden) { const { card } = capNow(); fitCapCharts(h, card); } });
 </script>
 
 <style>

@@ -33,6 +33,8 @@ const jsonLd = [
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
   import { loadCap, saveCap, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
+  import { capNow, fitCapCharts } from "../data/capacityFit";
+  import { barItemHTML, widgetCapHTML, type WidgetSize } from "../data/capacityParts";
   import { MONTH, dayWords, renewsAt } from "../data/billing";
   import { STATUS_WORDS, saveShowStatus } from "../data/claudeStatus";
   import { limitsHTML, whenWords, type Design, type TimeGone } from "../data/panelView";
@@ -127,9 +129,15 @@ const jsonLd = [
       general = false; acc = "work"; page = "switch"; show(); swi.open(email, finish);
     };
     // "Profile settings…" on a dashboard card lands here with that profile selected
+    // (the Capacity item's "Capacity settings" lands on General, at the Capacity card)
+    let toCapacity = false;
     try {
       const want = sessionStorage.getItem("cl_audit.settingsProfile");
-      if (want) { sessionStorage.removeItem("cl_audit.settingsProfile"); if (accounts.some((x) => x.id === want)) acc = want as AccountId; }
+      if (want) {
+        sessionStorage.removeItem("cl_audit.settingsProfile");
+        if (accounts.some((x) => x.id === want)) acc = want as AccountId;
+        else if (want === "general") { general = true; toCapacity = true; }
+      }
     } catch {}
     // links into the move (26.11.10): #move-to-another-mac opens Export ▸ Move to another Mac, #import-a-move the
     // import of a move on the new Mac; both from home, the profile the new Mac's first run sets up
@@ -493,7 +501,25 @@ const jsonLd = [
       $<HTMLElement>("[data-cap-level]")!.hidden = c.menuBar === "off";
       setSwitch($("[data-cap-launcher]"), c.launcher); $("[data-cap-launcher-t]")!.textContent = c.launcher ? "shown" : "hidden";
       $("[data-cap-sizes]")!.textContent = planSizesLine(c.compared);
+      showCapForms();
     };
+    // The Capacity widget (three sizes, on the Widget card's look) and the menu bar item as drawn, from the same card the Dashboard draws
+    // (data/capacityFit.ts capNow): they follow Compare with, Menu bar item and its level, the profiles' names and order, and the demo's figures
+    const showCapForms = () => {
+      const { card, cap } = capNow(), now = new Date();
+      const box = $("[data-cap-widgets]"), prev = $("[data-cap-mbprev]");
+      if (box && card) {
+        const plate = loadWidget().plate;
+        box.innerHTML = (["large", "medium", "small"] as WidgetSize[]).map((s) => `<figure><figcaption>${s[0].toUpperCase() + s.slice(1)}</figcaption>${widgetCapHTML(card, s, plate, now)}</figure>`).join("");
+        fitCapCharts(box, card);
+      }
+      if (prev && card) {
+        const item = barItemHTML(card, cap, now, { as: "preview" });
+        prev.innerHTML = item || `<span class="cap-none">${cap.menuBar === "off" ? "Off: no item in the menu bar." : "Only when little is left: not shown now."}</span>`;
+      }
+    };
+    // a Capacity choice changed: this page shows it, and the real item in the menu bar and the lines in the profiles' menus follow (Desktop.astro)
+    const capChanged = () => { showCapacity(); document.dispatchEvent(new Event("cl:capacity")); };
     // General ▸ Billing: renewal days counted from today (the dashboard's Capacity card counts them the same: data/billing.ts)
     const showBilling = () => {
       const now = new Date();
@@ -766,8 +792,8 @@ const jsonLd = [
         verb.classList.toggle("bill-ends", cancelled);
         return;
       }
-      // General ▸ Capacity ▸ In the launcher (kept for the launcher block, which is not in the app's build yet)
-      if ((b = pick("[data-cap-launcher]"))) { saveCap({ launcher: !b.classList.contains("on") }); showCapacity(); return; }
+      // General ▸ Capacity ▸ In the launcher: the block on top of the home page's launcher
+      if ((b = pick("[data-cap-launcher]"))) { saveCap({ launcher: !b.classList.contains("on") }); capChanged(); return; }
       if (pick("[data-remove]")) { $("[data-dialog]")!.hidden = false; return; }
       if (pick("[data-uninstall]")) { $("[data-udialog]")!.hidden = false; return; }
       // Claude Code ▸ Accounts (26.11.18). The account in use: its address is a pop-up with ✓ it, Sign in… and Renew
@@ -950,14 +976,15 @@ const jsonLd = [
       const t = e.target as HTMLSelectElement | HTMLInputElement;
       // Import's File: an ordinary export, or a move from another Mac (its own page, profiles first)
       if (t.matches("[data-sess-file]")) { mv = "plan"; openPage(t.value); return; }
-      // General ▸ Capacity: kept at once; Plan sizes follow Compare with (the app's Capacity.planSizesLine); the Dashboard card reads them
-      if (t.matches("[data-cap-compare]")) { saveCap({ compared: t.value as Compared }); showCapacity(); return; }
+      // General ▸ Capacity: kept at once; Plan sizes follow Compare with (the app's Capacity.planSizesLine); the Dashboard card, the widget, the
+      // item in the menu bar and the launcher's block read them
+      if (t.matches("[data-cap-compare]")) { saveCap({ compared: t.value as Compared }); capChanged(); return; }
       if (t.matches("[data-cap-place]")) { saveCap({ place: t.value as Place }); return; }
-      if (t.matches("[data-cap-menubar]")) { saveCap({ menuBar: t.value as MenuBarItem }); showCapacity(); return; }
+      if (t.matches("[data-cap-menubar]")) { saveCap({ menuBar: t.value as MenuBarItem }); capChanged(); return; }
       if (t.matches("[data-cap-below]")) {   // a number from 1 to 999 (the app says "A number from 1 to 999" for any other and keeps the old)
         const n = Number(t.value);
         if (Number.isInteger(n) && n >= 1 && n <= 999) saveCap({ below: n });
-        showCapacity(); return;
+        capChanged(); return;
       }
       const f = t.dataset.field as keyof Prefs | undefined;
       if (f && t.tagName === "SELECT") {
@@ -1074,6 +1101,14 @@ const jsonLd = [
     // this page is the one shown
     const onSplit = () => { if (!root.isConnected) { document.removeEventListener("cl:split", onSplit); return; } if (!general && !page) show(); };
     document.addEventListener("cl:split", onSplit);
+    // "Capacity settings" in the Capacity item's menu: General, with the Capacity card in view (from another page, or while this one is shown)
+    const showCapacityCard = () => document.querySelector('[data-gcard="capacity"]')?.scrollIntoView({ block: "start" });
+    (window as any).clOpenGeneral = () => {
+      if (!root.isConnected) return false;
+      general = true; page = ""; show(); showCapacityCard();
+      return true;
+    };
+    if (toCapacity) showCapacityCard();
     // the split's amber line (the card, the menu bar, the Dock panel) leads here, to Accounts
     if (location.hash === "#accounts") document.getElementById("accounts")?.scrollIntoView({ block: "start" });
     // A profile's "Profile settings…" or amber line while this page is already shown (a same-page link, which the router
