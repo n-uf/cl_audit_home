@@ -12,7 +12,7 @@
 // profile out of the sum, as the app's reader does (demo.ts NoReading). No imports of the page's own prefs: the caller says the
 // profiles' order and names (`Who`), so this file runs under node for the tests.
 import { accounts, ageMin, noReadingOf, type AccountId, type NoReading } from "./demo";
-import { BILLING, dayWords, money, monthLine, renewsAt } from "./billing";
+import { BILLING, dayWords, money, monthLine, plansOf, renewsAt } from "./billing";
 
 // ── What Settings ▸ General ▸ Capacity chooses ───────────────────────────────────────────────────────────────────────
 export type Compared = "ultra" | "max" | "pro";
@@ -273,24 +273,87 @@ export type Card = {
   rows: Row[]; rowsHint: string; caption: string; unit: string;
   panel: { total: string | null; next: string | null; second: string | null; caution: boolean; spoken: string };
   spoken: string;
+  /** The numbers every form of the card is made from (the launcher's block, the widget, the menu bar item): worked out once, here. */
+  facts: Facts;
 };
+
+// ── The numbers behind every form ────────────────────────────────────────────────────────────────────────────────────
+/** What the card, the launcher's block, the widget and the menu bar item all say, worked out once from the profiles' lines (the
+ *  app works them out once per moment too: Capacity.Model). The forms only choose and word what is here; none adds a number up. */
+export type Facts = {
+  now: number; unit: string;
+  counted: number; accounts: number; full: number; missing: number;
+  /** What is left now, and what there'd be with every counted account full, in percent of the compared plan's week. */
+  left: number; ceil: number;
+  stale: boolean; oldest: number | null;
+  pace: Pace | null; timeline: Timeline;
+  /** The resets in the next 7 days that bring something back (a full account's brings nothing), in time order. */
+  resets: Event[];
+  /** One cell for each counted account's week: what is left of its own, and whether its plan is the compared one (wide). */
+  cells: { level: number; wide: boolean }[];
+  /** The accounts the total leaves out, with why (the card's list says the same). */
+  notCounted: { name: string; reason: string }[];
+  /** This month: the plans still paid and the credits spent (the card's and Billing's December). */
+  spend: { plans: number; credits: number; total: number };
+  /** The payments still to come (not only the next 7 days'), in time order. Each is an estimate in the demo, as Billing says. */
+  renewals: { at: number; name: string; price: number | null }[];
+};
+
+export function facts(ls: Line[], now: Date, c: Compared): Facts {
+  const unit = comparedTitle(c);
+  const counted = ls.filter((l) => l.counted);
+  const pc = pace(ls), tl = timeline(ls, pc, now);
+  const plans = plansOf(ls.filter((l) => l.price != null).map((l) => l.id)), credits = ls.reduce((s, l) => s + l.credits, 0);
+  return {
+    now: now.getTime(), unit,
+    counted: counted.length, accounts: ls.length, full: counted.filter((l) => l.isFull).length, missing: ls.length - counted.length,
+    left: counted.reduce((s, l) => s + l.left!, 0), ceil: counted.reduce((s, l) => s + l.capacity!, 0),
+    stale: counted.some((l) => l.stale), oldest: counted.length ? Math.max(...counted.map((l) => l.readMin)) : null,
+    pace: pc, timeline: tl,
+    resets: tl.events.filter((e) => e.kind === "reset" && e.change > 0),
+    cells: counted.map((l) => ({ level: (100 - l.used!) / 100, wide: l.size! >= 1 })),
+    notCounted: ls.filter((l) => !l.counted).map((l) => ({ name: l.name, reason: row(l, now, unit).line.map((r) => r.t).join("") })),
+    spend: { plans, credits, total: plans + credits },
+    renewals: ls.filter((l) => l.renewAt && l.renewAt.getTime() > now.getTime()).map((l) => ({ at: l.renewAt!.getTime(), name: l.name, price: l.price })).sort((a, b) => a.at - b.at),
+  };
+}
+
+/** "3 of 5 full", "all 2 full", "1 account · full", then "· 1 not counted" (CapacityWidgetFrame.fullWords). */
+export function fullWords(f: Facts) {
+  const allFull = f.counted > 0 && f.full === f.counted;
+  const s = f.counted === 1 ? "1 account" + (allFull ? " · full" : "") : allFull ? `all ${f.counted} full` : `${f.full} of ${f.counted} full`;
+  return s + (f.missing > 0 ? ` · ${f.missing} not counted` : "");
+}
+
+/** What you use a week and whether it covers it, as the card says it (CapacityCardBuilder), without the month: the launcher's block and the
+ *  widget say the same with `short`: "covered" for the card's "covered to every reset". */
+export function needsRuns(f: Facts, o: { from?: boolean; short?: boolean } = {}): Run[] {
+  const pc = f.pace, cover = f.timeline.cover, out: Run[] = [];
+  if (pc) {
+    out.push({ t: "You use " }, { t: percent(pc.perWeek), k: "strong" }, { t: " a week" });
+    if (o.from !== false && pc.accounts < pc.of) out.push({ t: ` (from ${pc.accounts} of ${pc.of} accounts)`, k: "muted" });
+  } else out.push({ t: "Pace not known yet" + (o.short ? "" : ": it needs about 3 days of readings"), k: "muted" });
+  if (cover.kind === "covered") out.push({ t: " · " }, { t: o.short ? "covered" : f.timeline.nextBack ? "covered to every reset" : "covered for 7 days", k: "good" });
+  else if (cover.kind === "short") out.push({ t: " · " }, { t: cover.from - f.now <= 60000 ? "nothing left now" : "runs out " + moment(new Date(cover.from)), k: "caution" });
+  return out;
+}
 
 /** The card for the demo's profiles as they are now. `null`: there are no profiles. */
 export function build(now: Date, c: Compared, who?: Who): Card | null {
   const ls = lines(now, c, who);
   if (!ls.length) return null;
-  const unit = comparedTitle(c);
+  const f = facts(ls, now, c);
+  const unit = f.unit;
   const counted = ls.filter((l) => l.counted);
-  const left = counted.reduce((s, l) => s + l.left!, 0), ceil = counted.reduce((s, l) => s + l.capacity!, 0);
-  const full = counted.filter((l) => l.isFull).length, missing = ls.length - counted.length;
-  const anyStale = counted.some((l) => l.stale);
-  const oldest = counted.length ? Math.max(...counted.map((l) => l.readMin)) : null;
+  const left = f.left, ceil = f.ceil, full = f.full, missing = f.missing;
+  const anyStale = f.stale;
+  const oldest = f.oldest;
   const accountsWords = ls.length === 1 ? "1 account" : `${ls.length} accounts`;
   const readNote = oldest == null ? "no reading yet" : (anyStale ? "oldest read " : "read ") + ago(oldest);
   const caption = `Each bar is the account's own week; the number beside it is what it adds, against ${unit}. A full week of each plan: ${planSizesLine(c)}.`;
   const hint = `what each adds, against ${unit}`;
   const rows = ls.map((l) => row(l, now, unit));
-  const hardly = { note: accountsWords, rows, rowsHint: hint, caption, unit };
+  const hardly = { note: accountsWords, rows, rowsHint: hint, caption, unit, facts: f };
   if (!counted.length) {
     return { ...hardly, note: `${accountsWords} · ${readNote}`, total: null, totalWords: [], chart: null, needs: [], notes: [], panel: { total: null, next: null, second: null, caution: false, spoken: "Capacity: nothing to add up." }, spoken: "Nothing to add up yet." };
   }
@@ -298,14 +361,8 @@ export function build(now: Date, c: Compared, who?: Who): Card | null {
   const words = [`of ${weekOf(unit)} left` + (counted.length === 1 ? " · 1 account" + (allFull ? " · full" : "") : allFull ? ` · all ${counted.length} full` : ` · ${full} of ${counted.length} full`) + (missing > 0 ? ` · ${missing} not counted` : "")];
   words.push(allFull ? (missing > 0 ? `nothing used in the counted ${counted.length === 1 ? "account" : "accounts"}` : "nothing used yet this week") : `of ${percent(ceil)} when ${counted.length === 1 ? "it is" : "all are"} full`);
 
-  const pc = pace(ls), tl = timeline(ls, pc, now);
-  const needs: Run[] = [];
-  if (pc) {
-    needs.push({ t: "You use " }, { t: percent(pc.perWeek), k: "strong" }, { t: " a week" });
-    if (pc.accounts < pc.of) needs.push({ t: ` (from ${pc.accounts} of ${pc.of} accounts)`, k: "muted" });
-  } else needs.push({ t: "Pace not known yet: it needs about 3 days of readings", k: "muted" });
-  if (tl.cover.kind === "covered") needs.push({ t: " · " }, { t: tl.nextBack ? "covered to every reset" : "covered for 7 days", k: "good" });
-  else if (tl.cover.kind === "short") needs.push({ t: " · " }, { t: tl.cover.from - now.getTime() <= 60000 ? "nothing left now" : "runs out " + moment(new Date(tl.cover.from)), k: "caution" });
+  const tl = f.timeline;
+  const needs = needsRuns(f);
   // the month, as Settings ▸ General ▸ Billing says it (data/billing.ts): the plans still paid, and the credits spent
   const month = monthLine(now, ls.filter((l) => l.price != null).map((l) => l.id), ls.reduce((s, l) => s + l.credits, 0));
   if (month) needs.push({ t: " · " }, { t: month });
