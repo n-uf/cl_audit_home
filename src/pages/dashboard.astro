@@ -99,6 +99,8 @@ const jsonLd = [
     const cx = document.createElement("canvas").getContext("2d")!, fam = getComputedStyle(document.body).fontFamily;
     return (measure = (s, bold) => { cx.font = `${bold ? 600 : 400} 10px ${fam}`; return cx.measureText(s).width; });
   };
+  /** The profiles' order (the cards', a drag changes it) and names, as the visitor has them. */
+  const capWho = () => ({ order: loadOrder(), names: Object.fromEntries(Object.entries(loadPrefs()).map(([id, p]) => [id, p.name])) as Partial<Record<AccountId, string>> });
   const host = (n: string) => document.querySelector<HTMLElement>(`[data-cap-host="${n}"]`);
   function fitCharts() {
     if (!capCard?.chart) return;
@@ -113,10 +115,10 @@ const jsonLd = [
     const dash = document.getElementById("dash");
     if (!dash) return;
     const prefs = loadCap();
-    capCard = buildCapacity(new Date(), prefs.compared);
+    capCard = buildCapacity(new Date(), prefs.compared, capWho());
     for (const n of ["top", "above", "strip"]) { const h = host(n); if (h) { h.hidden = true; h.innerHTML = ""; } }
     dash.querySelectorAll(".dash-cards > .cap-short").forEach((e) => e.remove());
-    closeCapacity();
+    closeCapacity(false);   // (what opened it is drawn again: no focus to give back)
     if (!capCard || prefs.place === "off") return;
     if (prefs.place === "firstCard") dash.querySelector(".dash-cards")?.insertAdjacentHTML("afterbegin", shortHTML(capCard));
     else {
@@ -125,17 +127,35 @@ const jsonLd = [
     }
     fitCharts();
   }
+  // the pop-up is a dialog: focus goes in when it opens, Tab stays inside it, and closing gives the focus back to what opened it
+  let capOpener: HTMLElement | null = null;
+  const veilEl = () => document.querySelector<HTMLElement>("[data-cap-veil]");
+  const focusables = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((e) => !e.hasAttribute("disabled") && e.offsetParent !== null);
   function openCapacity() {
-    const veil = document.querySelector<HTMLElement>("[data-cap-veil]");
+    const veil = veilEl();
     if (!veil || !capCard) return;
+    capOpener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     veil.innerHTML = fullHTML(capCard, true); veil.hidden = false;
     fitCharts();
     veil.querySelector<HTMLElement>("[data-cap-close]")?.focus();
   }
-  function closeCapacity() {
-    const veil = document.querySelector<HTMLElement>("[data-cap-veil]");
+  /** `restore`: give the focus back to the key that opened it (not when the card is drawn again under it). */
+  function closeCapacity(restore = true) {
+    const veil = veilEl();
     if (!veil || veil.hidden) return;
     veil.hidden = true; veil.innerHTML = "";
+    const back = capOpener; capOpener = null;
+    if (restore && back?.isConnected) back.focus();
+  }
+  function trapFocus(e: KeyboardEvent) {
+    const veil = veilEl();
+    if (e.key !== "Tab" || !veil || veil.hidden) return;
+    const list = focusables(veil);
+    if (!list.length) { e.preventDefault(); return; }
+    const first = list[0], last = list[list.length - 1], at = document.activeElement;
+    if (!veil.contains(at)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
   }
   let capWired = false;
   function wireCapacity() {
@@ -147,7 +167,12 @@ const jsonLd = [
       if (t.closest("[data-cap-open]")) openCapacity();   // (the top panel is in the header, outside the dashboard's own box)
       else if (t.closest("[data-cap-close]") || t.matches("[data-cap-veil]")) closeCapacity();
     });
+    document.addEventListener("focusin", (e) => {   // (focus that gets out of the dialog, by a click on the page behind or a script, comes back)
+      const veil = veilEl();
+      if (veil && !veil.hidden && !veil.contains(e.target as Node)) veil.querySelector<HTMLElement>("[data-cap-close]")?.focus();
+    });
     document.addEventListener("keydown", (e) => {
+      trapFocus(e);
       if (e.key === "Escape") closeCapacity();
       const t = e.target as HTMLElement;
       if ((e.key === "Enter" || e.key === " ") && t.matches?.(".cap-short[data-cap-open]")) { e.preventDefault(); openCapacity(); }
@@ -346,6 +371,7 @@ const jsonLd = [
       const order = [...strip.querySelectorAll<HTMLElement>("[data-chip]")].map((c) => c.dataset.chip!) as AccountId[];
       if (order.join() === loadOrder().join()) return;
       saveOrder(order); applyPrefs(loadPrefs()); render(dash, hidden);
+      placeCapacity();   // (the Capacity card lists the accounts in the cards' order)
       const d = dash.querySelector<HTMLElement>("[data-updated]");
       if (d) { d.innerHTML = '<span class="g">Saved</span> <em>· order</em>'; setTimeout(() => (d.innerHTML = "Updated <em>· just now</em>"), 2500); }
     });
@@ -377,6 +403,7 @@ const jsonLd = [
       const order = [...grid.querySelectorAll<HTMLElement>(":scope > [data-account]")].map((c) => c.dataset.account!) as AccountId[];
       if (order.join() === loadOrder().join()) return;
       saveOrder(order); applyPrefs(loadPrefs()); render(dash, hidden);
+      placeCapacity();   // (the Capacity card lists the accounts in the cards' order)
       const d = dash.querySelector<HTMLElement>("[data-updated]");
       if (d) { d.innerHTML = '<span class="g">Saved</span> <em>· order</em>'; setTimeout(() => (d.innerHTML = "Updated <em>· just now</em>"), 2500); }
     });
