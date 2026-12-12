@@ -32,6 +32,7 @@ const jsonLd = [
   import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, dockRunsChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
+  import { loadCap, saveCap, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
   import { STATUS_WORDS, saveShowStatus } from "../data/claudeStatus";
   import { limitsHTML, whenWords, type Design, type TimeGone } from "../data/panelView";
   import { showWhatNow } from "../data/whatNow";
@@ -481,6 +482,17 @@ const jsonLd = [
       });
     };
     // General ▸ Widget: the chosen design and look, with the medium widget as the preview
+    // General ▸ Capacity: the choices as kept (data/capacity.ts; the Dashboard demo reads them), the level field goes with the menu bar item off
+    const showCapacity = () => {
+      const c = loadCap();
+      $<HTMLSelectElement>("[data-cap-compare]")!.value = c.compared;
+      $<HTMLSelectElement>("[data-cap-place]")!.value = c.place;
+      $<HTMLSelectElement>("[data-cap-menubar]")!.value = c.menuBar;
+      $<HTMLInputElement>("[data-cap-below]")!.value = String(c.below);
+      $<HTMLElement>("[data-cap-level]")!.hidden = c.menuBar === "off";
+      setSwitch($("[data-cap-launcher]"), c.launcher); $("[data-cap-launcher-t]")!.textContent = c.launcher ? "shown" : "hidden";
+      $("[data-cap-sizes]")!.textContent = planSizesLine(c.compared);
+    };
     const showWidget = () => {
       const w = loadWidget();
       $$<HTMLElement>("[data-widget-design]").forEach((b) => b.classList.toggle("on", b.dataset.widgetDesign === w.design));
@@ -564,7 +576,7 @@ const jsonLd = [
         $("[data-card-tg-row]")!.hidden = !(cs === "pace" || cs === "segments");
         $$<HTMLElement>("[data-card-tg]").forEach((b) => b.classList.toggle("on", b.dataset.cardTg === ctg));
         $("[data-card-prev]")!.innerHTML = limitsHTML("sample", cs, false, false, { tg: ctg });
-        showAppIcon(); placeGeneral(); showGeneralState(); showWidget();
+        showAppIcon(); placeGeneral(); showGeneralState(); showWidget(); showCapacity();
         return;
       }
       const a = accounts.find((x) => x.id === acc)!;
@@ -744,6 +756,8 @@ const jsonLd = [
         verb.classList.toggle("bill-ends", cancelled);
         return;
       }
+      // General ▸ Capacity ▸ In the launcher (kept for the launcher block, which is not in the app's build yet)
+      if ((b = pick("[data-cap-launcher]"))) { saveCap({ launcher: !b.classList.contains("on") }); showCapacity(); return; }
       if (pick("[data-remove]")) { $("[data-dialog]")!.hidden = false; return; }
       if (pick("[data-uninstall]")) { $("[data-udialog]")!.hidden = false; return; }
       // Claude Code ▸ Accounts (26.11.18). The account in use: its address is a pop-up with ✓ it, Sign in… and Renew
@@ -926,6 +940,15 @@ const jsonLd = [
       const t = e.target as HTMLSelectElement | HTMLInputElement;
       // Import's File: an ordinary export, or a move from another Mac (its own page, profiles first)
       if (t.matches("[data-sess-file]")) { mv = "plan"; openPage(t.value); return; }
+      // General ▸ Capacity: kept at once; Plan sizes follow Compare with (the app's Capacity.planSizesLine); the Dashboard card reads them
+      if (t.matches("[data-cap-compare]")) { saveCap({ compared: t.value as Compared }); showCapacity(); return; }
+      if (t.matches("[data-cap-place]")) { saveCap({ place: t.value as Place }); return; }
+      if (t.matches("[data-cap-menubar]")) { saveCap({ menuBar: t.value as MenuBarItem }); showCapacity(); return; }
+      if (t.matches("[data-cap-below]")) {   // a number from 1 to 999 (the app says "A number from 1 to 999" for any other and keeps the old)
+        const n = Number(t.value);
+        if (Number.isInteger(n) && n >= 1 && n <= 999) saveCap({ below: n });
+        showCapacity(); return;
+      }
       const f = t.dataset.field as keyof Prefs | undefined;
       if (f && t.tagName === "SELECT") {
         (p() as any)[f] = t.value; commit(); show();

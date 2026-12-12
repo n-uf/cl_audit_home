@@ -9,12 +9,13 @@
 // under a row. A part that's off folds its card to its switch row.
 //   Profile, Claude Code, Claude window, Alerts | Dock icon | Menu bar (in two columns Menu bar goes under the first).
 //   General: cl_audit (Usage in the background, Privacy, Backups, Billing, About) · How usage looks (Face, Dashboard cards,
-//            Widget) · The Dock (App icon, Dock), each column with its subject printed at the top.
+//            Widget, Capacity) · The Dock (App icon, Dock), each column with its subject printed at the top.
 // Three columns from 1180 px; two from 800 (the third column goes under the first; settings.astro moves it); one below.
 // Profile tiles can be dragged along the strip to change the profiles' order (settings.astro).
 import { accounts } from "../data/demo";
 import { colors, tileColors, styles, iconSrc, laneSrc, refreshChoices, dockRunsChoices, menuBarFamilies, appIconStyles, appIconSrc, appIconDefault } from "../data/prefs";
 import { limitsHTML, designs } from "../data/panelView";
+import { COMPARED, PLACES, MENU_BAR } from "../data/capacity";
 import { STATUS_WORDS } from "../data/claudeStatus";
 // words: SEO (the app's, SettingNotes: the Time gone row's ⓘ)
 const TIME_GONE_INFO = "How much of a limit's window has gone, as the look draws it: Mark is a white tick across the usage bar, Bar a thin bar above it.";
@@ -353,6 +354,17 @@ Renew sign-in (in the account in use's pop-up): Claude Code's sign-in uses a sho
           <span class="switch small-switch" role="group" aria-label="Time gone on the widget"><button type="button" data-widget-tg="mark">Mark</button><button type="button" data-widget-tg="bar" class="on">Bar</button></span></div>
         <div class="srow stacked"><span>Look <i class="idot" title="System: the Mac's own widget background, light or dark, tinted like the other widgets. Std, Black and Silver: cl_audit's faces, as in this window.">i</i></span>
           <span class="switch small-switch" role="group" aria-label="Look">{widgetPlates.map(([k, n]) => <button type="button" data-widget-plate={k}>{n}</button>)}</span></div>
+      </div>
+      <!-- Capacity (after 26.12.0, audit_ui CapacitySettingsCard.swift: the app's words): the display choices of the Capacity card.
+           Compare with and On the Dashboard work on the Dashboard demo (data/capacity.ts keeps them); the menu bar item and the
+           launcher block are not in the app's build yet (its README says so), so those two rows only keep their value here. -->
+      <div class="card" data-gcard="capacity"><h4>Capacity <i class="idot" title="Capacity across accounts: how much is left now across every account, what comes back at each weekly reset, and whether that covers what you use. These are the display choices; what you pay is in Billing.">i</i></h4>
+        <div class="srow vcol"><span>Compare with <i class="idot" title="100% is one full week of this plan. A full week of a smaller plan adds its share of it.">i</i></span><select class="menu" data-cap-compare aria-label="Compare with">{COMPARED.map(([k, n]) => <option value={k}>{n}</option>)}</select></div>
+        <div class="srow vcol"><span>On the Dashboard <i class="idot" title="Where the capacity card sits: top of the Dashboard, first card, above usage history, in the top panel, or off.">i</i></span><select class="menu" data-cap-place aria-label="On the Dashboard">{PLACES.map(([k, n]) => <option value={k}>{n}</option>)}</select></div>
+        <div class="srow vcol"><span>Menu bar item <i class="idot" title="The total and the next reset, in the menu bar: always, only when little is left, or off. It lights up below the level you set.">i</i></span><span class="cap-mb"><select class="menu" data-cap-menubar aria-label="Menu bar item">{MENU_BAR.map(([k, n]) => <option value={k}>{n}</option>)}</select><span class="bill-usd" data-cap-level title="The item lights up below this much of the compared plan's week"><input class="field bill-in bill-p" value="30" inputmode="numeric" maxlength="3" data-cap-below aria-label="Menu bar item: lights up below this level, in percent" />%</span></span></div>
+        <div class="srow"><span>In the launcher <i class="idot" title="The capacity block on top of the launcher, above the search field.">i</i></span><span class="ctl-pair"><button type="button" class="mswitch on" role="switch" aria-checked="true" data-cap-launcher aria-label="In the launcher"></button><span class="sw-t" data-cap-launcher-t>shown</span></span></div>
+        <div class="srow stacked"><span>Plan sizes <i class="idot" title="From each account's usage tier in Claude Code's record, against the plan you compare with.">i</i></span><span class="v-soft" data-cap-sizes>Ultra = 100% · Max = 50% · Pro = 10%</span></div>
+        <p class="g-note sub">The menu bar item and the launcher block are not in this build yet; their choices are kept for them. Compare with and On the Dashboard work on the Dashboard.</p>
       </div>
     </div>
     <div class="g-col" data-gcol="3">
