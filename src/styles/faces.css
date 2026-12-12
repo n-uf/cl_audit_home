@@ -182,3 +182,6 @@
   background: linear-gradient(180deg, #040404, #101112);
   box-shadow: inset 0 1px 3px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.6);
 }
+
+/* the Capacity card (data/capacityView.ts): the colours it takes from the face; the rest follows the face's own tokens */
+.face-silver .capcard { --cap-unit: #0a6aa1; --cap-good: #2f7d3f; --cap-warn: #8a4f00; }

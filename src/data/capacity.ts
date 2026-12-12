@@ -1,0 +1,356 @@
+// Capacity across accounts, the demo's model (cl_audit after 26.12.0: Sources/Capacity.swift, CapacityPace.swift,
+// CapacityTimeline.swift, CapacityCard.swift; Modules/audit_ui/CapacityWords.swift). What is left across the accounts, in one
+// unit: a share of one week of the plan you compare with (Settings ▸ General ▸ Capacity ▸ Compare with; Ultra as built, where
+// a Max week is 50% and a Pro week 10%). Pure: values in, values out, the clock passed in.
+//
+// The figures are the demo's own, so the card agrees with the dashboard's profile cards: each profile's week now (the card's
+// percent and "resets in"), its plan, and its usage credits. What the demo has no record of (the app reads the limit history and
+// the plan's tier) is made up from the cards: an account's pace is its week so far spread over the days gone, its past two days
+// follow that pace, and the prices are the Billing card's (Max $100, Pro $20; a team seat is paid by its organisation and its
+// size is not in Claude Code's record, so the demo's Team profile is listed and not counted, as the app does).
+import { accounts, ageMin, type AccountId } from "./demo";
+import { loadOrder, loadPrefs } from "./prefs";
+
+// ── What Settings ▸ General ▸ Capacity chooses ───────────────────────────────────────────────────────────────────────
+export type Compared = "ultra" | "max" | "pro";
+export type Place = "top" | "firstCard" | "aboveHistory" | "topStrip" | "off";
+export type MenuBarItem = "always" | "whenLow" | "off";
+export type CapPrefs = { compared: Compared; place: Place; menuBar: MenuBarItem; below: number; launcher: boolean };
+
+/** A plan's weekly multiple of Pro's week (Capacity.ComparedPlan.weeklyMultiple). */
+export const COMPARED: [Compared, string, number][] = [["ultra", "Ultra", 10], ["max", "Max", 5], ["pro", "Pro", 1]];
+/** As Settings ▸ General ▸ Capacity words them (Capacity.Placement.title, MenuBarItem.title). */
+export const PLACES: [Place, string][] = [["top", "Top of the Dashboard"], ["firstCard", "First card"], ["aboveHistory", "Above usage history"], ["topStrip", "Top panel"], ["off", "Off"]];
+export const MENU_BAR: [MenuBarItem, string][] = [["always", "Always"], ["whenLow", "Only when little is left"], ["off", "Off"]];
+export const CAP_DEFAULTS: CapPrefs = { compared: "ultra", place: "top", menuBar: "always", below: 30, launcher: true };
+
+const KEY = "cl_audit.capacity";
+export function loadCap(): CapPrefs {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (v && typeof v === "object") {
+      return {
+        compared: COMPARED.some(([k]) => k === v.compared) ? v.compared : CAP_DEFAULTS.compared,
+        place: PLACES.some(([k]) => k === v.place) ? v.place : CAP_DEFAULTS.place,
+        menuBar: MENU_BAR.some(([k]) => k === v.menuBar) ? v.menuBar : CAP_DEFAULTS.menuBar,
+        below: Number.isInteger(v.below) && v.below >= 1 && v.below <= 999 ? v.below : CAP_DEFAULTS.below,
+        launcher: typeof v.launcher === "boolean" ? v.launcher : CAP_DEFAULTS.launcher,
+      };
+    }
+  } catch {}
+  return { ...CAP_DEFAULTS };
+}
+export function saveCap(p: Partial<CapPrefs>) {
+  try { localStorage.setItem(KEY, JSON.stringify({ ...loadCap(), ...p })); } catch {}
+}
+const multiple = (c: Compared) => COMPARED.find(([k]) => k === c)![2];
+export const comparedTitle = (c: Compared) => COMPARED.find(([k]) => k === c)![1];
+/** "Ultra = 100% · Max = 50% · Pro = 10%": what each plan's full week is worth against the compared plan (Capacity.planSizesLine). */
+export const planSizesLine = (c: Compared) => COMPARED.map(([, n, m]) => `${n} = ${Math.round((m / multiple(c)) * 100)}%`).join(" · ");
+
+// ── Words (CapacityWords) ─────────────────────────────────────────────────────────────────────────────────────────────
+/** A percent of the compared plan's week, to the whole percent; "<1%" for what is left but under one half of one. */
+export function percent(v: number) {
+  if (!Number.isFinite(v)) return "–";
+  const r = Math.round(v);
+  if (r <= 0) return v > 0 ? "<1%" : "0%";
+  return `${Math.min(r, 99999)}%`;
+}
+/** "+95%", "−50%" (a true minus sign), "±0%". */
+export function change(v: number) {
+  const r = Math.min(Math.abs(Math.round(v)), 99999);
+  if (r === 0) return v === 0 ? "±0%" : v > 0 ? "+<1%" : "−<1%";
+  return (v > 0 ? "+" : "−") + `${r}%`;
+}
+export const money = (v: number) => (Number.isInteger(v) ? `$${v}` : `$${v.toFixed(2)}`);
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const hm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+/** "Sat 09:00": the weekday and the time. */
+export const moment = (d: Date) => `${WD[d.getDay()]} ${hm(d)}`;
+export const weekday = (d: Date) => WD[d.getDay()];
+/** "22 Dec". */
+export const dayWords = (d: Date) => `${d.getDate()} ${MON[d.getMonth()]}`;
+/** How long ago: "just now", "2 min ago", "3 h ago", "2 days ago". */
+export function ago(min: number) {
+  const m = Math.max(0, Math.floor(min));
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.floor(m / 60)} h ago` : `${Math.floor(m / 1440)} days ago`;
+}
+/** "an Ultra week", "a Max week". */
+export const weekOf = (plan: string) => (/^[AEIOUaeiou]/.test(plan) ? "an " : "a ") + plan + " week";
+
+// ── The accounts ─────────────────────────────────────────────────────────────────────────────────────────────────────
+/** What the demo knows of each profile's account beyond the card: the plan's price, and when it renews (days from now). A team
+ *  seat is paid by its organisation. */
+const BILLING: Record<AccountId, { price: number | null; renewInDays: number | null; org: boolean }> = {
+  home: { price: 100, renewInDays: 11, org: false },   // Max
+  work: { price: null, renewInDays: null, org: true },   // Team seat
+  side: { price: 20, renewInDays: 4, org: false },   // Pro
+};
+/** A plan's weekly multiple of Pro's week; nil when Claude Code's record doesn't say (a standard Team seat has no usage tier). */
+const planMultiple = (plan: string): number | null => (plan === "Ultra" ? 10 : plan === "Max" ? 5 : plan === "Pro" ? 1 : null);
+
+export type Run = { t: string; k?: "strong" | "good" | "caution" | "muted" | "name" };
+export type Line = {
+  id: AccountId; name: string; plan: string;
+  /** What a full week of it is worth against the compared plan (0.5 for a Max against Ultra); null: not known. */
+  size: number | null;
+  /** Percent of its own week used; null: no reading. */
+  used: number | null;
+  /** Minutes since it was read. */
+  readMin: number; stale: boolean;
+  resetsAt: Date | null;
+  isFull: boolean;
+  counted: boolean;
+  noPlan: boolean; endedSince: string | null;
+  price: number | null; renewAt: Date | null; org: boolean;
+  credits: number;
+  /** Used per day, in points of its own week (the demo's pace for it). */
+  rate: number | null;
+  left: number | null; capacity: number | null;
+};
+const STALE_AFTER = 30;   // minutes (Capacity.staleAfter)
+const FULL_BELOW = 0.5;   // points of its own week (Capacity.fullBelow)
+
+/** The profiles' lines, in the profiles' order, from the demo's accounts as they are now (a demo state may have changed them). */
+export function lines(now: Date, c: Compared): Line[] {
+  // (the server draws the profiles as built; the page reads the visitor's own order and names)
+  const order = typeof document === "undefined" ? accounts.map((a) => a.id) : loadOrder();
+  const names = typeof document === "undefined" ? Object.fromEntries(accounts.map((a) => [a.id, { name: a.name }])) as Record<AccountId, { name: string }> : loadPrefs();
+  return [...accounts].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).map((a) => {
+    const noPlan = a.endedSince != null;
+    const mult = planMultiple(a.plan);
+    const size = mult == null ? null : mult / multiple(c);
+    const bill = BILLING[a.id];
+    const used = noPlan ? null : a.week;
+    const readMin = ageMin(a);
+    const elapsedDays = 7 - a.weekLeftMin / 1440;
+    const rate = used != null && elapsedDays >= 0.25 ? used / elapsedDays : null;
+    const counted = !noPlan && size != null && used != null;
+    return {
+      id: a.id, name: names[a.id].name, plan: a.plan, size, used, readMin, stale: readMin > STALE_AFTER,
+      resetsAt: noPlan ? null : new Date(now.getTime() + a.weekLeftMin * 60000),
+      isFull: used != null && used < FULL_BELOW, counted, noPlan, endedSince: a.endedSince,
+      price: noPlan ? null : bill.price, org: bill.org,
+      renewAt: noPlan || bill.renewInDays == null ? null : new Date(now.getTime() + bill.renewInDays * 86400000),
+      credits: a.creditsOn?.enabled && a.creditsOn.used ? a.creditsOn.used : 0,
+      rate,
+      left: counted ? (100 - used!) * size! : null,
+      capacity: counted ? size! * 100 : null,
+    };
+  });
+}
+
+// ── The pace and the timeline ────────────────────────────────────────────────────────────────────────────────────────
+export type Pace = { perWeek: number; perDay: number; byAccount: Map<AccountId, number>; accounts: number; of: number };
+/** What is used across the counted accounts, in the unit a day (CapacityPace): an account's own use so far over the days gone. */
+export function pace(ls: Line[]): Pace | null {
+  const counted = ls.filter((l) => l.counted);
+  const by = new Map<AccountId, number>();
+  for (const l of counted) if (l.rate != null) by.set(l.id, l.rate * l.size!);
+  if (!by.size) return null;
+  const perDay = [...by.values()].reduce((a, b) => a + b, 0);
+  return { perWeek: perDay * 7, perDay, byAccount: by, accounts: by.size, of: counted.length };
+}
+
+export type Pt = { at: number; v: number };
+export type Event = { at: number; kind: "reset" | "renewal"; id: AccountId; name: string; change: number; price: number | null };
+export type Cover = { kind: "covered" } | { kind: "short"; from: number } | { kind: "unknown" };
+export type Timeline = { from: number; to: number; events: Event[]; past: Pt[]; future: Pt[]; ceiling: Pt[]; cover: Cover; nextBack: Event | null };
+const DAY = 86400000;
+
+/** What changes in what is left over the next 7 days at your pace (Capacity.timeline): every counted account projected on its
+ *  own, the line their sum. It falls with the pace, jumps up at the resets, and stays between 0 and what there'd be if every
+ *  account were full. A renewal is a mark with its price and changes nothing. */
+export function timeline(ls: Line[], pc: Pace | null, now: Date, days = 7): Timeline {
+  const t0 = now.getTime(), to = t0 + days * DAY;
+  const perDay = pc?.perDay ?? 0;
+  const eps = 1e-9 * Math.max(1, perDay);
+  type A = { l: Line; cap: number; left: number; rate: number; next: number | null };
+  const as: A[] = ls.filter((l) => l.counted && l.resetsAt).map((l) => ({ l, cap: l.capacity!, left: l.left!, rate: Math.max(0, pc?.byAccount.get(l.id) ?? 0), next: l.resetsAt!.getTime() }));
+  const events: Event[] = [];
+  for (const l of ls) if (l.renewAt && l.renewAt.getTime() > t0 && l.renewAt.getTime() <= to) events.push({ at: l.renewAt.getTime(), kind: "renewal", id: l.id, name: l.name, change: 0, price: l.price });
+  let t = t0;
+  const ceiling = as.reduce((s, a) => s + a.cap, 0);
+  const total = () => as.reduce((s, a) => s + a.left, 0);
+  let future: Pt[] = [{ at: t, v: total() }];
+  let runsOut: number | null = total() <= eps && perDay > 0 && as.length ? t : null;
+  for (let steps = 0; t < to && steps < 20000; steps++) {
+    const take = as.map(() => 0);
+    const active = as.map((_, i) => i).filter((i) => as[i].left > eps);
+    if (perDay > 0 && active.length) {
+      const rates = active.reduce((s, i) => s + as[i].rate, 0), sizes = active.reduce((s, i) => s + as[i].left, 0);
+      for (const i of active) take[i] = perDay * (rates > 0 ? as[i].rate / rates : as[i].left / sizes);
+    }
+    let next = to;
+    as.forEach((a, i) => {
+      if (a.next != null) next = Math.min(next, a.next);
+      if (take[i] > 0) next = Math.min(next, t + (a.left / take[i]) * DAY);
+    });
+    next = Math.max(next, t);
+    const dt = (next - t) / DAY;
+    as.forEach((a, i) => {
+      if (take[i] > 0 && t + (a.left / take[i]) * DAY <= next) a.left = 0;
+      else a.left = Math.max(0, a.left - take[i] * dt);
+      if (a.left < eps) a.left = 0;
+    });
+    t = next;
+    const before = total();
+    if (runsOut == null && perDay > 0 && before <= eps) runsOut = t;
+    future.push({ at: t, v: before });
+    let changed = false;
+    for (const a of as) {
+      if (a.next != null && a.next <= t) {
+        events.push({ at: a.next, kind: "reset", id: a.l.id, name: a.l.name, change: Math.max(0, a.cap - a.left), price: null });
+        a.left = a.cap; a.next += 7 * DAY; changed = true;
+      }
+    }
+    if (changed) future.push({ at: t, v: total() });
+  }
+  future = simplified(future);
+  events.sort((a, b) => a.at - b.at || (a.kind === "reset" ? 0 : 1) - (b.kind === "reset" ? 0 : 1) || a.name.localeCompare(b.name));
+  const nextBack = events.find((e) => e.kind === "reset" && e.change > 0) ?? null;
+  const cover: Cover = perDay <= 0 ? { kind: "unknown" } : runsOut != null ? { kind: "short", from: runsOut } : { kind: "covered" };
+  const leftNow = future[0]?.v ?? 0;
+  return { from: t0, to, events, past: pastSeries(ls, t0, leftNow), future, ceiling: [{ at: t0, v: ceiling }, { at: to, v: ceiling }], cover, nextBack };
+}
+
+/** The points with the ones that lie on the straight line between their neighbours (and repeats) taken out. */
+function simplified(pts: Pt[]): Pt[] {
+  const out: Pt[] = [];
+  for (const p of pts) {
+    const l = out[out.length - 1];
+    if (l && l.at === p.at && l.v === p.v) continue;
+    out.push(p);
+    while (out.length >= 3) {
+      const a = out[out.length - 3], b = out[out.length - 2], c = out[out.length - 1];
+      const t1 = b.at - a.at, t2 = c.at - b.at;
+      if (!(t1 > 0 && t2 > 0)) break;
+      const s1 = (b.v - a.v) / t1, s2 = (c.v - b.v) / t2;
+      if (Math.abs(s1 - s2) > 1e-9 * Math.max(1, Math.abs(s1), Math.abs(s2))) break;
+      out.splice(out.length - 2, 1);
+    }
+  }
+  return out;
+}
+
+/** The last 2 days as they were. The demo has no record of readings, so each counted account's week is its pace over the days
+ *  since its week began (and, before that, the week before it at the same pace), every half hour. */
+function pastSeries(ls: Line[], t0: number, leftNow: number): Pt[] {
+  const cs = ls.filter((l) => l.counted && l.rate != null && l.resetsAt);
+  if (!cs.length) return [];
+  const out: Pt[] = [];
+  for (let at = t0 - 2 * DAY; at < t0; at += 30 * 60000) {
+    let v = 0;
+    for (const l of cs) {
+      const sinceReset = (at - (l.resetsAt!.getTime() - 7 * DAY)) / DAY;   // days since this week began (negative: the week before)
+      const used = Math.min(100, l.rate! * (sinceReset >= 0 ? sinceReset : 7 + sinceReset));
+      v += l.size! * (100 - used);
+    }
+    out.push({ at, v });
+  }
+  out.push({ at: t0, v: leftNow });
+  return out;
+}
+
+// ── The card's value (CapacityCardBuilder) ───────────────────────────────────────────────────────────────────────────
+export type Row = { id: AccountId; name: string; plan: string; level: number | null; adds: string; line: Run[]; tag: string | null; money: Run[]; dim: boolean };
+export type Tick = { at: number; kind: "back" | "full"; name: string; amount: string };
+export type Chart = {
+  from: number; to: number; now: number; past: Pt[]; future: Pt[]; ceiling: Pt[]; ticks: Tick[];
+  days: { at: number; text: string }[]; renewals: { at: number; text: string; name: string }[];
+  unitLabel: string; ceilingLabel: string; summary: string;
+};
+export type Card = {
+  note: string; total: string | null; totalWords: string[]; chart: Chart | null; needs: Run[]; notes: Run[][];
+  rows: Row[]; rowsHint: string; caption: string; unit: string;
+  panel: { total: string | null; next: string | null; second: string | null; caution: boolean; spoken: string };
+  spoken: string;
+};
+
+/** The card for the demo's profiles as they are now. `null`: there are no profiles. */
+export function build(now = new Date(), c: Compared = loadCap().compared): Card | null {
+  const ls = lines(now, c);
+  if (!ls.length) return null;
+  const unit = comparedTitle(c);
+  const counted = ls.filter((l) => l.counted);
+  const left = counted.reduce((s, l) => s + l.left!, 0), ceil = counted.reduce((s, l) => s + l.capacity!, 0);
+  const full = counted.filter((l) => l.isFull).length, missing = ls.length - counted.length;
+  const anyStale = counted.some((l) => l.stale);
+  const oldest = counted.length ? Math.max(...counted.map((l) => l.readMin)) : null;
+  const accountsWords = ls.length === 1 ? "1 account" : `${ls.length} accounts`;
+  const readNote = oldest == null ? "no reading yet" : (anyStale ? "oldest read " : "read ") + ago(oldest);
+  const caption = `Each bar is the account's own week; the number beside it is what it adds, against ${unit}. A full week of each plan: ${planSizesLine(c)}.`;
+  const hint = `what each adds, against ${unit}`;
+  const rows = ls.map((l) => row(l, now, unit));
+  const hardly = { note: accountsWords, rows, rowsHint: hint, caption, unit };
+  if (!counted.length) {
+    return { ...hardly, note: `${accountsWords} · ${readNote}`, total: null, totalWords: [], chart: null, needs: [], notes: [], panel: { total: null, next: null, second: null, caution: false, spoken: "Capacity: nothing to add up." }, spoken: "Nothing to add up yet." };
+  }
+  const total = percent(left), allFull = full === counted.length;
+  const words = [`of ${weekOf(unit)} left` + (counted.length === 1 ? " · 1 account" + (allFull ? " · full" : "") : allFull ? ` · all ${counted.length} full` : ` · ${full} of ${counted.length} full`) + (missing > 0 ? ` · ${missing} not counted` : "")];
+  words.push(allFull ? (missing > 0 ? `nothing used in the counted ${counted.length === 1 ? "account" : "accounts"}` : "nothing used yet this week") : `of ${percent(ceil)} when ${counted.length === 1 ? "it is" : "all are"} full`);
+
+  const pc = pace(ls), tl = timeline(ls, pc, now);
+  const needs: Run[] = [];
+  if (pc) {
+    needs.push({ t: "You use " }, { t: percent(pc.perWeek), k: "strong" }, { t: " a week" });
+    if (pc.accounts < pc.of) needs.push({ t: ` (from ${pc.accounts} of ${pc.of} accounts)`, k: "muted" });
+  } else needs.push({ t: "Pace not known yet: it needs about 3 days of readings", k: "muted" });
+  if (tl.cover.kind === "covered") needs.push({ t: " · " }, { t: tl.nextBack ? "covered to every reset" : "covered for 7 days", k: "good" });
+  else if (tl.cover.kind === "short") needs.push({ t: " · " }, { t: tl.cover.from - now.getTime() <= 60000 ? "nothing left now" : "runs out " + moment(new Date(tl.cover.from)), k: "caution" });
+  const plans = ls.reduce((s, l) => s + (l.price ?? 0), 0), credits = ls.reduce((s, l) => s + l.credits, 0);
+  if (plans > 0 || credits > 0) {
+    let m = MONTH[now.getMonth()];
+    if (plans > 0) m += " " + money(plans) + " plans";
+    if (credits > 0) m += (plans > 0 ? " +" : "") + " " + money(credits) + " credits";
+    needs.push({ t: " · " }, { t: m });
+  }
+  const notes: Run[][] = [];
+  if (missing > 0) notes.push([{ t: `${missing} of ${ls.length} accounts ${missing === 1 ? "isn't" : "aren't"} counted: the list says why.`, k: "muted" }]);
+  if (anyStale) notes.push([{ t: `Some numbers are old: the oldest was read ${ago(oldest!)}. They still count.`, k: "caution" }]);
+
+  const chart = buildChart(ls, tl, unit, total, ceil, now);
+  const nextWords = tl.nextBack ? `${change(tl.nextBack.change)} ${moment(new Date(tl.nextBack.at))}` : null;
+  const second = anyStale ? "read " + ago(oldest!) : counted.length > 1 ? `${full} of ${counted.length} full` : null;
+  const cover = tl.cover.kind === "covered" ? " Your pace is covered." : tl.cover.kind === "short" ? ` At your pace it runs out ${moment(new Date(tl.cover.from))}.` : "";
+  const spoken = ([total + " " + words[0]].concat(words.slice(1))).map((s) => s.replace(/ · /g, ", ")).join(". ") + "." + cover;
+  const panelSpoken = `Capacity: ${total} of ${weekOf(unit)} left${second ? ", " + second : ""}.` + (nextWords ? ` Next to bring capacity back: ${nextWords}.` : "");
+  return { ...hardly, note: `${accountsWords} · ${readNote}`, total, totalWords: words, chart, needs, notes, panel: { total, next: nextWords, second, caution: anyStale, spoken: panelSpoken }, spoken };
+}
+
+function row(l: Line, now: Date, unit: string): Row {
+  const line: Run[] = [];
+  let tag: string | null = null, money_: Run[] = [];
+  if (!l.counted) {
+    line.push({ t: l.noPlan ? "No plan on this account" : l.used != null || l.size == null ? "Plan size not known" : "No weekly reading yet", k: "muted" });
+    if (l.noPlan) { tag = "ended"; if (l.endedSince) money_ = [{ t: l.endedSince }]; }
+    else if (l.org) money_ = [{ t: "Paid by your organisation", k: "muted" }];
+  } else {
+    if (l.isFull) line.push({ t: "Full" });
+    line.push({ t: (l.isFull ? " · resets " : "Resets ") + moment(l.resetsAt!) });
+    if (l.stale) line.push({ t: (line.length ? " · read " : "Read ") + ago(l.readMin), k: "caution" });
+    if (l.org) money_ = [{ t: "Paid by your organisation", k: "muted" }];
+    else if (l.renewAt) money_ = [{ t: "Renews " + dayWords(l.renewAt) }, { t: " est.", k: "muted" }, ...(l.price != null ? [{ t: " · " + money(l.price) }] : [])];
+  }
+  return {
+    id: l.id, name: l.name, plan: l.plan, level: l.counted ? (100 - l.used!) / 100 : null,
+    adds: l.counted ? percent(l.left!) : "–", line, tag, money: money_, dim: !l.counted,
+  };
+}
+
+function buildChart(ls: Line[], tl: Timeline, unit: string, total: string, ceil: number, now: Date): Chart | null {
+  if (tl.future.length < 1) return null;
+  const ticks: Tick[] = tl.events.filter((e) => e.kind === "reset").map((e) => ({ at: e.at, kind: e.change > 0 ? "back" : "full", name: e.name, amount: e.change > 0 ? change(e.change) : "full" }));
+  const renewals = tl.events.filter((e) => e.kind === "renewal").map((e) => ({ at: e.at, text: e.price != null ? money(e.price) : "renews", name: e.name }));
+  const from = tl.past[0]?.at ?? tl.from;
+  const days: { at: number; text: string }[] = [];
+  const d = new Date(from); d.setHours(24, 0, 0, 0);
+  for (; days.length < 14 && d.getTime() < tl.to; d.setDate(d.getDate() + 1)) days.push({ at: d.getTime(), text: weekday(d) });
+  const backs = ticks.filter((t) => t.kind === "back").length;
+  const span = tl.past.length > 1 ? tl.from - tl.past[0].at : 0;
+  const back = span >= 44 * 3600000 ? "last two days and the " : span >= 20 * 3600000 ? "last day and the " : "";
+  const summary = `Capacity over the ${back}next 7 days: up to ${percent(ceil)} of ${weekOf(unit)} when every account is full. ` + (backs === 1 ? "1 reset brings capacity back." : `${backs} resets bring capacity back.`);
+  return { from, to: tl.to, now: tl.from, past: tl.past, future: tl.future, ceiling: tl.ceiling, ticks, days, renewals, unitLabel: `100% · 1 ${unit}`, ceilingLabel: `${percent(ceil)} all full`, summary };
+}

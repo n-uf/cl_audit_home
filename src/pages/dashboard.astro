@@ -8,6 +8,11 @@ import { cardStates, cardStateKeys } from "../data/cardStates";
 import { SPLIT_PROFILE } from "../data/split";
 const splitName = accounts.find((a) => a.id === SPLIT_PROFILE)!.name;
 import { orgNode, webPage, breadcrumbs } from "../data/schema";
+import { build as buildCapacity } from "../data/capacity";
+import { fullHTML } from "../data/capacityView";
+// the Capacity card as built: on top of the profile cards, compared with Ultra (the page draws it again with the visitor's
+// own clock and Settings ▸ General ▸ Capacity, data/capacity.ts)
+const capacity = buildCapacity(new Date(), "ultra");
 
 // main keyword: "Claude usage dashboard"
 const title = "Claude usage dashboard: limits and Claude Code history";
@@ -20,6 +25,8 @@ const jsonLd = [
 ];
 ---
 <Desktop title={title} description={description} page="dashboard" headline="Claude usage dashboard · sample data, 3 profiles" jsonLd={jsonLd}>
+  <!-- Capacity ▸ On the Dashboard ▸ Top panel: the compact form in the header's own row (filled by the script below) -->
+  <div slot="top" class="cap-topslot" data-cap-host="strip" hidden></div>
   <div class="content-inner dash" id="dash" data-range="7d">
     <!-- the app's own header row, as in cl_audit: which profiles are shown, and when it last updated -->
     <!-- as the app's top strip: a key per profile (latched while shown, its strip in the profile's colour), then
@@ -34,6 +41,9 @@ const jsonLd = [
         <button type="button" class="key k sq" data-refresh-all title="Refresh now" aria-label="Refresh now">↻</button>
       </span>
     </div>
+    <!-- the Capacity card (after 26.12.0), on top of the profile cards as built: Settings ▸ General ▸ Capacity ▸ On the Dashboard
+         moves it (top, first card, above usage history, top panel) or turns it off; the script below places it -->
+    <div data-cap-host="top" hidden={!capacity} set:html={capacity ? fullHTML(capacity) : ""}></div>
     <div class="dash-cards">{accounts.map((a) => <AccountCard {...a} />)}</div>
     <!-- demo only, like the Switch page's "what can go wrong": a key puts the home card (or, for Plan ended, side's)
          into a state (data/cardStates.ts) and the same key puts it back; nothing else changes -->
@@ -47,7 +57,10 @@ const jsonLd = [
       <!-- the site's own sentence for a state that needs one (cardStates demoNote); empty and hidden otherwise -->
       <span class="sub" data-card-demo-note hidden></span></div>
     <Experimental flows={["switch"]} />
+    <div data-cap-host="above" hidden></div>
     <History />
+    <!-- the whole card in a pop-up, opened by the short first card and the top panel -->
+    <div class="cap-veil" data-cap-veil hidden></div>
     <!-- 26.10.5: until the first scan of the session files is done, the history says it's reading them (once per
          visit; set before the first paint so the numbers don't flash) -->
     <script is:inline>
@@ -73,6 +86,73 @@ const jsonLd = [
   import { loadPrefs, loadOrder, saveOrder, applyPrefs } from "../data/prefs";
   import { allIds, type AccountId, type Range } from "../data/demo";
   import { applyUrlState } from "../data/cardState";
+  import { build as buildCapacity, loadCap, type Card } from "../data/capacity";
+  import { fullHTML, shortHTML, panelHTML, chartSVG, CHART_H, type Measure } from "../data/capacityView";
+
+  // ── Capacity (after 26.12.0): Settings ▸ General ▸ Capacity says where the card sits (top, first card, above usage history,
+  // top panel, off) and which plan is 100%; the page draws it from the demo's profiles as they are now, and again when a demo
+  // state changes their figures (cl:figures). The timeline is drawn at the width it has.
+  let capCard: Card | null = null;
+  let measure: Measure | null = null;
+  const textWidth = (): Measure => {
+    if (measure) return measure;
+    const cx = document.createElement("canvas").getContext("2d")!, fam = getComputedStyle(document.body).fontFamily;
+    return (measure = (s, bold) => { cx.font = `${bold ? 600 : 400} 10px ${fam}`; return cx.measureText(s).width; });
+  };
+  const host = (n: string) => document.querySelector<HTMLElement>(`[data-cap-host="${n}"]`);
+  function fitCharts() {
+    if (!capCard?.chart) return;
+    document.querySelectorAll<HTMLElement>("[data-cap-chart]").forEach((el) => {
+      const w = Math.floor(el.clientWidth), form = el.dataset.capChart as "full" | "short";
+      if (w < 120 || el.dataset.w === String(w)) return;
+      el.dataset.w = String(w);
+      el.innerHTML = chartSVG(capCard!.chart!, w, CHART_H[form], textWidth());
+    });
+  }
+  function placeCapacity() {
+    const dash = document.getElementById("dash");
+    if (!dash) return;
+    const prefs = loadCap();
+    capCard = buildCapacity(new Date(), prefs.compared);
+    for (const n of ["top", "above", "strip"]) { const h = host(n); if (h) { h.hidden = true; h.innerHTML = ""; } }
+    dash.querySelectorAll(".dash-cards > .cap-short").forEach((e) => e.remove());
+    closeCapacity();
+    if (!capCard || prefs.place === "off") return;
+    if (prefs.place === "firstCard") dash.querySelector(".dash-cards")?.insertAdjacentHTML("afterbegin", shortHTML(capCard));
+    else {
+      const h = host(prefs.place === "topStrip" ? "strip" : prefs.place === "aboveHistory" ? "above" : "top");
+      if (h) { h.innerHTML = prefs.place === "topStrip" ? panelHTML(capCard) : fullHTML(capCard); h.hidden = false; }
+    }
+    fitCharts();
+  }
+  function openCapacity() {
+    const veil = document.querySelector<HTMLElement>("[data-cap-veil]");
+    if (!veil || !capCard) return;
+    veil.innerHTML = fullHTML(capCard, true); veil.hidden = false;
+    fitCharts();
+    veil.querySelector<HTMLElement>("[data-cap-close]")?.focus();
+  }
+  function closeCapacity() {
+    const veil = document.querySelector<HTMLElement>("[data-cap-veil]");
+    if (!veil || veil.hidden) return;
+    veil.hidden = true; veil.innerHTML = "";
+  }
+  let capWired = false;
+  function wireCapacity() {
+    if (capWired) return;
+    capWired = true;
+    document.addEventListener("cl:figures", placeCapacity);
+    document.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("[data-cap-open]")) openCapacity();   // (the top panel is in the header, outside the dashboard's own box)
+      else if (t.closest("[data-cap-close]") || t.matches("[data-cap-veil]")) closeCapacity();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeCapacity();
+      const t = e.target as HTMLElement;
+      if ((e.key === "Enter" || e.key === " ") && t.matches?.(".cap-short[data-cap-open]")) { e.preventDefault(); openCapacity(); }
+    });
+  }
 
   const KEY = "cl_audit.dashboardHidden";
   const CHARTS = "cl_audit.dashboardCharts";   // charts switched off with their keys
@@ -185,6 +265,10 @@ const jsonLd = [
     if (want) openLimit(want);
     // ?state=old-numbers | week-jumped | claude-problem | credits-in-use: the home card in that demo state (for guide images)
     applyUrlState();
+    // the Capacity card, where Settings put it; a click on its short form or its top panel opens the whole card
+    wireCapacity();
+    placeCapacity();
+    new ResizeObserver(() => fitCharts()).observe(dash);
     // pointing at a day of Overview's map says its count in place of "replies per day"
     dash.addEventListener("mouseover", (e) => {
       const c = (e.target as HTMLElement).closest<HTMLElement>("[data-tip]"), h = dash.querySelector<HTMLElement>("[data-ov-hint]");

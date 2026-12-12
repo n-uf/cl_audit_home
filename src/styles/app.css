@@ -2402,3 +2402,107 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .settings .srow.stacked .bill-f .small-switch > button { flex: 0 0 auto; }
 .settings .srow.bill-total { flex-wrap: wrap; gap: 2px 12px; }
 .bill-total .bill-sum { font-variant-numeric: tabular-nums; }
+.cap-mb { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.cap-mb .bill-usd { flex: none; }
+.cap-mb .bill-usd[hidden] { display: none; }
+
+/* ── Capacity across accounts (after 26.12.0; data/capacity.ts, data/capacityView.ts) ─────────────────────────────────────
+   One card in four forms: whole (top of the Dashboard, above the usage history, and the pop-up), short (the first cell of the
+   cards' grid) and the top panel (the header's own row). Two columns when the card is wide, one when it is narrow. The colours are
+   the face's: the plain text and muted tokens, the green of a reset, the unit's blue, the caution amber (faces.css for Silver). */
+.capcard { --cap-unit: #38bdf8; --cap-good: #4ade80; --cap-warn: var(--caution); }
+.chart-card.capcard { container: capcard / inline-size; }
+.cap-cols { display: grid; gap: 12px; min-width: 0; }
+@container capcard (min-width: 700px) { .cap-cols { grid-template-columns: minmax(320px, 1fr) 340px; gap: 18px; align-items: start; } }
+.cap-main { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.cap-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
+.cap-total { font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--text); }
+.cap-words { display: grid; gap: 1px; flex: 1 1 150px; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.cap-msg { display: grid; gap: 4px; }
+.cap-msg b { font-size: 17px; font-weight: 600; color: var(--text); }
+.cap-msg span { font-size: 12px; color: var(--muted); }
+.cap-win { border-radius: 6px; background: var(--win-bg); box-shadow: var(--win-shadow); min-width: 0; }
+.cap-chartwin { padding: 10px; background: var(--chart-bg); }
+.cap-short .cap-chartwin { padding: 8px; }
+.cap-chart { min-width: 0; }
+.cap-svg { display: block; max-width: 100%; }
+.cap-svg text { font: 10px var(--font); fill: var(--muted); dominant-baseline: central; }
+.cap-svg .cp-b { font-weight: 600; }
+.cap-svg .cp-i { font-weight: 700; fill: var(--text); }
+.cap-svg line, .cap-svg path { fill: none; stroke-width: 1; }
+.cap-svg text.cp-g { fill: var(--cap-good); }
+.cap-svg text.cp-u { fill: var(--cap-unit); }
+.cap-svg text.cp-u2 { opacity: .8; }
+.cp-back { stroke: var(--cap-good); stroke-opacity: .7; }
+.cp-ceil { stroke: var(--text); stroke-opacity: .3; stroke-dasharray: 3 3; }
+.cp-unit { stroke: var(--cap-unit); stroke-opacity: .45; }
+.cp-unit2 { stroke-opacity: .25; }
+.cp-full { stroke: var(--muted); stroke-opacity: .5; stroke-dasharray: 2 3; }
+.cap-svg path.cp-fp, .cap-svg path.cp-ff { fill: var(--text); stroke: none; }
+.cap-svg path.cp-fp { fill-opacity: .10; }
+.cap-svg path.cp-ff { fill-opacity: .05; }
+.cp-past { stroke: var(--text); stroke-width: 1.8; stroke-linejoin: round; }
+.cp-fut { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linecap: round; stroke-linejoin: round; }
+.cp-now { stroke: var(--text); }
+.cap-svg circle.cp-dot { fill: var(--text); }
+.cap-svg circle.cp-dot.cp-g { fill: var(--cap-good); }
+.cp-axis { stroke: var(--text); stroke-opacity: .18; }
+.cp-rtick { stroke: var(--text); stroke-opacity: .5; }
+.cap-needs, .cap-note { margin: 0; font-size: 12px; line-height: 1.4; color: var(--soft); }
+.cap-needs b { color: var(--text); font-weight: 600; }
+.cap-note { font-size: 11px; }
+.cap-good { color: var(--cap-good); }
+.cap-warn { color: var(--cap-warn); }
+.cap-mu { color: var(--muted); }
+.cap-aside { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.cap-list { padding: 6px 0 4px; }
+.cap-lh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 8px 2px; }
+.cap-lh b { font: 600 9px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.cap-lh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--muted); }
+.cap-rows { display: grid; }
+.cap-row { display: grid; gap: 3px; padding: 6px 8px; border-radius: 5px; min-width: 0; }
+.cap-row:nth-child(odd) { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.cap-row.dim { opacity: .62; }
+.cap-r1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.cap-name { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.cap-plan { flex: none; font-size: 10px; color: var(--muted); }
+.cap-r2 { display: flex; align-items: center; gap: 8px; }
+.cap-bar { flex: 1 1 auto; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 14%, transparent); }
+.cap-bar i { display: block; height: 100%; border-radius: 3px; background: var(--text); opacity: .85; }
+.cap-adds { flex: none; width: 44px; text-align: right; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.cap-r3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 8px; font-size: 10.5px; line-height: 1.35; color: var(--soft); }
+.cap-money { display: inline-flex; align-items: baseline; gap: 5px; }
+.cap-tag { font: 700 9px/1 var(--font); font-style: normal; letter-spacing: .06em; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; color: var(--cap-warn); background: color-mix(in srgb, var(--cap-warn) 15%, transparent); }
+.cap-caption { margin: 0; font-size: 10.5px; line-height: 1.4; color: var(--muted); }
+/* the short form: the first cell of the cards' grid; a click opens the whole card */
+.cap-short { display: grid; gap: 10px; align-content: start; cursor: pointer; text-align: left; }
+.cap-short .cc-head { margin-bottom: 0; }
+.cap-short .cap-words { flex-basis: 120px; }
+.cap-short:hover, .cap-panel:hover { filter: brightness(1.04); }
+.cap-short:focus-visible, .cap-panel:focus-visible { outline: 2px solid rgba(var(--led), .8); outline-offset: 3px; }
+/* the top panel: in the header's own row; it gives up parts in order as the room shrinks (the line shortens, the two lines go,
+   then the line, then the label), and the total stays */
+.cap-topslot { container: cappanel / inline-size; flex: 1 1 100%; min-width: 0; }
+.cap-panel { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; text-align: left; color: var(--text);
+  background: var(--win-bg); box-shadow: var(--win-shadow); }
+.cap-pl { flex: none; font: 600 9.5px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.cap-pt { flex: none; font-size: 22px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.cap-pm { font-size: 13px; color: var(--muted); }
+.cap-spark { flex: 1 1 60px; min-width: 40px; height: 32px; }
+.cap-spark-svg { display: block; width: 100%; height: 100%; }
+.cap-spark-svg * { vector-effect: non-scaling-stroke; fill: none; stroke-width: 1; }
+.cap-spark-svg .cp-past { stroke-width: 1.4; }
+.cap-spark-svg .cp-fut { stroke-width: 1.3; stroke-dasharray: 3 2; }
+.cap-pn { flex: none; display: grid; gap: 1px; font-size: 11px; line-height: 1.25; white-space: nowrap; }
+@container cappanel (max-width: 420px) { .cap-pn { display: none; } }
+@container cappanel (max-width: 300px) { .cap-spark { display: none; } }
+@container cappanel (max-width: 220px) { .cap-pl { display: none; } }
+.cap-topslot[hidden] { display: none; }
+.fascia-slot:has(> .cap-topslot[hidden]:only-child) { display: none; }
+/* the pop-up the short form and the top panel open: the whole card over the window */
+.cap-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; overflow: auto; background: rgba(0,0,0,.45); }
+.cap-veil .capcard { width: min(760px, 100%); max-height: 100%; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.4); }
+.cap-veil[hidden] { display: none; }
+.cap-x { flex: none; width: 22px; height: 22px; margin: -4px -4px 0 4px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.cap-x:hover { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+[data-cap-host][hidden] { display: none; }
