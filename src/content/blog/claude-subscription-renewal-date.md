@@ -11,26 +11,30 @@ author: n-uf
 takeaways:
   - "Open Settings ▸ Billing in Claude. The line under your plan's name says when the subscription will auto renew. We saw it there in December 2026 on an individual plan billed by Anthropic."
   - "Your renewal date is not your limit reset time. Anthropic says weekly limits reset at a fixed time assigned to your account, whenever you started using Claude or subscribed."
-  - "To avoid the next charge, Anthropic says to cancel at least 24 hours before your next billing date. Cancelling takes effect at the end of the current billing period, and paid access lasts until then."
+  - "To avoid the next charge, cancel at least 24 hours before your next billing date. Two days is safer, going by the example in Anthropic's Consumer Terms. Paid access lasts until the period ends."
   - "A plan bought in the Claude iOS or Android app is billed by the App Store or Google Play, and you cancel it there, not with the web Cancel button."
-  - "On Team plans the organisation is billed, and only Owners and Primary Owners can open billing, cancel or buy seats."
+  - "On Team plans the organisation is billed, and only Owners and Primary Owners can open the billing page, cancel or buy seats."
 faq:
   - q: "Can I change my Claude billing date?"
-    a: "Not directly. Anthropic's billing FAQ says there isn't a direct way to change a subscription's billing date. Its only suggestion is to unsubscribe and resubscribe on the day you want, which starts a new cycle. Switching Pro from monthly to annual also moves the next billing date to one year after the switch."
+    a: "Not directly. Anthropic's billing FAQ suggests cancelling, then subscribing again on the day you want, which starts a new monthly cycle. Upgrading from Pro to Max also restarts the cycle on the day you upgrade, and switching Pro from monthly to annual sets the next billing date to one year after the switch."
   - q: "How do I turn off auto-renewal on Claude?"
-    a: "By cancelling. Anthropic's help pages describe auto-renewal as the default and give one way to stop it: open Settings, then Billing, and click Cancel. Cancel at least 24 hours before your next billing date to avoid the next charge. The cancellation takes effect at the end of your current billing period."
+    a: "By cancelling the plan. If you subscribed on the web or in the desktop app, open Settings, then Billing, and click Cancel. Do it at least 24 hours before your next billing date, or two days before to be safe. You keep the paid plan until the end of the current billing period."
   - q: "How long does my Claude plan work after I cancel?"
-    a: "Until the end of the billing period you've already paid for. Anthropic says a cancellation takes effect at the end of your current billing period and that you keep paid access until then. Monthly API credits on Max, Ultra and Team stop, and credits you bought can only be used with an active paid plan."
+    a: "Until the end of the billing period you've already paid for. Cancelling doesn't switch the plan off that day. Usage credits you bought stay on the account, but they only work with an active paid plan. New monthly API credits stop, and the ones you already have work until they expire."
   - q: "How do I cancel Claude if I subscribed through the App Store?"
-    a: "In the Claude iOS app, open the side menu, tap the gear or your initials, tap Billing, then Manage subscription and follow the prompts. Deleting the app doesn't cancel it. Anthropic says it can't cancel or refund App Store charges for you, and an Apple refund request doesn't cancel the subscription either."
+    a: "In the Claude iOS app, open the side menu, tap the gear or your initials, tap Billing, then Manage subscription and follow the prompts. Deleting the app doesn't cancel the plan, and neither does asking Apple for a refund. Only Apple can refund an App Store charge; Anthropic's support team can't."
   - q: "Who pays for a Claude Team seat?"
-    a: "The organisation does, not the member. Anthropic's Team billing pages say the organisation's payment method is charged at the start of each billing cycle for its seats, and invoices go to the organisation's billing email. Owners and Primary Owners manage billing under Organization settings; the pages don't say whether members can see it."
+    a: "The organisation does, not the member. Its payment method is charged at the start of each billing cycle for the seats on the plan, and invoices go to the organisation's billing email. Only Owners and Primary Owners can open Billing in Organization settings, so a member who needs the renewal date has to ask one."
 sources:
   - title: "Cancel your Pro, Max, or Ultra subscription (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription"
     checked: 2026-12-11
     supports: "Cancel on the platform where you subscribed; web and desktop: Settings > Billing > Cancel; iOS: Billing > Manage subscription; Android: Billing > Manage subscriptions (Google Play); cancel at least 24 hours before your next billing date to avoid the next charge; cancellation takes effect at the end of the current billing period and paid access continues until then; purchased usage credits aren't refunded and only work with an active paid plan; monthly API credits expire at the end of each billing cycle and new ones stop; use any unused limit resets before the plan ends."
     quote: "Your cancellation will take effect at the end of your current billing period."
+  - title: "Consumer Terms of Service (Anthropic)"
+    url: "https://www.anthropic.com/legal/consumer-terms"
+    checked: 2026-12-11
+    supports: "Effective 8 October 2025, section 6: a subscription renews and is charged until you cancel; cancel at least 24 hours before the last day of the term, with the example of a one-month subscription started on 25 January to be cancelled by 23 February; access continues to the end of the paid term; a fee increase is announced at least 30 days ahead and never applies during the current term; residents of Brazil, Mexico, South Korea and Taiwan can cancel within 7 days of subscribing."
   - title: "Paid plan billing FAQs (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8325618-paid-plan-billing-faqs"
     checked: 2026-12-11
@@ -47,7 +51,7 @@ sources:
   - title: "How do I sign up for the Pro plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan"
     checked: 2026-12-11
-    supports: "Settings > Billing > Upgrade plan; a monthly or annual billing period is chosen at checkout; the subscription is set to renew automatically at the end of each billing period and can be cancelled at any time."
+    supports: "Settings > Billing > Upgrade plan; a monthly or annual billing period is chosen at checkout; the subscription is set to renew automatically at the end of each billing period and can be cancelled at any time; the free version of Claude can be used without a paid plan."
   - title: "How do I sign up for the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049752-how-do-i-sign-up-for-the-max-plan"
     checked: 2026-12-11
@@ -65,7 +69,7 @@ sources:
   - title: "Request a refund for a paid Claude plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12386328-request-a-refund-for-a-paid-claude-plan"
     checked: 2026-12-11
-    supports: "Payments are non-refundable except as the Consumer Terms or law provide; in the EEA and UK a refund may be possible within 14 days of purchase; Apple alone issues App Store refunds and Anthropic can't refund App Store charges; a refund request doesn't cancel the subscription; Apple subscribers can't upgrade to Team in place."
+    supports: "Payments are non-refundable except as the Consumer Terms or law provide, or in cases of fraud; in the EEA and UK a refund may be possible within 14 days of purchase, prorated according to use; Apple alone issues App Store refunds and Anthropic can't refund App Store charges; a refund request doesn't cancel the subscription; Apple subscribers can't upgrade to Team in place."
   - title: "Install Claude for iOS (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9266462-install-claude-for-ios"
     checked: 2026-12-11
@@ -86,7 +90,7 @@ sources:
   - title: "Purchase and manage seats on Team plans (Claude Help Center)"
     url: "https://support.claude.com/en/articles/12004354-purchase-and-manage-seats-on-team-plans"
     checked: 2026-12-11
-    supports: "Only Owners and Primary Owners can purchase seats and access Organization settings > Billing; Admins and above can change members' seat types."
+    supports: "Only Owners and Primary Owners can purchase seats and access Organization settings > Billing; Admins and above can change members' seat types; reducing the seat count takes effect at the next renewal, with no prorated refund."
   - title: "Cancel your organization's Team plan subscription (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9267323-cancel-your-organization-s-team-plan-subscription"
     checked: 2026-12-11
@@ -96,7 +100,7 @@ sources:
     url: "https://support.claude.com/en/articles/12083917-change-your-team-plan-from-monthly-to-annual-billing"
     checked: 2026-12-11
     supports: "Owners and Primary Owners of monthly Team plans can switch under Organization settings > Billing; the annual plan starts immediately and unused monthly time is credited."
-  - title: "cl_audit README at v26.12.0 (n-uf): reset times in the Dock and notifications"
+  - title: "cl_audit README at v26.12.0 (n-uf): limits and reset times"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/README.md"
     checked: 2026-12-11
     supports: "Each profile's cards show when a full limit is back (\"back at 15:28\"); limits are read from Anthropic with each profile's Claude Code sign-in."
@@ -142,67 +146,68 @@ Settings ▸ Usage shows your next reset. [When Claude's limits reset](/blog/cla
 
 ## How monthly and annual Claude billing renew
 
-Which options you have depends on the plan. This is from Anthropic's pricing page.
+These are the prices on Anthropic's pricing page. They exclude tax and can change.
 
 | Plan | Billing options | Renews |
 |---|---|---|
 | Pro | $20 a month, or $200 billed up front on an annual subscription (shown as $17 a month) | Monthly or yearly, automatically |
 | Max | $100 a month; no annual option listed | Monthly, automatically |
 | Ultra | $200 a month; no annual option listed | Monthly, automatically |
-| Team | Standard seats $25 a month, or $20 a month billed annually | At the start of each cycle |
+| Team, per seat | Standard $25 a month, or $20 a month billed annually; Premium $125, or $100 billed annually | Invoiced at the start of each cycle, monthly or yearly |
 
-Anthropic's invoice page puts it plainly: a monthly plan is invoiced every month, an annual plan once a year, and the subscription renews automatically until you cancel it. {{live:/blog/claude-max-vs-ultra/}}If you want to see how the plans differ beyond price, [Claude Max vs Ultra](/blog/claude-max-vs-ultra/) has the table.{{/live}}
+A renewal charges the plan's full price. If that price goes up, Anthropic's Consumer Terms promise at least 30 days' notice, and the new price can't apply to a period you've already paid for. {{live:/blog/claude-max-vs-ultra/}}For how the two larger plans differ beyond price, see [Claude Max vs Ultra](/blog/claude-max-vs-ultra/).{{/live}}
 
-To move Pro from monthly to annual, go to Settings ▸ Billing, click Adjust plan next to Pro, choose the annual option and confirm. The switch is immediate. Unused time on the monthly plan is credited toward the first annual invoice, and your next billing date becomes one year after the switch.
+To move Pro from monthly to annual, go to Settings ▸ Billing, click "Adjust plan", pick "Get Pro annual plan", check the price and click "Confirm subscription". The switch is immediate, and unused time on the monthly plan comes off the first annual invoice.
 
-If you change your card, Anthropic says the updated payment method is charged the next time the subscription renews. A failed payment can downgrade a paid plan, which is worth checking before a renewal.
+Check your card before the renewal day. If you change it, the new one is charged at the next renewal. If a payment fails, your account can be downgraded.
 
 ## How to turn off Claude auto-renewal
 
-The pages we read describe auto-renewal as the default and give one way to stop it: cancel. Sign-up pages for Pro and Max say the subscription is set to renew automatically at the end of each billing period and can be cancelled at any time.
+You turn it off by cancelling the plan, and you can do that at any time. If you subscribed on the web or in the desktop app:
 
-On the web or in the desktop app:
+1. Click your initials or name in the lower left and choose Settings.
+2. Open Billing.
+3. Under Cancellation, click Cancel.
 
-1. Open your initials or name in the lower left and choose Settings.
-2. Go to Billing.
-3. Click Cancel.
+Anthropic's help page says to cancel at least 24 hours before your next billing date. Its Consumer Terms are a little stricter, because they count the 24 hours from the last day of the period you've paid for. Their example is a monthly plan started on 25 January, which has to be cancelled by 23 February. Two days before the renewal date covers both.
 
-Anthropic says to cancel at least 24 hours before your next billing date to avoid being charged for the next period. Don't leave it to the last evening.
+## What happens after you cancel
 
-## What cancelling does, and until when your plan works
+Your plan keeps working until the end of the current billing period. After that you can still use the free version of Claude.
 
-Anthropic says your cancellation takes effect at the end of your current billing period, and you keep paid access until then. Cancelling today doesn't switch the plan off today. The page doesn't say what plan your account is on afterwards, so check Settings once the period ends.
-
-A few things don't behave as you might expect:
-
-- **Money.** Anthropic's refund page says payments are non-refundable except as the Consumer Terms or law provide. In the EEA and UK, a refund may be possible within 14 days of purchase.
+- **Refunds.** Payments are non-refundable except where the Consumer Terms or the law say otherwise, or in cases of fraud. In the EEA and UK you may get a prorated refund within 14 days of purchase. The Consumer Terms give residents of Brazil, Mexico, South Korea and Taiwan 7 days to cancel.
 - **Usage credits you bought.** Cancelling doesn't refund them. The balance stays on the account but only works with an active paid plan. [Claude usage credits](/blog/claude-usage-credits/) explains what they are.
-- **Monthly API credits.** On Max, Ultra and Team these expire at the end of each billing cycle. After cancelling, new ones stop, and the ones you hold stay usable until they expire.
-- **Limit resets.** If you have an unused limit reset, use it before the plan ends.
+- **Monthly API credits on Max and Ultra.** New ones stop. The ones you have stay usable until they expire at the end of the billing cycle.
+- **Limit resets.** Use any you've saved before the plan ends.
 
 ## If you subscribed through the App Store or Google Play
 
-A plan bought in the Claude iOS or Android app is billed by Apple or Google, not by Anthropic. The billing FAQ says you manage the payment method and receipts through your app store account, and the payment options are set by the store. Anthropic says to cancel on the platform where you subscribed, so the web Cancel button isn't the route.
+A plan bought in the Claude iOS or Android app is billed by Apple or Google, not by Anthropic. Your payment method and receipts are in your app store account, and you cancel there too, with the same 24 hours' notice.
 
-- **iPhone or iPad.** Open the side menu, tap the gear or your initials, tap Billing, then Manage subscription and follow the prompts.
-- **Android.** The same menu, then Billing and Manage subscriptions, which takes you to Google Play.
+- **iPhone or iPad.** In the Claude app, open the side menu, tap the gear or your initials, then Billing and "Manage subscription", and follow the prompts.
+- **Android.** Open the same menu, then Billing and "Manage subscriptions", and cancel in Google Play.
 
-Deleting the app doesn't cancel anything: Anthropic's iOS page says your subscription will not be automatically cancelled. For an App Store charge, Anthropic says its support team can't access or refund it. Apple alone decides refunds, and asking for one doesn't cancel the subscription, so cancel separately to stop the next charge.
+Deleting the app doesn't cancel the plan. If it's already gone from your phone, cancel it in your Apple or Google Play subscriptions.
+
+Only Apple can refund an App Store charge; Anthropic's support team can't. Asking Apple for a refund doesn't cancel the subscription, so do that separately. For a plan bought on Android, contact Anthropic's support, who check whether you're eligible.
 
 ## Who pays and who sees billing on a Team plan
 
-A Team seat is paid for by the organisation. Anthropic's Team billing pages say the organisation's payment method is charged at the start of each billing cycle, based on the number of seats then. On monthly billing that is every month; on annual billing the full yearly amount is charged on the subscription start date. Invoices are emailed to the organisation's billing addresses after each charge.
+The organisation pays for a Team seat. Its payment method is charged at the start of each billing cycle for the seats on the plan that day: every month, or the whole year at once on annual billing. The invoice is emailed to the organisation's billing address after each charge.
 
-Billing belongs to Owners and Primary Owners. Only they can buy seats and open Organization settings ▸ Billing, where they update the payment method and open invoices. Admins can change members' seat types but, per Anthropic's seats page, can't open billing. The pages we read don't say whether ordinary members can see the billing page or the renewal date. If you're a member and need it, ask an Owner.
+Only Owners and Primary Owners can open Organization settings ▸ Billing. Admins can change a member's seat type, but they can't see billing. If you're a member and need the renewal date, ask an Owner.
 
-What an Owner can do there:
+What an Owner should know before a renewal:
 
-- **Add seats mid-cycle.** The charge is prorated and immediate. Removing a member doesn't generate a credit or refund, though the seat can be reassigned.
-- **Switch monthly to annual.** Owners and Primary Owners can do it under Organization settings ▸ Billing. The annual plan starts immediately, with a credit for the unused monthly time.
-- **Cancel.** An Owner or Primary Owner cancels from the Billing section. The organisation isn't charged for the next billing cycle, and the team keeps access until the current cycle ends. While it's cancelled, the option to remove members is unavailable and Support has to do it.
+- **Adding seats** mid-cycle is charged right away, prorated for the rest of the cycle.
+- **Removing a member** doesn't lower the bill, because the seat stays on the plan for someone else. To pay less, reduce the number of seats. That takes effect at the next renewal.
+- **Switching from monthly to annual** starts the annual plan immediately, with a credit for the unused monthly time.
+- **Cancelling** stops the next charge, and the team keeps access until the current cycle ends. Remove any members first if you need to: once you've cancelled, only Anthropic's support can do it.
 
-If you also pay for a personal plan, Anthropic's Team billing FAQ says you can keep it by choosing "Keep your personal account separate" when the team is created. The two are then separate subscriptions. [Claude team and personal account](/blog/claude-team-and-personal-account/) goes through how they sit side by side.
+If you create a team while on a personal plan, tick "Keep your personal account separate" to keep that plan. You then have two subscriptions, each with its own bill. [Claude team and personal account](/blog/claude-team-and-personal-account/) goes through how they sit side by side.
 
-## Seeing limit resets next to a renewal
+## If Claude stopped before the renewal date
 
-A limit reset is easy to mistake for a renewal when a plan stops mid-week. cl_audit is our free Mac app for the reset side: it reads each profile's 5-hour and weekly limits from Anthropic, using that profile's Claude Code sign-in, and shows when a full limit is back ("back at 15:28") in the Dock. That's the reset clock, not a billing date. It's a [Claude usage tracker](/) for the limits, and the [usage limits](/blog/claude-usage-limits/) article has every plan's side by side. cl_audit is an independent tool, not affiliated with Anthropic.
+If Claude stops mid-month and the plan is paid, you've probably reached a usage limit. It comes back at its reset time, not on the renewal date. [Claude usage limits](/blog/claude-usage-limits/) lists them for every plan.
+
+Our free Mac app, cl_audit, is a [Claude usage tracker](/) for those limits. It reads each profile's 5-hour and weekly limits from Anthropic, with that profile's Claude Code sign-in, and shows when a full one is back ("back at 15:28"). cl_audit is an independent tool, not affiliated with Anthropic.
