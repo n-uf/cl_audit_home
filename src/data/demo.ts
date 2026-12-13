@@ -126,12 +126,14 @@ export function setFigures(id: AccountId, patch: Partial<Acc> | null) {
  *    account is known): "No weekly reading yet", not counted.
  *  The profile keeps its plan and its payment, so its renewal and the month's sum stay. */
 export type NoReading = "signedOut" | "otherAccount" | "none";
-const noReadingNow: Partial<Record<AccountId, NoReading>> = {};
+const noReadingNow: Partial<Record<AccountId, NoReading>> = {}, noReadingWordsNow: Partial<Record<AccountId, string>> = {};
 export const noReadingOf = (id: AccountId): NoReading | null => noReadingNow[id] ?? null;
-/** Sets a profile's reason (null: it has a reading); true when it changed. */
-export function setNoReading(id: AccountId, why: NoReading | null) {
-  if ((noReadingNow[id] ?? null) === why) return false;
-  if (why) noReadingNow[id] = why; else delete noReadingNow[id];
+/** The card's heading for it ("Terminal is signed out"), which the menu bar menu says too (MenuBarRow.signInWords); "" without one. */
+export const noReadingWords = (id: AccountId): string => noReadingWordsNow[id] ?? "";
+/** Sets a profile's reason (null: it has a reading) and its heading; true when either changed. */
+export function setNoReading(id: AccountId, why: NoReading | null, words = "") {
+  if ((noReadingNow[id] ?? null) === why && (noReadingWordsNow[id] ?? "") === words) return false;
+  if (why) { noReadingNow[id] = why; noReadingWordsNow[id] = words; } else { delete noReadingNow[id]; delete noReadingWordsNow[id]; }
   return true;
 }
 

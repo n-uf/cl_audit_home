@@ -196,7 +196,8 @@ export function renderCards() {
   let figuresChanged = false;
   // (a state with no weekly reading: the Capacity card doesn't count the profile, demo.ts NoReading)
   for (const a of accounts) {
-    if (setNoReading(a.id, (figKey && stateProfile(figKey) === a.id && cardStates[figKey].noReading) || null)) figuresChanged = true;
+    const why = (figKey && stateProfile(figKey) === a.id && cardStates[figKey].noReading) || null;
+    if (setNoReading(a.id, why, why && figKey ? cardStates[figKey].heading(a) : "")) figuresChanged = true;
   }
   for (const a of accounts) {
     if (!setFigures(a.id, (figKey && stateProfile(figKey) === a.id && cardStates[figKey].figures) || null)) continue;
