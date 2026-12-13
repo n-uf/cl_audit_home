@@ -11,6 +11,10 @@ export async function resolve(spec, ctx, next) {
     try { return await next(spec + ".ts", ctx); } catch {}
   }
   return next(spec, ctx);
+}
+export async function load(url, ctx, next) {
+  if (url.endsWith(".json")) { const { readFileSync } = await import("node:fs"); return { format: "json", shortCircuit: true, source: readFileSync(new URL(url)) }; }
+  return next(url, ctx);
 }`));
 
 const cap = await import("../src/data/capacity.ts");
@@ -162,7 +166,7 @@ test("the launcher's block: the next renewal, a hidden address in words, a typed
   assert.ok(html.includes('class="email-m">hidden address'), "an address has its hidden-address words");
   assert.ok(!html.includes('class="addr"'), "no blur and no click in the block: the app says it in words");
   assert.match(strip(parts.launcherHTML(cap.build(NOW, "ultra"), NOW)), /side renews \d+ Dec est\./);
-  assert.ok(parts.launcherHTML(c, NOW).includes('href="/dashboard/"'), "the whole block is one link to the Dashboard");
+  assert.ok(parts.launcherHTML(c, NOW).includes('href="/dashboard/#capacity"'), "the whole block is one link to the Dashboard's card");
   // old numbers: the words say so and the total is amber
   const old = withFigures("home", { oldMin: 45 }, () => parts.launcherHTML(cap.build(NOW, "ultra"), NOW));
   assert.ok(strip(old).includes("read 45 min ago") && old.includes("cl-total warn"), strip(old));
@@ -202,17 +206,25 @@ test("the menu bar item follows Always / Only when little is left / Off and its 
   const c = cap.build(NOW, "ultra");
   assert.equal(parts.barState(c.facts, 30), "quiet");
   assert.equal(parts.barState(c.facts, 50), "quiet", "the number as shown: 50% is not below 50");
-  assert.equal(parts.barState(c.facts, 51), "lit");
+  assert.equal(parts.barState(c.facts, 51), "quiet", "50% of a 60% ceiling is not below 51% of that ceiling");
+  // the app's rule: lit takes the shown number under the level AND what is left under that share of the ceiling: at 50% of 60% it lights from 84
+  assert.equal(parts.barState(c.facts, 83), "quiet");
+  assert.equal(parts.barState(c.facts, 84), "lit");
+  assert.equal(parts.barState(c.facts, 90), "lit");
   const item = (mode, below) => parts.barItemHTML(c, { ...ULTRA, menuBar: mode, below }, NOW);
   const line = (mode, below) => parts.barLineHTML(c, { ...ULTRA, menuBar: mode, below }, NOW);
   // Always: there at any level; quiet shows the weekday of the next reset, lit the countdown, and lit is told by the class and the words
   assert.match(strip(item("always", 30)), /^50%·Thu \d\d:\d\d\+6%$/);
   assert.ok(!item("always", 30).includes("capitem lit"));
-  assert.ok(item("always", 60).includes("capitem lit") && /in 5 d \d+ h\+6%$/.test(strip(item("always", 60))), strip(item("always", 60)));
-  // Only when little is left: nothing while quiet, the item and the line while lit
+  assert.ok(item("always", 90).includes("capitem lit") && /in 5 d \d+ h\+6%$/.test(strip(item("always", 90))), strip(item("always", 90)));
+  // Only when little is left: no item while quiet (the line stays: it hides only with Off), the item and the countdown line while lit
   assert.equal(item("whenLow", 30), "");
-  assert.equal(line("whenLow", 30), "");
-  assert.ok(item("whenLow", 60).includes("capitem lit") && line("whenLow", 60).includes("Next reset in 5 d"));
+  assert.ok(strip(line("whenLow", 30)).includes("All accounts50%") && strip(line("whenLow", 30)).includes("Next reset Thu"), "quiet: the line stays");
+  assert.ok(item("whenLow", 90).includes("capitem lit") && line("whenLow", 90).includes("Next reset in 5 d"));
+  assert.equal(parts.barLineShown("whenLow", "quiet"), true);
+  assert.equal(parts.barLineShown("whenLow", "nothing"), false);
+  assert.equal(parts.barLineShown("always", "allFull"), true);
+  assert.equal(parts.barLineShown("off", "lit"), false);
   // Off: nothing at any level, and the profile menus carry no line
   assert.equal(item("off", 99), "");
   assert.equal(line("off", 99), "");
@@ -231,7 +243,7 @@ test("the menu bar item: old numbers, every account full, nothing countable, the
   assert.ok(menu.includes('class="addr"'), "in the menu a hidden address is the blurred stand-in a click shows");
   assert.ok(menu.includes("Open the Dashboard") && menu.includes("Capacity settings") && menu.includes("data-cap-fit=\"menu\""));
   assert.ok(strip(menu).includes("50% left · 0 of 2 full") && strip(menu).includes("Next reset") && strip(menu).includes("1 of 3 accounts isn't counted."));
-  const lit = strip(parts.barMenuHTML(c, { ...ULTRA, below: 60 }, NOW));
+  const lit = strip(parts.barMenuHTML(c, { ...ULTRA, below: 90 }, NOW));
   assert.match(lit, /Next resetin 5 d \d+ h/, lit);   // lit: the countdown first
   const sentence = parts.barSpoken(c, ULTRA, NOW);
   assert.ok(!sentence.includes("example.com") && /^Capacity: 50% of an Ultra week left, 0 of 2 full, 1 not counted\. Next reset Thu \d\d:\d\d brings back 6%\.$/.test(sentence), sentence);
@@ -282,4 +294,169 @@ test("Settings ▸ General ▸ Capacity no longer says the menu bar item and the
   assert.ok(!/not in the app's build yet/i.test(settings));
   // each choice reaches every place that draws a piece
   assert.ok(/data-cap-menubar[^\n]*capChanged/.test(settings) && /data-cap-below[\s\S]{0,300}capChanged/.test(settings) && /data-cap-launcher[^\n]*capChanged/.test(settings) && /data-cap-compare[^\n]*capChanged/.test(settings));
+});
+
+// ── The second round: the app's lit rule, times that stay put, the menu, the widget's footer and ink, names, and the small things ───────────────
+const { readFileSync } = await import("node:fs");
+const src = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const WHO = { order: ["home", "work", "side"], names: {} };
+
+test("lit is the app's rule: the shown number under the level AND what is left under that share of what there'd be full", () => {
+  const f = (left, ceil, over = {}) => ({ counted: 2, full: 0, left, ceil, ...over });
+  assert.equal(parts.barState(f(29.6, 100), 30), "quiet", "29.6 reads 30%, which is not below 30");
+  assert.equal(parts.barState(f(29.4, 100), 30), "lit");
+  assert.equal(parts.barState(f(50, 60), 90), "lit", "50 is under 90% of 60 (54)");
+  assert.equal(parts.barState(f(58, 60), 90), "quiet", "58 reads under 90, but it is not under 90% of 60");
+  assert.equal(parts.barState(f(0.2, 100), 1), "lit");
+  assert.equal(parts.barState(f(3, 100, { full: 2 }), 30), "allFull");
+  assert.equal(parts.barState(f(0, 0, { counted: 0 }), 30), "nothing");
+  // the comments and the words say it too: nothing in the sources still says the line hides with the item
+  assert.ok(!/while the item (is|in the bar is)/.test(src("src/data/capacityBar.ts") + src("src/data/menubar.ts")));
+});
+
+test("a reset is a fixed moment from the page's start: the countdown runs down while the page stays open, and nothing slides", () => {
+  const since = NOW, hour = new Date(NOW.getTime() + 3600000), minute = new Date(NOW.getTime() + 61000);
+  const c0 = cap.build(NOW, "ultra", { ...WHO, since }), c1 = cap.build(minute, "ultra", { ...WHO, since }), c2 = cap.build(hour, "ultra", { ...WHO, since });
+  for (const c of [c1, c2]) {
+    assert.deepEqual(c.facts.resets.map((r) => r.at), c0.facts.resets.map((r) => r.at), "the resets stay where they were");
+    assert.deepEqual(c.facts.renewals.map((r) => r.at), c0.facts.renewals.map((r) => r.at), "so do the renewals");
+  }
+  const lit = { ...ULTRA, below: 90 }, tail = (c, now) => strip(parts.barItemHTML(c, lit, now)).match(/in ([^+]+)\+/)[1].trim();
+  assert.equal(tail(c0, NOW), "5 d 1 h");
+  assert.equal(tail(c1, minute), "5 d 1 h", "61 s later: still 5 d 1 h (the minutes count down, the ceiling of the hour does not move)");
+  assert.equal(tail(c2, hour), "5 d 0 h", "an hour later, an hour less");
+  // the countdown is the same in the item, the menu and the profile line: one moment, one wording
+  assert.ok(strip(parts.barMenuHTML(c2, lit, hour)).includes("in 5 d 0 h") && strip(parts.barLineHTML(c2, lit, hour)).includes("in 5 d 0 h"));
+  // without a start moment (a page built once) the reset is counted from `now`, as before
+  const slide = cap.build(hour, "ultra", WHO);
+  assert.equal(slide.facts.resets[0].at - hour.getTime(), c0.facts.resets[0].at - NOW.getTime());
+  // every piece of the client gets its card from capNow(), which passes the page's start; the Dashboard has no copy of its own
+  const dash = src("src/pages/dashboard.astro");
+  assert.ok(dash.includes("capNow()") && !/buildCapacity\(new Date\(\), prefs\.compared/.test(dash) && !dash.includes("const capWho"));
+  const now = src("src/data/capacityNow.ts");
+  assert.ok(/since \?\?= now/.test(now) && /since \}/.test(now) && now.includes('"cl:minute"'));
+  // one minute event: each piece listens, nothing keeps a clock of its own
+  for (const p of ["src/layouts/Desktop.astro", "src/pages/index.astro", "src/pages/settings.astro", "src/pages/dashboard.astro"]) assert.ok(src(p).includes("MINUTE"), p);
+  assert.ok(!/setInterval\(\(\) => drawCap/.test(src("src/layouts/Desktop.astro")));
+  assert.ok(!/and the minutes\.?\s*$/m.test(src("src/pages/index.astro").split("\n").filter((l) => /Capacity on top of the launcher/.test(l) || /names, and the/.test(l)).join("\n")) || src("src/pages/index.astro").includes("cl:minute") || src("src/pages/index.astro").includes("MINUTE"));
+});
+
+test("the item's menu: a redraw replaces only the block that says the numbers, never the keys", () => {
+  const c = cap.build(NOW, "ultra", WHO), later = new Date(NOW.getTime() + 3600000);
+  const body = parts.barMenuBodyHTML(c, ULTRA, NOW), whole = parts.barMenuHTML(c, ULTRA, NOW);
+  assert.ok(whole === body + parts.BAR_MENU_KEYS && body.startsWith('<div class="mbm-cap"') && body.endsWith("</div>"));
+  assert.ok(!body.includes("<button") && !body.includes("data-mbm"), "the block holds no key to lose focus from");
+  assert.equal((parts.BAR_MENU_KEYS.match(/<button/g) ?? []).length, 2);
+  assert.notEqual(parts.barMenuBodyHTML(cap.build(later, "ultra", { ...WHO, since: NOW }), { ...ULTRA, below: 90 }, later), parts.barMenuBodyHTML(c, { ...ULTRA, below: 90 }, NOW));
+  // the key behaviour (Escape and its opener, keyboard focus, aria-expanded, the redraw of the block, a revealed address kept, placement, scroll, Tab) is in Desktop.astro
+  const d = src("src/layouts/Desktop.astro");
+  assert.ok(/e\.key === "Escape"[^\n]*closeMenu\(true\)/.test(d), "Escape closes it and gives the focus back");
+  assert.ok((d.match(/closeMenu\(true\)/g) ?? []).length >= 3, "so does choosing an item, in the item's menu and in the profiles'");
+  assert.ok(/byKey[^\n]*detail === 0/.test(d) && /if \(byKey\) focusFirst\(menu\)/.test(d), "opened from the keyboard: focus goes to the first key");
+  assert.ok(d.includes("aria-expanded") && d.includes("markOpen"), "the key says it is open");
+  assert.ok(/querySelector<HTMLElement>\("\.mbm-cap"\)/.test(d) && d.includes("keepRevealed"), "only .mbm-cap is replaced, and a revealed address stays");
+  assert.ok(/e\.key !== "Tab"/.test(d) && /"scroll"/.test(d) && /"resize"/.test(d), "Tab stays in the menu; a scroll or a resize closes it");
+  assert.ok(d.includes("getBoundingClientRect") && /below = vh - r\.bottom/.test(d) && /above = r\.top/.test(d), "from the Settings copy it opens downwards, or upwards, inside the window");
+  const reveal = src("src/data/reveal.ts");
+  assert.ok(/export function keepRevealed/.test(reveal));
+});
+
+test("the launcher's block leads to the card where it stands, and says nothing of a card that is off", () => {
+  const c = cap.build(NOW, "ultra");
+  for (const place of ["top", "firstCard", "aboveHistory", "topStrip"]) {
+    const h = parts.launcherHTML(c, NOW, place);
+    assert.ok(h.includes('href="/dashboard/#capacity"') && h.includes("Opens the Dashboard at its capacity card"), place);
+  }
+  const off = parts.launcherHTML(c, NOW, "off");
+  assert.ok(off.includes('href="/dashboard/"') && !off.includes("#capacity") && !off.includes("capacity card") && off.includes('title="Opens the Dashboard"'));
+  // the card has that id wherever it stands
+  const dash = src("src/pages/dashboard.astro");
+  assert.ok(dash.includes('data-cap-host="top" id="capacity"') && /setAttribute\("id", "capacity"\)/.test(dash) && /h\.id = "capacity"/.test(dash) && dash.includes("scrollToCapacity"));
+});
+
+test("the launcher block switched off does not flash: the page hides it before the first paint", () => {
+  assert.ok(/cap-launch-off/.test(src("src/layouts/Base.astro")) && /launcher === false/.test(src("src/layouts/Base.astro")));
+  assert.ok(/\.cap-launch-off \[data-cap-launcher-host\] \{ display: none; \}/.test(src("src/styles/app.css")));
+  assert.ok(src("src/pages/index.astro").includes('toggle("cap-launch-off"'));
+});
+
+test("the Capacity widget's footer is one line, shrinks under a 300 px box and wraps only when it must; the Silver plate reads at 4.5:1 or better", () => {
+  const css = src("src/styles/app.css");
+  assert.ok(/\.wc-foot \{[^}]*flex-wrap: nowrap/.test(css) && /\.wc-foot > span:last-child \{[^}]*font-size: 10px/.test(css));
+  assert.ok(/@container wgc \(max-width: 296px\) \{[^}]*\.wc-foot \{ font-size: 8\.4px/.test(css), "short of the room the two parts need (297 px) it shrinks to 80%");
+  assert.ok(/@container wgc \(max-width: 237px\) \{[\s\S]*?flex-wrap: wrap[\s\S]*?text-align: left/.test(css), "short of the room at 80% (238 px) it wraps, left-aligned");
+  // contrast, from the real values: ink #1c1c1e at 72% over the plate's foot (#c6c8c9), and the three accents
+  const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const foot = hex("#c6c8c9"), ink = hex("#1c1c1e");
+  const silver = css.match(/\.wg-silver\.wgc \{([^}]*)\}/)[1];
+  assert.match(silver, /--muted: color-mix\(in srgb, currentColor 72%, transparent\)/);
+  const muted = ink.map((v, i) => 0.72 * v + 0.28 * foot[i]);
+  assert.ok(ratio(muted, foot) >= 4.5, "muted " + ratio(muted, foot));
+  for (const [name, want] of [["--cap-good", "#1f5f2d"], ["--cap-unit", "#084f79"], ["--cap-warn", "#6b3d00"]]) {
+    assert.ok(silver.includes(`${name}: ${want}`), name);
+    assert.ok(ratio(hex(want), foot) >= 4.5, name + " " + ratio(hex(want), foot));
+  }
+  // and the Silver launcher: labels and keys in the muted ink, percents darker
+  assert.match(css, /\.face-silver \.mini-palette \.mini \.tag \{ color: var\(--muted\); \}/);
+  assert.match(css, /\.face-silver \.mini-palette \.kbd \{[^}]*color: var\(--muted\)/);
+  assert.match(css, /\.face-silver \.mini-palette \.mini \.p \{ filter: brightness\(/);
+});
+
+test("a typed name is escaped wherever it is drawn as markup, and a stored value that isn't a name or a look is ignored", async () => {
+  const bad = `<img src=x onerror=alert(1)>"&`;
+  const menubar = await import("../src/data/menubar.ts");
+  const m = menubar.menuHTML("home", bad);
+  assert.ok(!m.includes("<img") && m.includes("Claude &lt;img src=x onerror=alert(1)&gt;&quot;&amp;"), "the menu's head");
+  assert.ok(!menubar.glyphHTML({ label: true, mode: "bars", countdown: false }, 10, 20, { label: bad, hex: "#fff", dark: true }).includes("<img"), "the icon's label");
+  const panel = await import("../src/data/panelView.ts");
+  assert.ok(!panel.panelHTML("home", "segments", { name: bad }).includes("<img src=x") && !panel.detailsHTML("home", "segments", { name: bad, open: false, split: false }).includes("<img src=x"));
+  // the sources: the aria-label of the bar's icons, Settings' restore heading and folder list, the Dock menu's head and the Waiting on you texts
+  assert.ok(/aria-label="cl_audit \$\{escapeHTML\(p\[a\.id\]\.name\)\}/.test(src("src/layouts/Desktop.astro")));
+  const settings = src("src/pages/settings.astro");
+  assert.ok(/h\.innerHTML = escapeHTML\(/.test(settings) && /\$\{escapeHTML\(prefs\[x\.id\]\.name\)\}/.test(settings));
+  assert.ok(/escapeHTML\(title\(pr\.name/.test(src("src/components/Dock.astro")));
+  assert.equal((src("src/data/waiting.ts").match(/const name = escapeHTML\(nameOf\(id\)\)/g) ?? []).length, 2);
+  // loadWidget: only the four known plates and the five designs, anything else is the default
+  globalThis.localStorage = { getItem: (k) => (k === "cl_audit.widget" ? JSON.stringify(globalThis.__widget) : k === "cl_audit.settings.v4" ? JSON.stringify(globalThis.__prefs ?? {}) : null), setItem() {} };
+  const prefs = await import("../src/data/prefs.ts");
+  const look = (v) => { globalThis.__widget = v; return prefs.loadWidget(); };
+  assert.deepEqual(look({ design: "pace", plate: "silver" }), { design: "pace", plate: "silver" });
+  assert.deepEqual(look({ design: "x", plate: "<b>" }), { design: "segments", plate: "std" });
+  assert.deepEqual(look({ design: 7, plate: null }), { design: "segments", plate: "std" });
+  assert.deepEqual(look("silver"), { design: "segments", plate: "std" });
+  assert.deepEqual(look({ plate: "black", extra: 1 }), { design: "segments", plate: "black" }, "nothing else is let through");
+  // capNow: a stored name that isn't text is ignored (the profile keeps its own name), and the card carries the page's start moment
+  const { capNow } = await import("../src/data/capacityNow.ts");
+  globalThis.__prefs = { home: { name: 42 }, side: { name: { x: 1 } }, work: { name: "Ann" } };
+  const { card } = capNow(NOW);
+  assert.deepEqual(card.rows.map((r) => r.name).sort(), ["Ann", "home", "side"]);
+  const later = capNow(new Date(NOW.getTime() + 3600000)).card;
+  assert.deepEqual(later.facts.resets.map((r) => r.at), card.facts.resets.map((r) => r.at), "the second call keeps the first call's start");
+  globalThis.__prefs = undefined;
+});
+
+test("the profile menu's line says the total in the menu's full ink and the names a weight heavier, and a phone's key and rows are 44 px", () => {
+  const c = cap.build(NOW, "ultra", { ...WHO, names: { side: "<i>x</i>" } });
+  const line = parts.barLineHTML(c, ULTRA, NOW);
+  assert.match(line, /<span class="cl-n">[^<]*<span class="email|<span class="cl-n">/, "the name has its own span");
+  assert.ok(!line.includes("<i>x</i>") && line.includes("&lt;i&gt;x&lt;/i&gt;"));
+  const css = src("src/styles/app.css");
+  assert.match(css, /\.mbm-capline \.cl-1 > b \{ color: #f2f2f4; \}/);
+  assert.match(css, /\.face-silver \.mbm-capline \.cl-1 > b \{ color: #1d1d1f; \}/);
+  assert.match(css, /\.cl-n \{ font-weight: 600; \}/);
+  assert.match(css, /@media \(max-width: 600px\) \{\s*\.cap-mbprev \.capitem \{ min-height: 44px;[^}]*\}\s*\.mb-menu \.mbm-it \{ min-height: 44px;/);
+});
+
+test("the copy: the Home sentence, no 'reads only what cl_audit saves', and the bar's item isn't built where CSS hides it", () => {
+  assert.ok(src("src/pages/index.astro").includes("The launcher, a widget and the menu bar show it too. Settings ▸ General ▸ Capacity moves the card, and turns the card, the launcher's block or the menu bar item off."));
+  assert.ok(!src("src/components/SettingsPage.astro").includes("It reads only what cl_audit saves"));
+  const d = src("src/layouts/Desktop.astro"), css = src("src/styles/app.css");
+  assert.ok(d.includes('matchMedia("(max-width: 600px), (min-width: 861px) and (max-width: 1319px)")') && d.includes("noRoom.matches"));
+  assert.ok(css.includes("@media (min-width: 861px) and (max-width: 1319px) { .mb-cap { display: none; } }") && css.includes("@media (max-width: 600px) { .mb-cap { display: none; } }"), "the two queries are the CSS's own");
+  // the menu's and the chart's code come when the menu opens
+  assert.ok(/import\("\.\.\/data\/capacityParts"\)/.test(d) && /import\("\.\.\/data\/capacityFit"\)/.test(d));
+  assert.ok(!/^\s*import \{[^}]*\} from "\.\.\/data\/capacity(Parts|Fit)";/m.test(d), "no static import of the menu's code in the layout");
+  assert.ok(!/chartSVG|capacityView/.test(src("src/data/capacityBar.ts").replace(/import \{ esc, nameHTML \} from "\.\/capacityView";/, "")), "the item's module carries no chart");
 });
