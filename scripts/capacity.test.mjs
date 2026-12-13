@@ -484,3 +484,65 @@ test("the copy: the Home sentence, no 'reads only what cl_audit saves', and the 
   assert.ok(!/^\s*import \{[^}]*\} from "\.\.\/data\/capacity(Parts|Fit)";/m.test(d), "no static import of the menu's code in the layout");
   assert.ok(!/chartSVG|capacityView/.test(src("src/data/capacityBar.ts").replace(/import \{ esc, nameHTML \} from "\.\/capacityView";/, "")), "the item's module carries no chart");
 });
+
+test("Billing's capacity switch (build 2077): off leaves the account out of the total, pace, timeline, widget, bar item and block; the month stays", () => {
+  const as = cap.build(NOW, "ultra");
+  const off = cap.build(NOW, "ultra", { order: ["home", "work", "side"], names: {}, off: ["side"] });
+  // side (a Pro week = 10%) is gone from the sum: only home counts
+  assert.equal(as.total, "50%");
+  assert.equal(off.total, "44%");
+  assert.equal(off.totalWords[0], "of an Ultra week left · 1 account · 2 not counted");
+  assert.equal(off.facts.counted, 1);
+  assert.deepEqual(off.facts.notCounted.map((n) => n.name), ["work", "side"]);
+  assert.equal(off.facts.notCounted[1].reason, "Not counted: switched off in Billing");
+  assert.equal(off.facts.pace.accounts, 1);
+  assert.equal(off.facts.pace.byAccount.has("side"), false);
+  assert.ok(off.chart.ticks.every((t) => t.name !== "side"), "no reset of side on the timeline");
+  const row = rowOf(off, "side");
+  assert.equal(text(row.line), "Not counted: switched off in Billing");
+  assert.equal(row.adds, "–");
+  assert.equal(row.dim, true);
+  // the month's money does not change: side's plan is still paid, and its renewal still shows
+  assert.match(text(off.needs), /December \$120 plans \+ \$4\.20 credits/);
+  assert.equal(off.facts.spend.total, 124.2);
+  assert.match(text(row.money), /^Renews \d+ \w{3} est\. · \$20$/);
+  // every other form follows the same facts
+  assert.ok(strip(parts.launcherHTML(off, NOW)).includes("44% of an Ultra week · 2 not counted"));
+  assert.ok(strip(parts.launcherHTML(off, NOW)).includes("side renews"), "its renewal is still named: the money stays");
+  assert.ok(strip(parts.widgetCapHTML(off, "medium", "std", NOW)).includes("44%"));
+  assert.ok(strip(parts.barItemHTML(off, ULTRA, NOW)).includes("44%"));
+  assert.ok(strip(parts.barLineHTML(off, ULTRA, NOW)).includes("All accounts44%"));
+});
+
+test("Billing's capacity switch: every account off says so, and still has the month's money line", () => {
+  const all = cap.build(NOW, "ultra", { order: ["home", "work", "side"], names: {}, off: ["home", "work", "side"] });
+  assert.equal(all.total, null);
+  assert.equal(all.allOff, true);
+  assert.match(text(all.needs), /^December \$120 plans \+ \$4\.20 credits$/);
+  const html = view.fullHTML(all);
+  assert.ok(html.includes("Every account is switched off"), html);
+  assert.ok(html.includes("December $120 plans + $4.20 credits"), html);
+  assert.equal(rowOf(all, "work").line.map((r) => r.t).join(""), "Not counted: switched off in Billing");
+  // one account on again is a total, not the message
+  const some = cap.build(NOW, "ultra", { order: ["home", "work", "side"], names: {}, off: ["work", "side"] });
+  assert.equal(some.allOff, false);
+  assert.equal(some.total, "44%");
+  assert.ok(!view.fullHTML(some).includes("switched off</b>"));
+  // a plan that ended has no switch: switching it off changes nothing
+  demo.setFigures("side", { endedSince: "11 Dec" });
+  try {
+    const row = rowOf(cap.build(NOW, "ultra", { order: ["home", "work", "side"], names: {}, off: ["side"] }), "side");
+    assert.equal(text(row.line), "No plan on this account");
+  } finally { demo.setFigures("side", null); }
+});
+
+test("Billing draws two lamp switches in place of Active | Cancelled, and a team seat only the capacity one", () => {
+  const page = src("src/components/SettingsPage.astro"), css = src("src/styles/app.css");
+  assert.ok(!/Active \| Cancelled|data-bill-choice/.test(page + src("src/pages/settings.astro")));
+  assert.equal((page.match(/data-bill-sw="billing"/g) ?? []).length, 1);
+  assert.equal((page.match(/data-bill-sw="capacity"/g) ?? []).length, 2, "one for a paid account, one for a seat");
+  assert.ok(/class="mswitch on" role="switch"[^>]*data-bill-sw="billing"/.test(page), "the demo's own lamp switch");
+  assert.ok(/\.bill-sws \{[^}]*grid-template-columns: var\(--bsw\) var\(--bsw\)/.test(css) && /\.bill-sw2 \{ grid-column: 2; \}/.test(css), "the seat's switch stands in the capacity column");
+  assert.ok(/\.bill-v\[data-bill-verb\] \{ min-width: 44px; \}/.test(css));
+  assert.ok(!/Active or Cancelled/.test(src("src/pages/index.astro")));
+});

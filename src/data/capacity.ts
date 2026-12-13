@@ -46,6 +46,18 @@ export function loadCap(): CapPrefs {
 export function saveCap(p: Partial<CapPrefs>) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...loadCap(), ...p })); } catch {}
 }
+/** The accounts Settings ▸ General ▸ Billing's "capacity" switch has off (build 2077): left out of everything Capacity adds up. */
+const OFF_KEY = "cl_audit.capacityOff";
+export function loadCapOff(): AccountId[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(OFF_KEY) || "[]");
+    if (Array.isArray(v)) return accounts.map((a) => a.id).filter((id) => v.includes(id));
+  } catch {}
+  return [];
+}
+export function saveCapOff(ids: AccountId[]) {
+  try { localStorage.setItem(OFF_KEY, JSON.stringify(ids)); } catch {}
+}
 const multiple = (c: Compared) => COMPARED.find(([k]) => k === c)![2];
 export const comparedTitle = (c: Compared) => COMPARED.find(([k]) => k === c)![1];
 /** "Ultra = 100% · Max = 50% · Pro = 10%": what each plan's full week is worth against the compared plan (Capacity.planSizesLine). */
@@ -98,6 +110,8 @@ export type Line = {
   resetsAt: Date | null;
   isFull: boolean;
   counted: boolean;
+  /** Billing's "capacity" switch is off for it: listed, never added up (an ended plan has no switch). */
+  switchedOff: boolean;
   /** Why there is no weekly reading (a demo state, demo.ts NoReading); null: there is one, or the plan ended. */
   noReading: NoReading | null;
   noPlan: boolean; endedSince: string | null;
@@ -116,6 +130,8 @@ export type Who = {
   /** The moment the page was opened. The demo says "resets in 1 d 6 h" as of then, so a reset is a fixed moment from here on and the
    *  countdown to it runs down while the page stays open (default: `now`, which is right for a page that is built once). */
   since?: Date;
+  /** The profiles whose "capacity" switch in Settings ▸ General ▸ Billing is off. */
+  off?: AccountId[];
 };
 
 /** The profiles' lines, in the profiles' order, from the demo's accounts as they are now (a demo state may have changed them).
@@ -133,11 +149,12 @@ export function lines(now: Date, c: Compared, who?: Who): Line[] {
     const used = ended || why ? null : a.week;
     const readMin = ageMin(a);
     const rate = used != null && DEMO_RATE[a.id] > 0 ? DEMO_RATE[a.id] : null;
-    const counted = size != null && used != null;
+    const switchedOff = !ended && !!who?.off?.includes(a.id);
+    const counted = size != null && used != null && !switchedOff;
     return {
       id: a.id, name: who?.names[a.id]?.trim() || a.name, plan: a.plan, size, used, readMin, stale: readMin > STALE_AFTER,
       resetsAt: used == null ? null : new Date((who?.since ?? now).getTime() + a.weekLeftMin * 60000),
-      isFull: used != null && used < FULL_BELOW, counted, noReading: why, noPlan: ended, endedSince: a.endedSince,
+      isFull: used != null && used < FULL_BELOW, counted, switchedOff, noReading: why, noPlan: ended, endedSince: a.endedSince,
       price: ended ? null : bill.price, org: bill.org,
       renewAt: ended ? null : renewsAt(a.id, who?.since ?? now),
       credits: why === "signedOut" || why === "none" || !a.creditsOn?.enabled || !a.creditsOn.used ? 0 : a.creditsOn.used,
@@ -276,6 +293,8 @@ export type Chart = {
 export type Card = {
   note: string; total: string | null; totalWords: string[]; chart: Chart | null; needs: Run[]; notes: Run[][];
   rows: Row[]; rowsHint: string; caption: string; unit: string;
+  /** Every account's "capacity" switch in Billing is off: the card says so, and still has the month's money line. */
+  allOff: boolean;
   panel: { total: string | null; next: string | null; second: string | null; caution: boolean; spoken: string };
   spoken: string;
   /** The numbers every form of the card is made from (the launcher's block, the widget, the menu bar item): worked out once, here. */
@@ -358,9 +377,12 @@ export function build(now: Date, c: Compared, who?: Who): Card | null {
   const caption = `Each bar is the account's own week; the number beside it is what it adds, against ${unit}. A full week of each plan: ${planSizesLine(c)}.`;
   const hint = `what each adds, against ${unit}`;
   const rows = ls.map((l) => row(l, now, unit));
-  const hardly = { note: accountsWords, rows, rowsHint: hint, caption, unit, facts: f };
+  const allOff = ls.every((l) => l.switchedOff);
+  const hardly = { note: accountsWords, rows, rowsHint: hint, caption, unit, allOff, facts: f };
   if (!counted.length) {
-    return { ...hardly, note: `${accountsWords} · ${readNote}`, total: null, totalWords: [], chart: null, needs: [], notes: [], panel: { total: null, next: null, second: null, caution: false, spoken: "Capacity: nothing to add up." }, spoken: "Nothing to add up yet." };
+    // the month's money is not Capacity's to switch off: every account off still shows it (the plans still paid and the credits)
+    const monthOnly = allOff ? monthLine(now, ls.filter((l) => l.price != null).map((l) => l.id), ls.reduce((s, l) => s + l.credits, 0)) : null;
+    return { ...hardly, note: allOff ? accountsWords : `${accountsWords} · ${readNote}`, total: null, totalWords: [], chart: null, needs: monthOnly ? [{ t: monthOnly }] : [], notes: [], panel: { total: null, next: null, second: null, caution: false, spoken: "Capacity: nothing to add up." }, spoken: "Nothing to add up yet." };
   }
   const total = percent(left), allFull = full === counted.length;
   const words = [`of ${weekOf(unit)} left` + (counted.length === 1 ? " · 1 account" + (allFull ? " · full" : "") : allFull ? ` · all ${counted.length} full` : ` · ${full} of ${counted.length} full`) + (missing > 0 ? ` · ${missing} not counted` : "")];
@@ -388,8 +410,9 @@ function row(l: Line, now: Date, unit: string): Row {
   const line: Run[] = [];
   let tag: string | null = null, money_: Run[] = [];
   if (!l.counted) {
-    // why not, in the app's order (CapacityCard.row): the size first, then the reading (signed out says so, in the caution colour)
-    if (l.size == null) line.push(l.noReading === "signedOut" ? { t: "Signed out", k: "caution" } : { t: l.noPlan ? "No plan on this account" : "Plan size not known", k: "muted" });
+    // why not, in the app's order (CapacityCard.row): your own switch first, then the size, then the reading (signed out says so, in the caution colour)
+    if (l.switchedOff) line.push({ t: "Not counted: switched off in Billing", k: "muted" });
+    else if (l.size == null) line.push(l.noReading === "signedOut" ? { t: "Signed out", k: "caution" } : { t: l.noPlan ? "No plan on this account" : "Plan size not known", k: "muted" });
     else if (l.noPlan) line.push({ t: "No plan on this account", k: "muted" });
     else if (l.noReading === "signedOut") line.push({ t: "Signed out", k: "caution" });
     else if (l.noReading === "otherAccount") line.push({ t: "Its numbers were read for another account", k: "muted" });

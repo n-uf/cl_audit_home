@@ -1,6 +1,6 @@
 // The Capacity card as this page has it now, and the one minute every piece of Capacity turns on. Client only; small on purpose: every page with the
 // menu bar loads it, while the chart code (data/capacityFit.ts) and the menu's words (data/capacityParts.ts) come when a menu opens.
-import { build, loadCap, type Card, type CapPrefs } from "./capacity";
+import { build, loadCap, loadCapOff, type Card, type CapPrefs } from "./capacity";
 import type { AccountId } from "./demo";
 import { loadOrder, loadPrefs } from "./prefs";
 
@@ -15,7 +15,7 @@ export function capNow(now = new Date()): { card: Card | null; cap: CapPrefs } {
   const cap = loadCap();
   const names: Partial<Record<AccountId, string>> = {};
   for (const [id, p] of Object.entries(loadPrefs())) if (typeof p?.name === "string") names[id as AccountId] = p.name;
-  return { card: build(now, cap.compared, { order: loadOrder(), names, since }), cap };
+  return { card: build(now, cap.compared, { order: loadOrder(), names, off: loadCapOff(), since }), cap };
 }
 
 /** One shared minute for the page: every piece that says a countdown or the month (the bar item, the launcher's block, the widgets, the
