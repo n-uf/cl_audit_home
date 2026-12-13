@@ -1,18 +1,9 @@
 // Draws the timelines of the launcher's block, the widget and the menu bar menu again at the width they have (the app's chart is a Canvas at its
 // own width: its text is 10 px, never scaled), with the words measured by the browser. Client only: the server draws each at a guessed width
 // (data/capacityParts.ts), so the page has a picture before this runs.
-import { build, loadCap, type Card, type CapPrefs } from "./capacity";
-import type { AccountId } from "./demo";
+import type { Card } from "./capacity";
 import { chartSVG, type Measure } from "./capacityView";
 import { FIT_H, chartFor, type FitKind } from "./capacityParts";
-import { loadOrder, loadPrefs } from "./prefs";
-
-/** The card as the visitor has it now: their Settings ▸ General ▸ Capacity, the profiles' order and names (what the Dashboard draws it from). */
-export function capNow(now = new Date()): { card: Card | null; cap: CapPrefs } {
-  const cap = loadCap();
-  const names = Object.fromEntries(Object.entries(loadPrefs()).map(([id, p]) => [id, p.name])) as Partial<Record<AccountId, string>>;
-  return { card: build(now, cap.compared, { order: loadOrder(), names }), cap };
-}
 
 let measure: Measure | null = null;
 const textWidth = (): Measure => {

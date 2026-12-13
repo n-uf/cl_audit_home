@@ -9,7 +9,7 @@ import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
 import { backWords, countdownWords, fableShown, fullLimit, weekResetFor, numlineHTML } from "./panelView";
 import { WEEK_RESET_WORDS } from "./weekReset.mjs";
 import { menuWaitingHTML } from "./waiting";
-import { addressRowHTML, shortText } from "./emails";
+import { addressRowHTML, escapeHTML, shortText } from "./emails";
 import { TERMINAL, SPLIT_WORDS, windowLineHTML } from "./split";
 import type { MenuBarLook } from "./prefs";
 
@@ -47,7 +47,7 @@ export function glyphHTML(look: MenuBarLook, five: number | null, week: number |
   const body = o.ended ? `<span class="mbg-ended" style="color:${fg}">${NO_PLAN_WORDS.ended}</span>` : o.old ? "" : cd && (look.style === "number" || look.style === "twoNumbers") ? ""
     : cd && (look.style === "barsNumber" || look.style === "ringNumber") ? (look.style === "barsNumber" ? bars : ring)
     : { bars, barsNumber: bars + num, ring, ringNumber: ring + num, number: num, twoNumbers: two }[look.style];
-  const label = (look.label || o.ended) && o.label ? `<span class="mbg-lab" style="color:${fg}">${o.label}</span>` : "";
+  const label = (look.label || o.ended) && o.label ? `<span class="mbg-lab" style="color:${fg}">${escapeHTML(o.label)}</span>` : "";
   // old numbers (after 26.12.0, OldNumbers): an amber warning triangle and the age after the drawing, in every icon style, and
   // before the countdown while a limit is full; the numbers themselves are drawn dimmed (.old)
   // (MenuBar.swift, `warning()`): the sign and the age stand IN PLACE of the drawing ("WORK ⚠ 48m", no bars, ring or numbers); while a
@@ -145,7 +145,7 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // numbers, when they were read ("Updated 14:02 · 12 min ago"; on a line of its own when it doesn't fit); no status dot: it is on the icon
   // a plan that ended (NoPlanWords): nothing is read, so no "Updated …"; one line in place of the limits, "No plan to read" under the account
   const read = a.oldMin == null && ended == null ? `<span class="mbm-read">${updatedLine(a)}</span>` : "";
-  return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b>${full ? `<span class="hot">${full}</span>` : ""}${oldTag}${read}</div>` +
+  return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${escapeHTML(name)}</b>${full ? `<span class="hot">${full}</span>` : ""}${oldTag}${read}</div>` +
     // the account in use under the name, with its lamp and its short name (plain text: the menu is built each time it
     // opens, so the short name reads as the setting says then); in the split by hand Terminal's account, " · Terminal",
     // and the amber line, a link to Settings ▸ Accounts, under the numbers (they are that account's)
@@ -162,7 +162,8 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     `<a class="mbm-status" href="https://status.claude.com" target="_blank" rel="noopener" title="${STATUS_WORDS.help}"><i aria-hidden="true"></i><span>${STATUS_WORDS.problem}<span class="sr-only"> (opens in a new tab)</span></span><span class="arr" aria-hidden="true">↗</span></a>` +
     (!o.split && f && a.creditsOn?.enabled && a.creditsOn.used != null ? `<div class="mbm-sub credit">${creditsLine(a.creditsOn)}</div>` : "") +
     (o.split ? `<div class="mbm-split">${windowLineHTML(id)}</div>` : "") +
-    // Capacity (data/capacityParts.ts barLineHTML): "All accounts 188% · 3 of 5 full" and the next reset, there while the item in the bar is
+    // Capacity (data/capacityBar.ts barLineHTML): "All accounts 188% · 3 of 5 full" and the next reset, there with Always and with Only when
+    // little is left (lit or not), gone with Off or when there is nothing to add up
     (o.cap ? `<hr>${o.cap}` : "") +
     reset +
     // Waiting on you (26.12.0, MenuBar.swift WaitingMenu.add, data/waiting.ts): after the row and "Use a week reset…", a

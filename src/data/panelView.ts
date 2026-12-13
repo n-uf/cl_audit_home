@@ -2,7 +2,7 @@
 // drawn from a profile's figures. "large" is the full panel (Settings preview); otherwise the compact one
 // the Dock shows on a click. Same layout rules as the app's PanelDesigns.swift.
 import { accounts, rgbOf, updatedLine, numbersWords, NO_PLAN_WORDS, type AccountId } from "./demo";
-import { emailHTML } from "./emails";
+import { emailHTML, escapeHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
 import { creditsRow, creditsFill, creditsSegmentTone, creditsBreathing, CREDITS_NEAR_FROM, CREDITS_ROW_WORDS, CREDITS_ROW_COLORS } from "./credits.mjs";
 import { weekResetInMenu, weekResetAsKey, WEEK_RESET_WORDS } from "./weekReset.mjs";
@@ -289,7 +289,7 @@ export function cardLimitsLabel(id: AccountId, none = false) {
 export function panelHTML(id: AccountId, design: Design, opts: { name?: string; note?: string } = {}) {
   const a = accounts.find((x) => x.id === id)!;
   const name = opts.name ?? a.name;
-  const head = `<div class="pn-head small"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${name}</b><span class="pn-plan">${a.plan}</span></div>`;   // the profile's light (26.11.81, ProfileLED)
+  const head = `<div class="pn-head small"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${escapeHTML(name)}</b><span class="pn-plan">${a.plan}</span></div>`;   // the profile's light (26.11.81, ProfileLED)
   return `<div class="pn">${head}${limitsHTML(id, design, false, false, { credits: true })}${numlineHTML(id)}<div class="pn-sub pn-note">${opts.note ?? ""}</div></div>`;
 }
 
@@ -307,7 +307,7 @@ export function detailsHTML(id: AccountId, design: Design, opts: { name?: string
     ? `<i class="lamp amber"></i><span class="addr">${emailHTML(TERMINAL.email)}</span><span class="pn-tag">· ${SPLIT_WORDS.terminal}</span>`   // words: SEO (v26.11.88)
     : `<i class="lamp"></i><span class="addr">${emailHTML(a.email)}</span>`;
   const head = `<div class="pn-head"><span class="ico" data-ico="${id}"><img src="${opts.icon ?? a.icon}" data-acc-icon="${id}" alt="" width="52" height="52"></span>` +
-    `<div class="pn-who"><div class="pn-title"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><span>Claude ${name}</span>${split ? twoNamesBadgeHTML("terminal") : ""}</div>` +
+    `<div class="pn-who"><div class="pn-title"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><span>Claude ${escapeHTML(name)}</span>${split ? twoNamesBadgeHTML("terminal") : ""}</div>` +
     `<div class="pn-acc">${line}</div>` +
     // the plan capsule under the account line, as the app draws it today (Details.swift); the sketch's split has none
     (split ? "" : `<span class="pn-plan">${a.plan} plan</span>`) + `</div>` +

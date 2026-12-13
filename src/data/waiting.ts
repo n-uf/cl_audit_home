@@ -19,6 +19,7 @@
 import type { AccountId } from "./demo";
 import { accounts } from "./demo";
 import { loadPrefs } from "./prefs";
+import { escapeHTML } from "./emails";
 
 /** The one switch for the whole demo of Waiting on you: false hides every piece of it. */
 export const WAITING_ON_YOU = true;
@@ -236,7 +237,7 @@ function openSheet(id: AccountId, ask: Ask) {
   const veil = document.querySelector<HTMLElement>("[data-wy-veil]");
   if (!veil) return;
   veil.dataset.wyFor = id; veil.dataset.wyAsk = ask;
-  const name = nameOf(id);
+  const name = escapeHTML(nameOf(id));   // (typed by the visitor, and drawn as HTML below)
   const title = ask === "turnOn" ? WAITING_WORDS.onTitle(name) : ask === "turnOff" ? WAITING_WORDS.offTitle(name) : WAITING_WORDS.blockedTitle;
   const text = ask === "turnOn" ? WAITING_WORDS.onText : ask === "turnOff" ? WAITING_WORDS.offText : `${WAITING_WORDS.blocked} ${WAITING_WORDS.blockedKeep}`;
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -269,7 +270,7 @@ function notifyArrived(id: AccountId) {
   const s = state().set[id];
   const tell = rowsOf(id).filter((r) => r.min < 2 && (s.notify === "finished" ? true : s.notify === "needsYou" ? needsYou(r) : false));
   if (!tell.length) return;
-  const name = nameOf(id);
+  const name = escapeHTML(nameOf(id));
   const box = document.createElement("div");
   box.className = "wy-nts"; box.setAttribute("role", "status"); box.dataset.wyFor = id;
   box.innerHTML = tell.map((r) => `<div class="wy-nt"><span class="wy-nt-ic" aria-hidden="true"><i style="height:62%"></i><i style="height:40%"></i></span>` +

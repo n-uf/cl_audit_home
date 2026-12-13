@@ -30,6 +30,17 @@ function hide(el: HTMLElement) { el.classList.remove("revealed"); shown.delete(e
 function hideAll() { shown.forEach(hide); }
 function show(el: HTMLElement) { hideAll(); el.classList.add("revealed"); shown.add(el); }
 
+/** Runs `swap`, which draws again something inside `box`, and keeps shown the addresses in `box` that were shown, by their place in it:
+ *  a menu that redraws each minute doesn't hide the address the visitor has just clicked. */
+export function keepRevealed(box: HTMLElement, swap: () => void) {
+  const list = () => [...box.querySelectorAll<HTMLElement>(TARGET)];
+  const was = list().flatMap((el, i) => (el.classList.contains("revealed") ? [i] : []));
+  was.forEach((i) => shown.delete(list()[i]));
+  swap();
+  const now = list();
+  for (const i of was) if (now[i] && hiding()) { now[i].classList.add("revealed"); shown.add(now[i]); }
+}
+
 // capturing, on the document: it runs before the click reaches a row or a key around the address, and stops there
 document.addEventListener("click", (e) => {
   if (!hiding()) return;
