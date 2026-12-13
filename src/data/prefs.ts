@@ -98,9 +98,19 @@ function reorder(sel: string, attr: string, after?: (el: HTMLElement, i: number)
 /** General ▸ How usage looks ▸ Widget: how the "Claude usage" widget draws the limits, and its look (26.11.0). */
 export type WidgetLook = { design: Design; plate: "system" | "std" | "black" | "silver" };
 const WIDGET_KEY = "cl_audit.widget";
+const WIDGET_PLATES: WidgetLook["plate"][] = ["system", "std", "black", "silver"];
+const WIDGET_DESIGNS: Design[] = ["glow", "rings", "numbers", "segments", "pace"];
+/** What is stored is taken only as far as it is one of the known looks and designs: anything else is the default. */
 export function loadWidget(): WidgetLook {
-  try { const v = JSON.parse(localStorage.getItem(WIDGET_KEY) || "null"); if (v && typeof v === "object") return { design: "segments", plate: "std", ...v }; } catch {}
-  return { design: "segments", plate: "std" };
+  const out: WidgetLook = { design: "segments", plate: "std" };
+  try {
+    const v = JSON.parse(localStorage.getItem(WIDGET_KEY) || "null");
+    if (v && typeof v === "object") {
+      if (WIDGET_PLATES.includes(v.plate)) out.plate = v.plate;
+      if (WIDGET_DESIGNS.includes(v.design)) out.design = v.design;
+    }
+  } catch {}
+  return out;
 }
 export function saveWidget(w: WidgetLook) { try { localStorage.setItem(WIDGET_KEY, JSON.stringify(w)); } catch {} }
 

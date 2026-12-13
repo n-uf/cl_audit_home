@@ -111,7 +111,12 @@ const STALE_AFTER = 30;   // minutes (Capacity.staleAfter)
 const FULL_BELOW = 0.5;   // points of its own week (Capacity.fullBelow)
 
 /** The profiles as the page has them: the order they are in (the Dashboard's cards, which a drag changes) and the names. */
-export type Who = { order: AccountId[]; names: Partial<Record<AccountId, string>> };
+export type Who = {
+  order: AccountId[]; names: Partial<Record<AccountId, string>>;
+  /** The moment the page was opened. The demo says "resets in 1 d 6 h" as of then, so a reset is a fixed moment from here on and the
+   *  countdown to it runs down while the page stays open (default: `now`, which is right for a page that is built once). */
+  since?: Date;
+};
 
 /** The profiles' lines, in the profiles' order, from the demo's accounts as they are now (a demo state may have changed them).
  *  `who` is the visitor's own order and names; the profiles as built without it. */
@@ -131,10 +136,10 @@ export function lines(now: Date, c: Compared, who?: Who): Line[] {
     const counted = size != null && used != null;
     return {
       id: a.id, name: who?.names[a.id]?.trim() || a.name, plan: a.plan, size, used, readMin, stale: readMin > STALE_AFTER,
-      resetsAt: used == null ? null : new Date(now.getTime() + a.weekLeftMin * 60000),
+      resetsAt: used == null ? null : new Date((who?.since ?? now).getTime() + a.weekLeftMin * 60000),
       isFull: used != null && used < FULL_BELOW, counted, noReading: why, noPlan: ended, endedSince: a.endedSince,
       price: ended ? null : bill.price, org: bill.org,
-      renewAt: ended ? null : renewsAt(a.id, now),
+      renewAt: ended ? null : renewsAt(a.id, who?.since ?? now),
       credits: why === "signedOut" || why === "none" || !a.creditsOn?.enabled || !a.creditsOn.used ? 0 : a.creditsOn.used,
       rate,
       left: counted ? (100 - used!) * size! : null,
