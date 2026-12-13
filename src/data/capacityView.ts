@@ -205,6 +205,7 @@ export const CHART_W = { full: 520, short: 300 };
 export const CHART_H = { full: 176, short: 128 };
 
 const headline = (c: Card, split: boolean) => {
+  if (c.allOff) return `<div class="cap-head"><span class="cap-msg"><b>Every account is switched off</b><span>Turn one on again in Settings ▸ General ▸ Billing.</span></span></div>`;
   if (c.total == null) return `<div class="cap-head"><span class="cap-msg"><b>Nothing to add up yet</b><span>Each account below says why it isn't counted.</span></span></div>`;
   const words = split ? c.totalWords.flatMap((w) => w.split(" · ")) : c.totalWords;
   return `<div class="cap-head"><b class="cap-total">${esc(c.total)}</b><span class="cap-words">${words.map((w) => `<span>${esc(w)}</span>`).join("")}</span></div>`;

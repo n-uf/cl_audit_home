@@ -32,7 +32,7 @@ const jsonLd = [
   import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, dockRunsChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
-  import { loadCap, saveCap, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
+  import { loadCap, saveCap, loadCapOff, saveCapOff, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
   import { capNow, MINUTE } from "../data/capacityNow";
   import { fitCapCharts } from "../data/capacityFit";
   import { barItemHTML, widgetCapHTML, type WidgetSize } from "../data/capacityParts";
@@ -544,6 +544,9 @@ const jsonLd = [
         if (day && el && document.activeElement !== el) el.value = dayWords(day);
       }
       $("[data-bill-month]")!.textContent = MONTH[now.getMonth()];
+      // the capacity switches show what this browser kept
+      const off = loadCapOff();
+      for (const x of accounts) setSwitch($(`[data-bill-id="${x.id}"] [data-bill-sw="capacity"]`), !off.includes(x.id));
     };
     const showWidget = () => {
       const w = loadWidget();
@@ -799,13 +802,22 @@ const jsonLd = [
         pulse(s, $("[data-demo-t]"), toOn, 2000, () => { setSwitch(s, toOn); $("[data-demo-t]")!.textContent = toOn ? "on" : "off"; });
         return;
       }
-      // General ▸ Billing: Active | Cancelled (a cancelled plan ends, it doesn't renew). Demo: nothing is saved.
-      if ((b = pick("[data-bill-choice]"))) {
-        const row = b.closest<HTMLElement>(".bill-row")!, cancelled = b.dataset.billChoice === "cancelled";
-        row.querySelectorAll<HTMLElement>("[data-bill-choice]").forEach((x) => x.classList.toggle("on", x === b));
-        const verb = row.querySelector<HTMLElement>("[data-bill-verb]")!;
-        verb.textContent = cancelled ? "Ends" : "Renews";
-        verb.classList.toggle("bill-ends", cancelled);
+      // General ▸ Billing, build 2077: two lamp switches. billing off = the plan is cancelled (Renews becomes Ends, in amber; a demo,
+      // nothing is saved); capacity off leaves the account out of everything Capacity adds up (kept in this browser, data/capacity.ts).
+      if ((b = pick("[data-bill-sw]"))) {
+        const row = b.closest<HTMLElement>(".bill-row")!, on = !b.classList.contains("on");
+        setSwitch(b, on);
+        if (b.dataset.billSw === "billing") {
+          const verb = row.querySelector<HTMLElement>("[data-bill-verb]")!;
+          verb.textContent = on ? "Renews" : "Ends";
+          verb.classList.toggle("bill-ends", !on);
+          b.setAttribute("aria-label", `${row.dataset.billName}: billing, ${on ? "renews" : "ends"}`);
+        } else {
+          const id = row.dataset.billId as AccountId, off = loadCapOff().filter((x) => x !== id);
+          if (!on) off.push(id);
+          saveCapOff(off);
+          capChanged();
+        }
         return;
       }
       // General ▸ Capacity ▸ In the launcher: the block on top of the home page's launcher
