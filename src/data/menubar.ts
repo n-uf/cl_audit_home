@@ -3,7 +3,7 @@
 // 5-hour inside), Ring + number, Number (the fuller limit), Two numbers. Colours: the level colours, System (the menu
 // bar's own colour), Accent (the Mac's accent colour) or the profile's colour. A full limit shows the countdown beside
 // the icon ("1h 42m"), or only turns red; in System it's never red (the countdown shows it).
-import { accounts, standby, offerOrder, clockAgo, oldSpan, updatedLine, NO_PLAN_WORDS, noPlanMenuLine, type AccountId, type CreditsOn } from "./demo";
+import { accounts, standby, offerOrder, clockAgo, oldSpan, updatedLine, NO_PLAN_WORDS, noPlanMenuLine, noReadingOf, noReadingWords, type AccountId, type CreditsOn } from "./demo";
 import { STATUS_WORDS } from "./claudeStatus";
 import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
 import { backWords, countdownWords, fableShown, fullLimit, weekResetFor, numlineHTML } from "./panelView";
@@ -16,8 +16,12 @@ import type { MenuBarLook } from "./prefs";
 const level = (p: number) => (p >= 95 ? "#eb445b" : p >= 80 ? "#ef4444" : p >= 50 ? "#f59e0b" : "#22c55e");
 const RED = "#eb445b", ACCENT = "#0a84ff";   // a full limit is crimson (26.11.1: from 95 %)
 
-/** The icon as HTML. `five`/`week` null = no numbers yet; `dark` = the menu bar it sits in. */
-export function glyphHTML(look: MenuBarLook, five: number | null, week: number | null, o: { label?: string; hex?: string; dark: boolean; countdown?: string; old?: string; ended?: boolean }) {
+/** After the label while the profile's numbers wait for Terminal's sign-in: "HOME sign in" (MenuBarGlyph.signInWord). */
+export const SIGN_IN_WORD = "sign in";   // words: SEO (the app's)
+const NO_NUMBERS = "No numbers yet";   // words: SEO (the app's, MenuBarRow)
+
+/** The icon as HTML. `five`/`week` null = no numbers yet; `signIn` = none until Terminal signs in; `dark` = the menu bar it sits in. */
+export function glyphHTML(look: MenuBarLook, five: number | null, week: number | null, o: { label?: string; hex?: string; dark: boolean; countdown?: string; old?: string; ended?: boolean; signIn?: boolean }) {
   const fg = o.dark ? "#f2f2f2" : "#1d1d1f";
   const track = o.dark ? "rgba(255,255,255,.28)" : "rgba(0,0,0,.2)";
   const full = (five ?? 0) >= 100 || (week ?? 0) >= 100;
@@ -44,10 +48,12 @@ export function glyphHTML(look: MenuBarLook, five: number | null, week: number |
   const cd = full && look.whenFull === "countdown" && o.countdown ? `<span class="mbg-cd" style="color:${sys ? fg : RED}">${o.countdown}</span>` : "";
   // full with the countdown: the number styles show only the countdown; the bars and rings keep their drawing
   // a plan that ended (NoPlanWords): "SIDE ended", the word after the label in place of the drawing and the countdown
-  const body = o.ended ? `<span class="mbg-ended" style="color:${fg}">${NO_PLAN_WORDS.ended}</span>` : o.old ? "" : cd && (look.style === "number" || look.style === "twoNumbers") ? ""
+  // signed out, expired or on another account: "HOME sign in" in amber (the bar's ink in the System colours), never empty bars
+  const body = o.ended ? `<span class="mbg-ended" style="color:${fg}">${NO_PLAN_WORDS.ended}</span>`
+    : o.signIn ? `<span class="mbg-signin"${sys ? ` style="color:${fg}"` : ""}>${SIGN_IN_WORD}</span>` : o.old ? "" : cd && (look.style === "number" || look.style === "twoNumbers") ? ""
     : cd && (look.style === "barsNumber" || look.style === "ringNumber") ? (look.style === "barsNumber" ? bars : ring)
     : { bars, barsNumber: bars + num, ring, ringNumber: ring + num, number: num, twoNumbers: two }[look.style];
-  const label = (look.label || o.ended) && o.label ? `<span class="mbg-lab" style="color:${fg}">${escapeHTML(o.label)}</span>` : "";
+  const label = (look.label || o.ended || o.signIn) && o.label ? `<span class="mbg-lab" style="color:${fg}">${escapeHTML(o.label)}</span>` : "";
   // old numbers (after 26.12.0, OldNumbers): an amber warning triangle and the age after the drawing, in every icon style, and
   // before the countdown while a limit is full; the numbers themselves are drawn dimmed (.old)
   // (MenuBar.swift, `warning()`): the sign and the age stand IN PLACE of the drawing ("WORK ⚠ 48m", no bars, ring or numbers); while a
@@ -68,6 +74,8 @@ export const ageShort = (min: number) => (min < 60 ? `${min}m` : min < 1440 ? `$
 export function profileGlyph(id: AccountId, look: MenuBarLook, label: string, hex: string, dark: boolean) {
   const a = accounts.find((x) => x.id === id)!, f = fullLimit(id);
   // (the countdown of the full limit that holds it back: the 5-hour, or the week in the demo's Week full state)
+  const why = noReadingOf(id);   // (no numbers in this demo state: signed out or on another account waits for a sign-in, else none yet)
+  if (why) return glyphHTML(look, null, null, { label, hex, dark, signIn: why !== "none" });
   return glyphHTML(look, a.five, a.week, { label, hex, dark, countdown: f ? countdownWords(f.left) : undefined, old: a.oldMin != null ? ageShort(a.oldMin) : undefined, ended: a.endedSince != null });
 }
 
@@ -121,22 +129,26 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // them (a click opens the Switch page with it picked), Sign in to another account…. In the split, the key: Claude Code's
   // own sign-in in Terminal with the app's account filled in ("Sign Terminal in to …"). Terminal's account in the
   // demo's split is one the profile doesn't list, so it has no row of its own.
+  // signed out, expired or on another account (a demo state with no reading): the same key, first in the list; signed out has no
+  // account in use to tick (an expired sign-in still names its own)
+  const why = o.split ? null : noReadingOf(id), words = why ? noReadingWords(id) : "";
+  const signIn = why === "signedOut" || why === "otherAccount", gone = signIn && /signed out/.test(words);
   const accountRows =
-    `<div class="mbm-it cur arow"><span class="ck">✓</span><span>${addressRowHTML(a.email)}</span></div>` +
+    (gone ? "" : `<div class="mbm-it cur arow"><span class="ck">✓</span><span>${addressRowHTML(a.email)}</span></div>`) +
     (ended != null ? `<div class="mbm-sub">${NO_PLAN_WORDS.underRow}</div>` : "") +
     // (26.11.89, MenuRows' MenuAccountRowView: while addresses are hidden the words after the address, its tag, are a step
     // smaller and quieter: .arow-tag; shown, a native item's title, all one size)
-    (o.split ? `<button type="button" class="mbm-it arow lined" data-mbm="signin"><span>${SPLIT_WORDS.terminalKey} to</span><span class="ad">${addressRowHTML(a.email)}</span><span class="arow-tag">…</span></button>` : "") +   // words: SEO (v26.11.88, DockMenuAccounts.swift)
+    (o.split || signIn ? `<button type="button" class="mbm-it arow lined" data-mbm="signin"><span>${SPLIT_WORDS.terminalKey} to</span><span class="ad">${addressRowHTML(a.email)}</span><span class="arow-tag">…</span></button>` : "") +   // words: SEO (v26.11.88, DockMenuAccounts.swift)
     offerOrder(standby[id]).map(sw).join("") +
     `<button type="button" class="mbm-it" data-mbm="addaccount">Sign in to another account…</button><hr>`;   // words: SEO (v26.11.88)
   // the full limit that holds the profile back (the 5-hour, or the week: the demo's Week full state), as FullLimit.title
   // says it; none in the split (Terminal's sample figures aren't full)
-  const f = o.split ? null : fullLimit(id);
+  const f = o.split || why ? null : fullLimit(id);
   const full = f ? `${f.name} full${f.other ? ` · ${f.other} too` : ""} · in ${countdownWords(f.left)}` : "";   // words: SEO (the app's, FullLimit.title)
   // the week at 95% or full, where Claude Code offers week resets (26.12.0, WeekReset.inMenu): "Use a week reset…" right
   // after the profile's row (its week line, Fable's and the credits), before the accounts
   const waiting = menuWaitingHTML(id);
-  const reset = !o.split && weekResetFor(id).inMenu
+  const reset = !o.split && !why && weekResetFor(id).inMenu
     ? `<button type="button" class="mbm-it" data-mbm="weekreset" title="${WEEK_RESET_WORDS.help}">${WEEK_RESET_WORDS.menu}</button>` : "";
   // the profile's light before its name (26.11.81, ProfileLED), in its colour as set in Settings; a full limit at the
   // right, in crimson, with the time to its reset (no plan here)
@@ -144,14 +156,16 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // the header (MenuBarRow.header): the light and name, a full limit's words (crimson), then old numbers' amber tag or, for fresh
   // numbers, when they were read ("Updated 14:02 · 12 min ago"; on a line of its own when it doesn't fit); no status dot: it is on the icon
   // a plan that ended (NoPlanWords): nothing is read, so no "Updated …"; one line in place of the limits, "No plan to read" under the account
-  const read = a.oldMin == null && ended == null ? `<span class="mbm-read">${updatedLine(a)}</span>` : "";
+  const read = a.oldMin == null && ended == null && !why ? `<span class="mbm-read">${updatedLine(a)}</span>` : "";
   return `<div class="mbm-head"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i><b>Claude ${escapeHTML(name)}</b>${full ? `<span class="hot">${full}</span>` : ""}${oldTag}${read}</div>` +
     // the account in use under the name, with its lamp and its short name (plain text: the menu is built each time it
     // opens, so the short name reads as the setting says then); in the split by hand Terminal's account, " · Terminal",
     // and the amber line, a link to Settings ▸ Accounts, under the numbers (they are that account's)
     (o.split ? `<div class="mbm-acc split"><i></i>${shortText(TERMINAL.email)} · ${SPLIT_WORDS.terminal}</div>`   // words: SEO (v26.11.88)
-      : `<div class="mbm-acc"><i></i>${shortText(a.email)}</div>`) +
+      : `<div class="mbm-acc${why ? " off" : ""}"><i></i>${shortText(a.email)}</div>`) +
     (ended != null ? `<div class="mbm-sub">${noPlanMenuLine(ended)}</div>` :
+      // no numbers: the card's heading says why ("Terminal is signed out"), in amber, else "No numbers yet" (MenuBarRow.signInWords)
+      why ? (words ? `<div class="mbm-why">${words}</div>` : `<div class="mbm-sub">${NO_NUMBERS}</div>`) :
       row("5-hour", a.five, a.fiveLeftMin) +
       row("Week", a.week, a.weekLeftMin) +
       (fableShown(id) ? row("Fable", a.fable!, a.fableLeftMin) : "") +

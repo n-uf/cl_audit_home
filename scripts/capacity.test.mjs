@@ -404,6 +404,30 @@ test("the Capacity widget's footer is one line, shrinks under a 300 px box and w
   assert.match(css, /\.face-silver \.mini-palette \.mini \.p \{ filter: brightness\(/);
 });
 
+test("signed out in the menu bar: the icon asks for the sign-in in place of empty bars, and the menu says why in the card's words", async () => {
+  const menubar = await import("../src/data/menubar.ts");
+  const a = demo.accounts.find((x) => x.id === "home");
+  const glyph = (look = {}) => menubar.profileGlyph("home", { style: "bars", colours: "levels", label: false, whenFull: "countdown", ...look }, "HOME", "#fff", true);
+  for (const [key, why] of [["out", "Terminal is signed out"], ["expired", "Terminal's sign-in has expired"], ["mismatch", "Terminal is signed in to another account"]]) {
+    demo.setNoReading("home", states.cardStates[key].noReading, states.cardStates[key].heading(a));
+    try {
+      for (const style of ["bars", "barsNumber", "ring", "ringNumber", "number", "twoNumbers"]) {
+        const g = glyph({ style });
+        assert.ok(strip(g).replace(/\s+/g, "").includes("HOMEsignin") && !/mbg-(bars|ring|num|cd|old)/.test(g), `${key}, ${style}: ${g}`);
+      }
+      const m = menubar.menuHTML("home", "Home");
+      assert.ok(m.includes(`<div class="mbm-why">${why}</div>`) && !/mbm-row|mbm-read|class="hot"/.test(m), key);
+      assert.ok(m.includes('data-mbm="signin"') && m.includes("mbm-acc off"), `${key}: the key that signs Terminal in, the lamp off`);
+      assert.equal(m.includes('class="ck"'), key !== "out", `${key}: no account ticked only while signed out`);
+    } finally { demo.setNoReading("home", null); }
+  }
+  demo.setNoReading("home", "none", "Can't read Terminal's sign-in yet");
+  try {
+    assert.ok(!glyph().includes("mbg-signin") && menubar.menuHTML("home", "Home").includes("Can't read Terminal's sign-in yet") && !menubar.menuHTML("home", "Home").includes('data-mbm="signin"'));
+  } finally { demo.setNoReading("home", null); }
+  assert.ok(!glyph().includes("mbg-signin") && menubar.menuHTML("home", "Home").includes("mbm-row"), "with its numbers back, as before");
+});
+
 test("a typed name is escaped wherever it is drawn as markup, and a stored value that isn't a name or a look is ignored", async () => {
   const bad = `<img src=x onerror=alert(1)>"&`;
   const menubar = await import("../src/data/menubar.ts");

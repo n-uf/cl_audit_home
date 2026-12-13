@@ -1670,6 +1670,11 @@ html.claude-problem:not(.no-status) .sdot { display: inline-block; }
 /* a plan that ended (NoPlanWords): the word after the label, muted, in place of the drawing; the Dock icon's tile, on the card, drawn as the
    label over "ended" (the demo's Plan ended state: data/cardState.ts, panelView.endedTileHTML); the card's line in the limits' place is muted */
 .mbg-ended { font-weight: 500; letter-spacing: 0; opacity: .6; }
+/* signed out, expired or on another account (MenuBarGlyph.signInWord): the word after the label, in old numbers' amber; the menu's line
+   with the card's heading the same, and the lamp under the name off */
+.mbg-signin { font-weight: 600; letter-spacing: 0; color: #ffb24a; }
+.mbm-why { padding: 1px 8px 3px; font-size: 11px; font-weight: 600; color: #ffb24a; }
+.face-silver :is(.mbg-signin, .mbm-why) { color: #8a4f00; }
 .ico.ended img { visibility: hidden; }
 .ico-ended { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; border-radius: 22%; text-align: center; background: #2c2c2f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
   font-size: calc(var(--s) * .16); font-weight: 800; letter-spacing: .08em; line-height: 1.5; }
@@ -2040,6 +2045,7 @@ html.claude-problem:not(.no-status) .mbm-status { display: flex; align-items: ba
 /* menus: the account in use under the profile's name, and the accounts' rows (the one in use ticked) */
 .mbm-acc { display: flex; align-items: center; gap: 6px; padding: 0 8px 5px; font-size: 11.5px; }
 .mbm-acc i { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 4px rgba(34,197,94,.85); }
+.mbm-acc.off i { background: #8e8e93; box-shadow: none; }
 .mbm-it .chev { margin-left: auto; font-size: 13px; line-height: 1; opacity: .7; }
 /* as macOS lays out a menu with a ticked item: every item leaves the tick's column, the tick sits in it */
 .mb-menu .mbm-it { position: relative; padding-left: 22px; }
