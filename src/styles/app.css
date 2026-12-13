@@ -2535,12 +2535,14 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .mini-palette .cap-launch .cap-svg text { font-size: 10px; }
 /* the widget: three sizes on the plate the Widget card's Look gives them */
 .wgc-set { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: center; width: 100%; }
-.wgc-set figure { margin: 0; display: grid; gap: 6px; justify-items: center; min-width: 0; max-width: 100%; }
+.wgc-set figure { margin: 0; display: grid; gap: 6px; justify-items: center; min-width: 0; width: 100%; }
 .wgc-set figcaption { font-size: 11px; color: rgba(255,255,255,.7); }
-.wgc-stage { display: block; }
+.wgc-stage { display: block; width: 100%; box-sizing: border-box; }
 .wgc { --text: currentColor; --muted: color-mix(in srgb, currentColor 60%, transparent); --soft: color-mix(in srgb, currentColor 72%, transparent);
-  --cap-unit: #38bdf8; --cap-good: #4ade80; --cap-warn: #fbbf24; gap: 8px; align-content: start; font-size: 11px; }
-.wg-silver.wgc { --cap-unit: #0a6aa1; --cap-good: #2f7d3f; --cap-warn: #8a4f00; }
+  --cap-unit: #38bdf8; --cap-good: #4ade80; --cap-warn: #fbbf24; gap: 8px; align-content: start; font-size: 11px; container: wgc / inline-size; }
+/* the Silver plate is light grey (#c6c8c9 at its foot): the muted ink is 72% of the plate's dark ink, and the three accents are the darker set, so
+   every word reads at 4.5:1 or better there (measured in the checks, not by eye) */
+.wg-silver.wgc { --muted: color-mix(in srgb, currentColor 72%, transparent); --soft: color-mix(in srgb, currentColor 82%, transparent); --cap-unit: #084f79; --cap-good: #1f5f2d; --cap-warn: #6b3d00; }
 .wgc-l { max-width: 330px; }
 .wgc-m { max-width: 330px; min-height: 150px; }
 .wgc-s { width: 158px; min-height: 158px; max-width: 100%; padding: 12px; gap: 4px; }
@@ -2561,9 +2563,24 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .wc-cells i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, currentColor 85%, transparent); }
 .wc-needs { font-size: 11px; line-height: 1.35; color: var(--soft); }
 .wc-needs b { color: var(--text); font-weight: 600; }
-.wc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 8px; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
+/* the footer is one line (the verdict or the month at the left, the payments at the right, about 10 px): a box under 300 px shrinks it to 80%, and
+   only a box too narrow for that (a 320 px phone) wraps it, the second part under the first and left-aligned. The widget is the container, so the
+   rule follows the widget's own width, not the window's. */
+.wc-foot { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: baseline; gap: 1px 8px; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
 .wc-foot b { font-weight: 600; }
-.wc-foot > span:last-child { margin-left: auto; text-align: right; }
+.wc-foot > span { white-space: nowrap; }
+.wc-foot > span:last-child { margin-left: auto; text-align: right; font-size: 10px; }
+/* (measured: the two parts at full size need 297 px, at 80% 238 px, inside the widget's 14 px padding: so the shrink starts at a content width
+   of 296 px, which is a box of 324 px, and the wrap below 238 px, a box of 266 px, which is a 320 px phone) */
+@container wgc (max-width: 296px) {
+  .wc-foot { font-size: 8.4px; }
+  .wc-foot > span:last-child { font-size: 8px; }
+}
+@container wgc (max-width: 237px) {
+  .wc-foot { flex-wrap: wrap; justify-content: flex-start; font-size: 10.5px; }
+  .wc-foot > span { white-space: normal; }
+  .wc-foot > span:last-child { margin-left: 0; text-align: left; font-size: 10px; }
+}
 .wc-nc { font-size: 10px; line-height: 1.35; color: var(--muted); }
 .wc-mid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: start; }
 .wc-left { display: grid; gap: 1px; align-content: start; min-width: 0; }
@@ -2640,3 +2657,18 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 [data-gcard="capacity"] .srow.stacked > .v-soft { text-align: left; }   /* (Plan sizes and the Widget line, one or two lines, read from the left) */
 .cap-mbprev .cap-none { margin-right: auto; font-size: 11.5px; color: rgba(255,255,255,.7); }
 .face-silver .cap-mbprev .cap-none { color: rgba(0,0,0,.65); }
+/* In the launcher switched off: Base.astro sets this class before the first paint, so the block built into the page never shows */
+.cap-launch-off [data-cap-launcher-host] { display: none; }
+/* a profile's menu line: the total in the menu's full ink, the names a weight heavier than the words around them (MenuBar's Capacity lines) */
+.mbm-capline .cl-1 > b { color: #f2f2f4; }
+.face-silver .mbm-capline .cl-1 > b { color: #1d1d1f; }
+.cl-n { font-weight: 600; }
+/* the light launcher (Silver): the small labels and the key are printed in the window's muted ink, and the green, amber and red percents are the darker set */
+.face-silver .mini-palette .mini .tag { color: var(--muted); }
+.face-silver .mini-palette .kbd { background: rgba(0,0,0,.06); box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); color: var(--muted); }
+.face-silver .mini-palette .mini .p { filter: brightness(.54) saturate(1.15); }
+/* phones: the item's key and every row of its menu are at least 44 px high */
+@media (max-width: 600px) {
+  .cap-mbprev .capitem { min-height: 44px; padding: 0 12px; }
+  .mb-menu .mbm-it { min-height: 44px; display: flex; align-items: center; }
+}
