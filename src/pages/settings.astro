@@ -28,12 +28,13 @@ const jsonLd = [
   import { accounts, standby, offerOrder, type AccountId, type Standby } from "../data/demo";
   import { repo, version, build } from "../data/site";
   import { chevronHTML } from "../data/chevron";
-  import { emailHTML, emailsHTML, emailText, shortText, shortHTML } from "../data/emails";
+  import { emailHTML, emailsHTML, emailText, escapeHTML, shortText, shortHTML } from "../data/emails";
   import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, dockRunsChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
   import { loadCap, saveCap, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
-  import { capNow, fitCapCharts } from "../data/capacityFit";
+  import { capNow, MINUTE } from "../data/capacityNow";
+  import { fitCapCharts } from "../data/capacityFit";
   import { barItemHTML, widgetCapHTML, type WidgetSize } from "../data/capacityParts";
   import { MONTH, dayWords, renewsAt } from "../data/billing";
   import { STATUS_WORDS, saveShowStatus } from "../data/claudeStatus";
@@ -110,7 +111,7 @@ const jsonLd = [
       root.querySelectorAll<HTMLElement>("[data-pn]").forEach((e) => (e.textContent = n));
       root.querySelectorAll<HTMLElement>("[data-bk-name]").forEach((e) => (e.textContent = bkName));
       const h = pages.querySelector<HTMLElement>("[data-rs-head]");
-      if (h) h.innerHTML = `${rs === "done" ? `${n} restored` : `${rs === "run" ? "Restoring" : "Restore"} ${n}`} from “${bkName}”`;
+      if (h) h.innerHTML = escapeHTML(`${rs === "done" ? `${n} restored` : `${rs === "run" ? "Restoring" : "Restore"} ${n}`} from “${bkName}”`);   // (n is the name typed in Settings)
       const well = root.querySelector<HTMLElement>("[data-bk-list]")!;
       well.innerHTML = backupsOf(acc).map(([t, d]) =>
         `<div class="bk"><b>${t}</b><small>${d}</small><span class="bk-keys"><button type="button" class="key k" data-bk-restore="${t}">Restore</button><button type="button" class="pill small more-btn" data-bk-more aria-label="More">⋯</button></span></div>`).join("");
@@ -505,19 +506,34 @@ const jsonLd = [
     };
     // The Capacity widget (three sizes, on the Widget card's look) and the menu bar item as drawn, from the same card the Dashboard draws
     // (data/capacityFit.ts capNow): they follow Compare with, Menu bar item and its level, the profiles' names and order, and the demo's figures
+    // (drawn again only when what they say changed, so the key of the menu bar copy keeps the focus through the minute's redraws)
+    let widgetsDrawn = "", itemDrawn = "";
     const showCapForms = () => {
       const { card, cap } = capNow(), now = new Date();
       const box = $("[data-cap-widgets]"), prev = $("[data-cap-mbprev]");
       if (box && card) {
         const plate = loadWidget().plate;
-        box.innerHTML = (["large", "medium", "small"] as WidgetSize[]).map((s) => `<figure><figcaption>${s[0].toUpperCase() + s.slice(1)}</figcaption>${widgetCapHTML(card, s, plate, now)}</figure>`).join("");
+        const html = (["large", "medium", "small"] as WidgetSize[]).map((s) => `<figure><figcaption>${s[0].toUpperCase() + s.slice(1)}</figcaption>${widgetCapHTML(card, s, plate, now)}</figure>`).join("");
+        if (html !== widgetsDrawn) { widgetsDrawn = html; box.innerHTML = html; }
+        box.querySelectorAll<HTMLElement>("[data-cap-fit]").forEach((e) => delete e.dataset.w);
         fitCapCharts(box, card);
       }
       if (prev && card) {
         const item = barItemHTML(card, cap, now, { as: "preview" });
-        prev.innerHTML = item || `<span class="cap-none">${cap.menuBar === "off" ? "Off: no item in the menu bar." : "Only when little is left: not shown now."}</span>`;
+        const html = item || `<span class="cap-none">${cap.menuBar === "off" ? "Off: no item in the menu bar." : "Only when little is left: not shown now."}</span>`;
+        if (html !== itemDrawn) {
+          itemDrawn = html;
+          const had = prev.contains(document.activeElement);
+          prev.innerHTML = html;
+          (window as any).clMenuMark?.();   // (an open menu's key is lit again, and says it is open)
+          if (had) prev.querySelector<HTMLElement>("[data-mb-cap]")?.focus();
+        }
       }
     };
+    // (setup runs on each arrival: the listener of the last arrival is the only one)
+    const w_ = window as unknown as { __clCapMinute?: () => void };
+    if (w_.__clCapMinute) document.removeEventListener(MINUTE, w_.__clCapMinute);
+    document.addEventListener(MINUTE, (w_.__clCapMinute = () => { if ($("[data-cap-widgets]")) showCapForms(); }));
     // a Capacity choice changed: this page shows it, and the real item in the menu bar and the lines in the profiles' menus follow (Desktop.astro)
     const capChanged = () => { showCapacity(); document.dispatchEvent(new Event("cl:capacity")); };
     // General ▸ Billing: renewal days counted from today (the dashboard's Capacity card counts them the same: data/billing.ts)
@@ -657,7 +673,7 @@ const jsonLd = [
       showLeftovers();
       // Folder: this profile's folder, the other profiles' dimmed with who is signed in there
       $<HTMLSelectElement>("[data-folder]")!.innerHTML = `<option selected>${a.dir}</option>` +
-        accounts.filter((x) => x.id !== acc).map((x) => `<option disabled>${x.dir} ${emailText(x.email)} · ${prefs[x.id].name}'s</option>`).join("");
+        accounts.filter((x) => x.id !== acc).map((x) => `<option disabled>${x.dir} ${emailText(x.email)} · ${escapeHTML(prefs[x.id].name)}'s</option>`).join("");
       // Share from / Shared: read-only on an existing profile; ~/.claude is the source, so it has neither row
       const sh = SHARE[acc];
       $("[data-share]")!.hidden = !sh;

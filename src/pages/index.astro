@@ -311,7 +311,7 @@ const jsonLd = [orgNode, {
           <div><b>Usage credits</b><span>While a profile spends them, its menu bar menu also says “Using usage credits · $4.20 spent”. Alerts come at 50% and 80% of the cap, at the cap, and when they run out.</span></div>
           <div><b>CSV and cost</b><span>The usage history saves as a CSV file. Its totals add what the same tokens would cost at API list prices. Not your bill.</span></div>
           <div><b>Billing</b><span>Settings ▸ General ▸ Billing lists each paid Claude account once: the day it renews, what it costs a month, and Active or Cancelled. It adds up the month, e.g. “December $120 plans + $4.20 extra credits”. A team seat reads “paid by the organisation”. cl_audit can't see a cancellation, so you set Cancelled yourself.</span></div>
-          <div><b>Capacity</b><span>A card on top of the Dashboard adds up what is left across all your accounts as a share of one week of one plan, Ultra unless you pick another. A timeline shows what each weekly reset brings back and whether your pace gets you to it. The launcher, a widget and the menu bar show it too. Settings ▸ General ▸ Capacity moves each one or turns it off.</span></div>
+          <div><b>Capacity</b><span>A card on top of the Dashboard adds up what is left across all your accounts as a share of one week of one plan, Ultra unless you pick another. A timeline shows what each weekly reset brings back and whether your pace gets you to it. The launcher, a widget and the menu bar show it too. Settings ▸ General ▸ Capacity moves the card, and turns the card, the launcher's block or the menu bar item off.</span></div>
         </div>
         <a class="more" href="/dashboard/">The demo dashboard ›</a>
       </div>
@@ -510,8 +510,10 @@ cd cl_audit && ./build.sh</code></pre>
 
 <script>
   // Capacity on top of the launcher: the block follows Settings ▸ General ▸ Capacity (Compare with, In the launcher), the profiles' order and
-  // names, and the minutes; its timeline is drawn at the width it has.
-  import { capNow, fitCapCharts } from "../data/capacityFit";
+  // names, and the shared minute (cl:minute: the month and the next renewal turn here as in the menu bar); its timeline is drawn at the width
+  // it has. Base.astro's cap-launch-off class hides the built-in block before the first paint when the choice is off.
+  import { capNow, MINUTE } from "../data/capacityNow";
+  import { fitCapCharts } from "../data/capacityFit";
   import { launcherHTML } from "../data/capacityParts";
   let drawn = "";
   function setupLauncherBlock() {
@@ -519,14 +521,16 @@ cd cl_audit && ./build.sh</code></pre>
     if (!host) return;
     const { card, cap } = capNow(), now = new Date();
     host.hidden = !card || !cap.launcher;
+    document.documentElement.classList.toggle("cap-launch-off", !cap.launcher);
     if (host.hidden) { drawn = ""; host.innerHTML = ""; return; }
-    const html = launcherHTML(card!, now);
+    const html = launcherHTML(card!, now, cap.place);
     if (html !== drawn || !host.firstElementChild) { drawn = html; host.innerHTML = html; }
     host.querySelectorAll<HTMLElement>("[data-cap-fit]").forEach((e) => delete e.dataset.w);
     fitCapCharts(host, card);
   }
   document.addEventListener("astro:page-load", setupLauncherBlock);
   document.addEventListener("cl:figures", setupLauncherBlock);
+  document.addEventListener(MINUTE, setupLauncherBlock);
   window.addEventListener("resize", () => { const h = document.querySelector<HTMLElement>("[data-cap-launcher-host]"); if (h && !h.hidden) { const { card } = capNow(); fitCapCharts(h, card); } });
 </script>
 

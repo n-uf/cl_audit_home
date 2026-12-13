@@ -34,6 +34,7 @@ import AccIcon from "./AccIcon.astro";
 <script>
   import { panelHTML, detailsHTML, type Design } from "../data/panelView";
   import { loadPrefs } from "../data/prefs";
+  import { escapeHTML } from "../data/emails";
   import { accounts, type AccountId } from "../data/demo";
   import { dockState, setWin, setDock, dockLooking, dockLeft } from "../data/cardState";
   import { isSplit } from "../data/split";
@@ -127,7 +128,7 @@ import AccIcon from "./AccIcon.astro";
     const inside = s.win
       ? item("show", "Show") + item("quit", "Quit") + (s.dock && pr.openClaude && pr.showInDock ? item("keep", "Quit and keep") : "")   // words: SEO (the app's)
       : item("open", "Open");   // words: SEO (the app's)
-    return `<div class="dm-it dm-head" role="menuitem" aria-disabled="true" tabindex="-1"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i>${title(pr.name.trim() || a.name)}</div><hr role="separator">` +
+    return `<div class="dm-it dm-head" role="menuitem" aria-disabled="true" tabindex="-1"><i class="pled" style="--c:${a.color}" aria-hidden="true"></i>${escapeHTML(title(pr.name.trim() || a.name))}</div><hr role="separator">` +
       (pr.win ? `<div class="dm-subwrap" role="none">${item("window", 'Claude window<span class="dm-chev" aria-hidden="true">▸</span>', ' aria-haspopup="menu" aria-expanded="false"')}<div class="dock-menu dm-sub" role="menu" aria-label="Claude window" hidden>${inside}</div></div>` : "") +
       // Quick chat is cl_quick's: the item opens cl_quick on the profile's folder (here: its site)
       `<a class="dm-it" role="menuitem" tabindex="-1" data-dm="quick" href="${QUICK}/" target="_blank" rel="noopener">Quick chat<span class="sr-only"> (opens in a new tab)</span></a>` +   // words: SEO (the app's)
