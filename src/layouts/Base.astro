@@ -75,6 +75,18 @@ const macNote = `<!-- cl_audit runs only on Macs with Apple silicon. Before the 
           root.classList.toggle("hide-emails", !s);
         });
       })();
+      // Capacity ▸ In the launcher switched off: the launcher's block (built into the Overview page) is hidden before the first paint, so it
+      // never flashes before the page's script takes it away (the script keeps the class in step when the choice changes)
+      (function () {
+        var root = document.documentElement;
+        function apply() {
+          var off = false;
+          try { var v = JSON.parse(localStorage.getItem("cl_audit.capacity") || "null"); off = !!v && v.launcher === false; } catch (e) {}
+          root.classList.toggle("cap-launch-off", off);
+        }
+        apply();
+        document.addEventListener("astro:after-swap", apply);
+      })();
       // the panels' faceplate (standard, black or silver), chosen in the window's title bar; a per-browser convenience
       (function () {
         var w = window, root = document.documentElement, KEY = "cl_audit.face";

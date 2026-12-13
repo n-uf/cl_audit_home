@@ -43,7 +43,7 @@ const jsonLd = [
     </div>
     <!-- the Capacity card (after 26.12.0), on top of the profile cards as built: Settings ▸ General ▸ Capacity ▸ On the Dashboard
          moves it (top, first card, above usage history, top panel) or turns it off; the script below places it -->
-    <div data-cap-host="top" hidden={!capacity} set:html={capacity ? fullHTML(capacity) : ""}></div>
+    <div data-cap-host="top" id="capacity" hidden={!capacity} set:html={capacity ? fullHTML(capacity) : ""}></div>
     <div class="dash-cards">{accounts.map((a) => <AccountCard {...a} />)}</div>
     <!-- demo only, like the Switch page's "what can go wrong": a key puts the home card (or, for Plan ended, side's)
          into a state (data/cardStates.ts) and the same key puts it back; nothing else changes -->
@@ -86,7 +86,8 @@ const jsonLd = [
   import { loadPrefs, loadOrder, saveOrder, applyPrefs } from "../data/prefs";
   import { allIds, type AccountId, type Range } from "../data/demo";
   import { applyUrlState } from "../data/cardState";
-  import { build as buildCapacity, loadCap, type Card } from "../data/capacity";
+  import type { Card } from "../data/capacity";
+  import { capNow, MINUTE } from "../data/capacityNow";
   import { fullHTML, shortHTML, panelHTML, chartSVG, CHART_H, type Measure } from "../data/capacityView";
 
   // ── Capacity (after 26.12.0): Settings ▸ General ▸ Capacity says where the card sits (top, first card, above usage history,
@@ -99,8 +100,6 @@ const jsonLd = [
     const cx = document.createElement("canvas").getContext("2d")!, fam = getComputedStyle(document.body).fontFamily;
     return (measure = (s, bold) => { cx.font = `${bold ? 600 : 400} 10px ${fam}`; return cx.measureText(s).width; });
   };
-  /** The profiles' order (the cards', a drag changes it) and names, as the visitor has them. */
-  const capWho = () => ({ order: loadOrder(), names: Object.fromEntries(Object.entries(loadPrefs()).map(([id, p]) => [id, p.name])) as Partial<Record<AccountId, string>> });
   const host = (n: string) => document.querySelector<HTMLElement>(`[data-cap-host="${n}"]`);
   function fitCharts() {
     if (!capCard?.chart) return;
@@ -114,18 +113,32 @@ const jsonLd = [
   function placeCapacity() {
     const dash = document.getElementById("dash");
     if (!dash) return;
-    const prefs = loadCap();
-    capCard = buildCapacity(new Date(), prefs.compared, capWho());
-    for (const n of ["top", "above", "strip"]) { const h = host(n); if (h) { h.hidden = true; h.innerHTML = ""; } }
+    // the card as every other piece has it (data/capacityFit.ts capNow: one build, one page-start moment, the visitor's order and names)
+    const { card, cap: prefs } = capNow();
+    capCard = card;
+    for (const n of ["top", "above", "strip"]) { const h = host(n); if (h) { h.hidden = true; h.innerHTML = ""; h.removeAttribute("id"); } }
     dash.querySelectorAll(".dash-cards > .cap-short").forEach((e) => e.remove());
     closeCapacity(false);   // (what opened it is drawn again: no focus to give back)
     if (!capCard || prefs.place === "off") return;
-    if (prefs.place === "firstCard") dash.querySelector(".dash-cards")?.insertAdjacentHTML("afterbegin", shortHTML(capCard));
+    // the card has the id `capacity` wherever it stands: the launcher's block leads to it (/dashboard/#capacity)
+    if (prefs.place === "firstCard") { dash.querySelector(".dash-cards")?.insertAdjacentHTML("afterbegin", shortHTML(capCard)); dash.querySelector(".dash-cards > .cap-short")?.setAttribute("id", "capacity"); }
     else {
       const h = host(prefs.place === "topStrip" ? "strip" : prefs.place === "aboveHistory" ? "above" : "top");
-      if (h) { h.innerHTML = prefs.place === "topStrip" ? panelHTML(capCard) : fullHTML(capCard); h.hidden = false; }
+      if (h) { h.innerHTML = prefs.place === "topStrip" ? panelHTML(capCard) : fullHTML(capCard); h.hidden = false; h.id = "capacity"; }
     }
     fitCharts();
+  }
+  /** The minute turned: the card says the same numbers as the bar item and the rest. Not while its pop-up is open or a key of the card has the
+   *  focus (a card drawn again would take it away). */
+  function capacityMinute() {
+    const veil = veilEl(), at = document.activeElement;
+    if (veil && !veil.hidden) return;
+    if (at && at !== document.body && document.querySelector("#capacity")?.contains(at)) return;
+    placeCapacity();
+  }
+  /** Arriving by the launcher's block (/dashboard/#capacity): the card is placed by the script, so the browser can't scroll to it by itself. */
+  function scrollToCapacity() {
+    if (location.hash === "#capacity") document.getElementById("capacity")?.scrollIntoView({ block: "start" });
   }
   // the pop-up is a dialog: focus goes in when it opens, Tab stays inside it, and closing gives the focus back to what opened it
   let capOpener: HTMLElement | null = null;
@@ -162,6 +175,7 @@ const jsonLd = [
     if (capWired) return;
     capWired = true;
     document.addEventListener("cl:figures", placeCapacity);
+    document.addEventListener(MINUTE, capacityMinute);
     document.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t.closest("[data-cap-open]")) openCapacity();   // (the top panel is in the header, outside the dashboard's own box)
@@ -293,6 +307,7 @@ const jsonLd = [
     // the Capacity card, where Settings put it; a click on its short form or its top panel opens the whole card
     wireCapacity();
     placeCapacity();
+    requestAnimationFrame(scrollToCapacity);
     new ResizeObserver(() => fitCharts()).observe(dash);
     // pointing at a day of Overview's map says its count in place of "replies per day"
     dash.addEventListener("mouseover", (e) => {
