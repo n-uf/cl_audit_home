@@ -494,12 +494,12 @@ test("Billing's capacity switch (build 2077): off leaves the account out of the 
   assert.equal(off.totalWords[0], "of an Ultra week left · 1 account · 2 not counted");
   assert.equal(off.facts.counted, 1);
   assert.deepEqual(off.facts.notCounted.map((n) => n.name), ["work", "side"]);
-  assert.equal(off.facts.notCounted[1].reason, "Not counted: switched off in Billing");
+  assert.equal(off.facts.notCounted[1].reason, "Not counted: capacity switched off in Billing");
   assert.equal(off.facts.pace.accounts, 1);
   assert.equal(off.facts.pace.byAccount.has("side"), false);
   assert.ok(off.chart.ticks.every((t) => t.name !== "side"), "no reset of side on the timeline");
   const row = rowOf(off, "side");
-  assert.equal(text(row.line), "Not counted: switched off in Billing");
+  assert.equal(text(row.line), "Not counted: capacity switched off in Billing");
   assert.equal(row.adds, "–");
   assert.equal(row.dim, true);
   // the month's money does not change: side's plan is still paid, and its renewal still shows
@@ -522,7 +522,7 @@ test("Billing's capacity switch: every account off says so, and still has the mo
   const html = view.fullHTML(all);
   assert.ok(html.includes("Every account is switched off"), html);
   assert.ok(html.includes("December $120 plans + $4.20 credits"), html);
-  assert.equal(rowOf(all, "work").line.map((r) => r.t).join(""), "Not counted: switched off in Billing");
+  assert.equal(rowOf(all, "work").line.map((r) => r.t).join(""), "Not counted: capacity switched off in Billing");
   // one account on again is a total, not the message
   const some = cap.build(NOW, "ultra", { order: ["home", "work", "side"], names: {}, off: ["work", "side"] });
   assert.equal(some.allOff, false);
@@ -562,7 +562,7 @@ test("the accounts list (build 2088): two lines a row, one name column, the foot
   // an account switched off in Billing: the plan word and the reason on line 2, in the muted colour
   const off = rows.find((r) => r.includes("switched off in Billing"));
   assert.ok(off, "the switched-off row");
-  assert.ok(/<span class="cap-sub"><span class="cap-plan">[A-Za-z]+<\/span> · <span class="cap-mu">Not counted: switched off in Billing<\/span><\/span>/.test(off), off);
+  assert.ok(/<span class="cap-sub"><span class="cap-plan">[A-Za-z]+<\/span> · <span class="cap-mu">Not counted: capacity switched off in Billing<\/span><\/span>/.test(off), off);
   // the footnote is in the (i) next to ACCOUNTS (a tooltip), no longer a paragraph under the list
   assert.ok(!html.includes("cap-caption"));
   const tip = /<b>Accounts<i class="idot" tabindex="0" role="img" aria-label="([^"]+)" title="([^"]+)">i<\/i><\/b>/.exec(html);
