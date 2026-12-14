@@ -145,6 +145,6 @@ While usage credits (Anthropic also calls them extra usage) are on for an accoun
 
 ## What cl_audit doesn't do
 
-It doesn't pool the limits of two accounts: its Capacity card adds up what's left across them, as a share of a week of the plan you compare with, for you to read, and no limit changes. It doesn't move work from a full account to another one. It doesn't decide whether you may hold two accounts, since that is Anthropic's terms. It needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile; the Claude app is only needed for Claude windows. An account used through an API key has no plan limits to show.
+Anthropic doesn't pool the limits of two accounts, and cl_audit changes none: its Capacity card adds up what's left across them, as a share of a week of the plan you compare with. It doesn't move work from a full account to another one. It doesn't decide whether you may hold two accounts, since that is Anthropic's terms. It needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile; the Claude app is only needed for Claude windows. An account used through an API key has no plan limits to show.
 
 If your second account is a work seat, not another Max plan, the setup is the same, but Team limits work differently: they are per member, and [a Claude Team and personal account](/blog/claude-team-and-personal-account/) covers what Anthropic keeps separate. If you want to try cl_audit, [install it from here](/install/).
