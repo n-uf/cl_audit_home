@@ -72,6 +72,10 @@ sources:
     checked: 2026-11-29
     supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches, with Menu bar on to start."
     quote: "It gains a **Menu bar** switch, on to start."
+  - title: "cl_audit CHANGELOG, Unreleased: A Capacity card on the Dashboard (n-uf; pin to the release tag when it ships)"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-14
+    supports: "The Capacity card counts each account as a share of a week of the plan you compare with, set in Settings ▸ General ▸ Capacity; a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×), so against Ultra Max is 50% and Pro 10%; the card shows a timeline of the next 7 days of resets."
 related:
   - /use-cases/multiple-claude-accounts/
   - /blog/claude-max-vs-pro/
@@ -118,6 +122,20 @@ Anthropic has two answers for someone who keeps hitting a Max limit, and neither
 | Usage credits on Max | When an included limit is full, requests switch to pay-as-you-go pricing at standard API rates, until your monthly spend limit or your balance runs out | Billed separately from the subscription |
 
 You turn credits on in Settings ▸ Usage, and you can cap them with a monthly spend limit. [Claude usage credits explained](/blog/claude-usage-credits/) covers the rates and the messages. For whether Max is worth it against Pro, or when Ultra enters the picture, [Claude Max vs Pro](/blog/claude-max-vs-pro/) goes through the prices and the limits.
+
+## One Max or two Pro: how far does each go in a week?
+
+The other version of this question is whether two Pro accounts get you further than one Max. On Anthropic's numbers, no: Max is five times Pro's usage, so two Pro accounts give two times. They are also two meters, with two reset times, and a task can't move from one to the other.
+
+cl_audit's Capacity card puts them on one scale. It counts each account as a share of one week of the plan you compare with, and you pick that plan in Settings ▸ General ▸ Capacity. Compared with Ultra, which is ten times Pro's week:
+
+| Plan | Weekly size | Share of an Ultra week |
+| --- | --- | --- |
+| Max | 5× Pro's week | 50% |
+| Pro | 1× Pro's week | 10% |
+| Two Pro accounts | 2× Pro's week | 20% |
+
+Two full Pro accounts add up to 20%, against 50% for one full Max. What the card shows after that is what is left: one number for all the accounts, and a timeline of the next 7 days of resets, so you can see when each account brings something back. It doesn't tell you which is worth the money, since the prices are on Anthropic's pricing page, and it changes no limit.
 
 ## How do you run two Claude Max accounts on one Mac?
 
