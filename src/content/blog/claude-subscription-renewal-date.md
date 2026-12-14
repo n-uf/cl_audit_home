@@ -221,7 +221,7 @@ A row with no price typed uses the plan's list price, with a small "list" beside
 
 The Capacity card puts the dates on its 7-day timeline. A renewal inside the 7 days is a tick on the axis, labelled with the account and its price ("Work $200"), and renewals on the same day share one label. When none falls inside the 7 days, the right edge says when the next one is due: "Lab renews 21 Dec · $100 ›". The figures here are the app's own examples, at list prices. The pointer shows only the next renewal, and only for a plan that is still billed.
 
-![The Capacity card with the renewal pointer, Lab renews 21 Dec](/img/guides/claude-subscription-renewal-date-capacity-renewal-pointer.webp "The wide Capacity card: no renewal falls inside the 7 days, so the right edge says when the next one is due. Sample data.")
+![Capacity card with a renewal pointer: Lab renews 21 Dec](/img/guides/claude-subscription-renewal-date-capacity-renewal-pointer.webp "The wide Capacity card: no renewal falls inside the 7 days, so the right edge says when the next one is due. Sample data.")
 
 Anthropic's Billing page stays the source for your real date. The list shows them side by side, so you can see which plan renews first and what it adds up to. [The Capacity section of the multiple accounts page](/use-cases/multiple-claude-accounts/#how-much-is-left-across-all-your-accounts) covers the rest of the card.
 
