@@ -5,7 +5,7 @@ h1: "How to back up Claude Code sessions on a Mac and keep them past 30 days"
 mainKeyword: "back up claude code sessions"
 kind: how-to
 published: 2026-11-27
-updated: 2026-11-27
+updated: 2026-12-14
 author: n-uf
 draft: false
 takeaways:
@@ -17,8 +17,8 @@ takeaways:
 faq:
   - q: "Where does Claude Code store sessions?"
     a: "As JSONL files at ~/.claude/projects/<project>/<session-id>.jsonl, where <project> is the working directory's path with every non-alphanumeric character replaced by a dash. If you set CLAUDE_CONFIG_DIR, everything lives under that folder instead. Anthropic's docs say the entry format is internal and changes between versions."
-  - q: "How long does Claude Code keep session history?"
-    a: "30 days by default. Anthropic's settings reference says cleanupPeriodDays is a whole number of days, minimum 1, and that older transcripts are deleted in a background sweep after a session starts. From v2.1.248, sessions started or last continued in Claude Desktop or Cowork are kept, unless desktopSessionCleanupPeriodDays, a managed cleanupPeriodDays or the HIPAA configuration applies."
+  - q: "Does the Claude Code clean-up delete my prompt history and memory?"
+    a: "Not by default. Anthropic's page says the clean-up leaves auto memory in projects/<project>/memory/, settings.json and history.jsonl, the prompts you typed. The exception is the HIPAA configuration, where each sweep also removes history.jsonl entries older than cleanupPeriodDays. What it deletes are transcripts, subagent files and file-history snapshots."
   - q: "Can I stop Claude Code deleting old sessions?"
     a: "Not with an off switch: Anthropic's page says setting cleanupPeriodDays to 0 fails validation and suggests a large value such as 3650 for long retention. An organisation's managed settings can set the value too, and then yours doesn't apply. Run /status to see which settings sources are active."
   - q: "Does copying ~/.claude/projects bring back my Code tab list?"
