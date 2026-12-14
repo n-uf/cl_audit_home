@@ -2409,6 +2409,12 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .bill-usd { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; color: var(--muted); }
 .settings input.field.bill-in { width: 72px; text-align: left; font-size: 12.5px; }
 .settings input.field.bill-in.bill-p { width: 52px; }
+/* a list price is the field's hint, drawn like typed text (as the app's skin does), with a muted "list" at the field's far end inside its width;
+   typing or a typed price hides the word, so a long price never runs under it */
+.bill-pf { position: relative; display: inline-block; }
+.settings input.field.bill-in.bill-p::placeholder { color: var(--text); opacity: 1; }
+.bill-list { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); font-size: 10.5px; color: var(--muted); pointer-events: none; }
+.bill-pf[data-draft] .bill-list { visibility: hidden; }
 /* build 2077: fixed columns (verb 44, date, est., price), then two lamp switches in two fixed columns, so every row lines up; the switches
    wrap as one group under the fields, from the left edge (the price wraps first, on a very narrow card). A team seat's text takes the
    fields' width and leaves the first switch column empty, so its capacity switch stands under the others. */
@@ -2468,7 +2474,7 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .cap-svg circle.cp-dot { fill: var(--text); }
 .cap-svg circle.cp-dot.cp-g { fill: var(--cap-good); }
 .cp-axis { stroke: var(--text); stroke-opacity: .18; }
-.cp-rtick { stroke: var(--text); stroke-opacity: .5; }
+.cp-rtick { stroke: var(--text); stroke-opacity: .75; stroke-width: 1.5; }
 .cap-needs, .cap-note { margin: 0; font-size: 12px; line-height: 1.4; color: var(--soft); }
 .cap-needs b { color: var(--text); font-weight: 600; }
 .cap-note { font-size: 11px; }

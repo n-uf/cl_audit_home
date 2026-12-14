@@ -5,6 +5,7 @@
 // width changes (dashboard.astro). Colours are the face's: app.css and faces.css set them on .capcard.
 import type { Card, Chart, Pt, Run } from "./capacity";
 import { emailHTML, emailText } from "./emails";
+import { money } from "./billing";
 
 export type Measure = (text: string, bold?: boolean) => number;
 /** The width of a 10 px label before the browser can measure it (the server's guess; the page measures and draws again). */
@@ -80,11 +81,57 @@ function placeLabel(texts: string[], lineY: number, w: number, top: number, base
   return null;
 }
 
+// ── The payments under the axis (audit_ui CapacityPaymentRow.swift) ──────────────────────────────────────────────────────────────────
+type PayItem = { x: number; name: string | null; price: number | null };
+/** What payments cost together, in words: the sum of the known prices and what is left out of it ("$200 + 1 unpriced"); null when none has a price. */
+export function payMoney(prices: (number | null)[]): string | null {
+  const known = prices.filter((p): p is number => p != null);
+  if (!known.length) return null;
+  const missing = prices.length - known.length;
+  return money(known.reduce((a, b) => a + b, 0)) + (missing > 0 ? ` + ${missing} unpriced` : "");
+}
+/** The words of one or more payments: "Work $200", "Work, Main $400"; with no price "Work renews"; with no name "$200". */
+export function payWords(names: string[], prices: (number | null)[], withNames = true): string {
+  const m = payMoney(prices), who = names.join(", ");
+  if (!withNames || !who) return m ?? (prices.length === 1 ? "renews" : `${prices.length} renewals`);
+  return who + " " + (m ?? "renews");
+}
+/** The labels of the row, left to right: each centred at its tick (kept inside `reserved…w`), and any two that would touch (a `gap` between)
+ *  one label that says both at their middle. Nothing is dropped and no two labels overlap; a label that does not fit gives up its names. */
+export function placePayments(items: PayItem[], reserved: number, w: number, gap: number, measure: Measure) {
+  type Label = { text: string; left: number; width: number };
+  // (two on one x keep the order they came in, so "Work, Main" is never "Main, Work")
+  const groups: PayItem[][] = items.map((it, i) => ({ it, i })).sort((a, b) => a.it.x - b.it.x || a.i - b.i).map((o) => [o.it]);
+  const label = (g: PayItem[]): Label => {
+    const names = g.flatMap((i) => (i.name ? [i.name] : [])), prices = g.map((i) => i.price), room = Math.max(w - reserved, 0);
+    let text = payWords(names, prices, false);
+    for (const withNames of [true, false]) { const t = payWords(names, prices, withNames); if (measure(t) <= room) { text = t; break; } }
+    const wd = measure(text), x = g.reduce((a, b) => a + b.x, 0) / g.length;
+    return { text, width: wd, left: Math.min(Math.max(x - wd / 2, reserved), Math.max(w - wd, reserved)) };
+  };
+  let labels = groups.map(label);
+  for (let i = 1; i < groups.length;) {
+    if (labels[i - 1].left + labels[i - 1].width + gap > labels[i].left) {
+      groups[i - 1].push(...groups[i]); groups.splice(i, 1); labels.splice(i, 1);
+      labels[i - 1] = label(groups[i - 1]); i = Math.max(i - 1, 1);
+    } else i++;
+  }
+  return labels;
+}
+/** The pointer to the next payment beyond the window, the longest of its forms that fits: "Lab renews 21 Dec · $100 ›", "renews 21 Dec · $100 ›",
+ *  "21 Dec · $100 ›", "21 Dec ›". */
+export function pointerWords(next: NonNullable<Chart["next"]>, w: number, measure: Measure) {
+  const m = payMoney(next.payments.map((p) => p.price)), tail = m ? " · " + m : "", who = next.payments.map((p) => nameText(p.name)).join(", ");
+  const forms = [(who ? who + " " : "") + "renews " + next.day + tail + " ›", "renews " + next.day + tail + " ›", next.day + tail + " ›", next.day + " ›"];
+  return forms.find((f) => measure(f) <= w) ?? forms[forms.length - 1];
+}
+
 /** The timeline at `w` px wide and `height` px tall: what was left (solid), now, what is expected at your pace (dashed), each reset at
  *  its time, one full compared plan, and what there'd be when every account is full (CapacityChartView.draw). */
 export function chartSVG(c: Chart, w: number, height: number, measure: Measure = guess) {
-  const H = height - (c.renewals.length ? 0 : 12);
-  const top = 30, base = H - (c.renewals.length ? 32 : 20);
+  const payRow = c.renewals.length > 0 || c.next != null;   // the row under the day names: where money goes out
+  const H = height - (payRow ? 0 : 12);
+  const top = 30, base = H - (payRow ? 32 : 20);
   const peak = Math.max(...[...c.ceiling, ...c.future, ...c.past].map((p) => p.v), 0);
   const yMax = Math.max(peak, 100) * 1.06, span = Math.max(c.to - c.from, 1);
   const X = (at: number) => r1(w * Math.min(Math.max((at - c.from) / span, 0), 1));
@@ -171,16 +218,15 @@ export function chartSVG(c: Chart, w: number, height: number, measure: Measure =
     text(d.text, x, base + 11, "cp-t"); dayEnd = x + wd / 2;
   }
   text("now", nowAt, base + 11, "cp-t cp-b cp-i");
+  // (CapacityPaymentRow) a payment in the window is a small tick on the axis with its label under the day names; labels that would touch
+  // are one label that says both. With none in the window, the row's right edge points at the next billed one.
   if (c.renewals.length) {
-    text("Renews", 0, base + 25, "cp-t", "start");
-    let end = measure("Renews") + 10;
-    for (const r of c.renewals) {
-      const lab = `${r.text} ${nameText(r.name)}`, wd = measure(lab), x = X(r.at);
-      s.push(`<line class="cp-rtick" x1="${x}" y1="${base}" x2="${x}" y2="${base + 4}"/>`);
-      const left = Math.min(Math.max(x - wd / 2, 0), w - wd);
-      if (left < end) continue;
-      text(lab, left + wd / 2, base + 25, "cp-t"); end = left + wd + 8;
-    }
+    const y = base + 25, items = c.renewals.map((r) => ({ x: X(r.at), name: nameText(r.name), price: r.price }));
+    text("Renews", 0, y, "cp-t", "start");
+    for (const it of items) s.push(`<line class="cp-rtick" x1="${it.x}" y1="${base - 3}" x2="${it.x}" y2="${base + 2}"/>`);
+    for (const l of placePayments(items, measure("Renews") + 10, w, 8, measure)) text(l.text, l.left + l.width / 2, y, "cp-t");
+  } else if (c.next) {
+    text(pointerWords(c.next, w, measure), w, base + 25, "cp-t cp-ptr", "end");
   }
   return `<svg class="cap-svg" viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="${esc(c.summary)}">${s.join("")}</svg>`;
 }

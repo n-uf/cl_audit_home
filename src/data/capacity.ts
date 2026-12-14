@@ -12,7 +12,7 @@
 // profile out of the sum, as the app's reader does (demo.ts NoReading). No imports of the page's own prefs: the caller says the
 // profiles' order and names (`Who`), so this file runs under node for the tests.
 import { accounts, ageMin, noReadingOf, type AccountId, type NoReading } from "./demo";
-import { BILLING, dayWords, money, monthLine, plansOf, renewsAt } from "./billing";
+import { BILLING, MONTH, dayWords, money, priceFor, renewsAt, sumWords, type Typed } from "./billing";
 
 // ── What Settings ▸ General ▸ Capacity chooses ───────────────────────────────────────────────────────────────────────
 export type Compared = "ultra" | "max" | "pro";
@@ -57,6 +57,30 @@ export function loadCapOff(): AccountId[] {
 }
 export function saveCapOff(ids: AccountId[]) {
   try { localStorage.setItem(OFF_KEY, JSON.stringify(ids)); } catch {}
+}
+/** The accounts whose "billing" switch in Billing is off (the plan is cancelled: its day is an end, not a payment) and the prices typed in
+ *  Billing over a list price; both kept in this browser, so the Dashboard's card counts what Settings says. */
+const BILL_OFF_KEY = "cl_audit.billingOff", TYPED_KEY = "cl_audit.typedPrices";
+export function loadBillOff(): AccountId[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(BILL_OFF_KEY) || "[]");
+    if (Array.isArray(v)) return accounts.map((a) => a.id).filter((id) => v.includes(id));
+  } catch {}
+  return [];
+}
+export function saveBillOff(ids: AccountId[]) {
+  try { localStorage.setItem(BILL_OFF_KEY, JSON.stringify(ids)); } catch {}
+}
+export function loadTyped(): Typed {
+  const out: Typed = {};
+  try {
+    const v = JSON.parse(localStorage.getItem(TYPED_KEY) || "{}");
+    for (const a of accounts) if (typeof v?.[a.id] === "number" && Number.isFinite(v[a.id]) && v[a.id] >= 0) out[a.id] = v[a.id];
+  } catch {}
+  return out;
+}
+export function saveTyped(t: Typed) {
+  try { localStorage.setItem(TYPED_KEY, JSON.stringify(t)); } catch {}
 }
 const multiple = (c: Compared) => COMPARED.find(([k]) => k === c)![2];
 export const comparedTitle = (c: Compared) => COMPARED.find(([k]) => k === c)![1];
@@ -115,7 +139,10 @@ export type Line = {
   /** Why there is no weekly reading (a demo state, demo.ts NoReading); null: there is one, or the plan ended. */
   noReading: NoReading | null;
   noPlan: boolean; endedSince: string | null;
+  /** What the plan costs a month: the price typed in Billing, else the plan's list price; null for a seat of an organisation and a plan of no known size. */
   price: number | null; renewAt: Date | null; org: boolean;
+  /** Billing's "billing" switch is off: the plan is cancelled, so its day is an end, not a payment. */
+  cancelled: boolean;
   credits: number;
   /** Used per day, in points of its own week (the demo's pace for it). */
   rate: number | null;
@@ -132,6 +159,8 @@ export type Who = {
   since?: Date;
   /** The profiles whose "capacity" switch in Settings ▸ General ▸ Billing is off. */
   off?: AccountId[];
+  /** The profiles whose "billing" switch is off (cancelled), and the prices typed over a list price. */
+  cancelled?: AccountId[]; typed?: Typed;
 };
 
 /** The profiles' lines, in the profiles' order, from the demo's accounts as they are now (a demo state may have changed them).
@@ -155,8 +184,9 @@ export function lines(now: Date, c: Compared, who?: Who): Line[] {
       id: a.id, name: who?.names[a.id]?.trim() || a.name, plan: a.plan, size, used, readMin, stale: readMin > STALE_AFTER,
       resetsAt: used == null ? null : new Date((who?.since ?? now).getTime() + a.weekLeftMin * 60000),
       isFull: used != null && used < FULL_BELOW, counted, switchedOff, noReading: why, noPlan: ended, endedSince: a.endedSince,
-      price: ended ? null : bill.price, org: bill.org,
+      price: ended || bill.org ? null : priceFor(a.plan, who?.typed?.[a.id]), org: bill.org,
       renewAt: ended ? null : renewsAt(a.id, who?.since ?? now),
+      cancelled: !ended && !bill.org && !!who?.cancelled?.includes(a.id),
       credits: why === "signedOut" || why === "none" || !a.creditsOn?.enabled || !a.creditsOn.used ? 0 : a.creditsOn.used,
       rate,
       left: counted ? (100 - used!) * size! : null,
@@ -193,7 +223,7 @@ export function timeline(ls: Line[], pc: Pace | null, now: Date, days = 7): Time
   type A = { l: Line; cap: number; left: number; rate: number; next: number | null };
   const as: A[] = ls.filter((l) => l.counted && l.resetsAt).map((l) => ({ l, cap: l.capacity!, left: l.left!, rate: Math.max(0, pc?.byAccount.get(l.id) ?? 0), next: l.resetsAt!.getTime() }));
   const events: Event[] = [];
-  for (const l of ls) if (l.renewAt && l.renewAt.getTime() > t0 && l.renewAt.getTime() <= to) events.push({ at: l.renewAt.getTime(), kind: "renewal", id: l.id, name: l.name, change: 0, price: l.price });
+  for (const l of ls) if (l.renewAt && !l.cancelled && l.renewAt.getTime() > t0 && l.renewAt.getTime() <= to) events.push({ at: l.renewAt.getTime(), kind: "renewal", id: l.id, name: l.name, change: 0, price: l.price });
   let t = t0;
   const ceiling = as.reduce((s, a) => s + a.cap, 0);
   const total = () => as.reduce((s, a) => s + a.left, 0);
@@ -287,7 +317,11 @@ export type Row = { id: AccountId; name: string; plan: string; level: number | n
 export type Tick = { at: number; kind: "back" | "full"; name: string; amount: string };
 export type Chart = {
   from: number; to: number; now: number; past: Pt[]; future: Pt[]; ceiling: Pt[]; ticks: Tick[];
-  days: { at: number; text: string }[]; renewals: { at: number; text: string; name: string }[];
+  days: { at: number; text: string }[];
+  /** The payments inside the window: a tick on the axis each, with its label under the day names (price null: none told). */
+  renewals: { at: number; name: string; price: number | null }[];
+  /** With no payment in the window: the next billed one beyond it, at the row's right edge ("Lab renews 21 Dec · $100 ›"); the payments that fall on its day. */
+  next: { at: number; day: string; payments: { name: string; price: number | null }[] } | null;
   unitLabel: string; ceilingLabel: string; summary: string;
 };
 export type Card = {
@@ -323,11 +357,19 @@ export type Facts = {
   renewals: { at: number; name: string; price: number | null }[];
 };
 
+/** What the plans still paid cost a month, list prices included (a plan of no known size and a seat of an organisation add nothing). */
+const plansSum = (ls: Line[]) => ls.reduce((s, l) => s + (l.price ?? 0), 0);
+/** "December $120 plans + $4.20 credits": the month, as Settings ▸ General ▸ Billing says it (data/billing.ts). */
+const monthOf = (now: Date, ls: Line[]) => {
+  const sum = sumWords(plansSum(ls), ls.reduce((s, l) => s + l.credits, 0), "credits");
+  return sum ? MONTH[now.getMonth()] + " " + sum : null;
+};
+
 export function facts(ls: Line[], now: Date, c: Compared): Facts {
   const unit = comparedTitle(c);
   const counted = ls.filter((l) => l.counted);
   const pc = pace(ls), tl = timeline(ls, pc, now);
-  const plans = plansOf(ls.filter((l) => l.price != null).map((l) => l.id)), credits = ls.reduce((s, l) => s + l.credits, 0);
+  const plans = plansSum(ls), credits = ls.reduce((s, l) => s + l.credits, 0);
   return {
     now: now.getTime(), unit,
     counted: counted.length, accounts: ls.length, full: counted.filter((l) => l.isFull).length, missing: ls.length - counted.length,
@@ -338,7 +380,7 @@ export function facts(ls: Line[], now: Date, c: Compared): Facts {
     cells: counted.map((l) => ({ level: (100 - l.used!) / 100, wide: l.size! >= 1 })),
     notCounted: ls.filter((l) => !l.counted).map((l) => ({ name: l.name, reason: row(l, now, unit).line.map((r) => r.t).join("") })),
     spend: { plans, credits, total: plans + credits },
-    renewals: ls.filter((l) => l.renewAt && l.renewAt.getTime() > now.getTime()).map((l) => ({ at: l.renewAt!.getTime(), name: l.name, price: l.price })).sort((a, b) => a.at - b.at),
+    renewals: ls.filter((l) => l.renewAt && !l.cancelled && l.renewAt.getTime() > now.getTime()).map((l) => ({ at: l.renewAt!.getTime(), name: l.name, price: l.price })).sort((a, b) => a.at - b.at),
   };
 }
 
@@ -381,7 +423,7 @@ export function build(now: Date, c: Compared, who?: Who): Card | null {
   const hardly = { note: accountsWords, rows, rowsHint: hint, caption, unit, allOff, facts: f };
   if (!counted.length) {
     // the month's money is not Capacity's to switch off: every account off still shows it (the plans still paid and the credits)
-    const monthOnly = allOff ? monthLine(now, ls.filter((l) => l.price != null).map((l) => l.id), ls.reduce((s, l) => s + l.credits, 0)) : null;
+    const monthOnly = allOff ? monthOf(now, ls) : null;
     return { ...hardly, note: allOff ? accountsWords : `${accountsWords} · ${readNote}`, total: null, totalWords: [], chart: null, needs: monthOnly ? [{ t: monthOnly }] : [], notes: [], panel: { total: null, next: null, second: null, caution: false, spoken: "Capacity: nothing to add up." }, spoken: "Nothing to add up yet." };
   }
   const total = percent(left), allFull = full === counted.length;
@@ -391,7 +433,7 @@ export function build(now: Date, c: Compared, who?: Who): Card | null {
   const tl = f.timeline;
   const needs = needsRuns(f);
   // the month, as Settings ▸ General ▸ Billing says it (data/billing.ts): the plans still paid, and the credits spent
-  const month = monthLine(now, ls.filter((l) => l.price != null).map((l) => l.id), ls.reduce((s, l) => s + l.credits, 0));
+  const month = monthOf(now, ls);
   if (month) needs.push({ t: " · " }, { t: month });
   const notes: Run[][] = [];
   if (missing > 0) notes.push([{ t: `${missing} of ${ls.length} accounts ${missing === 1 ? "isn't" : "aren't"} counted: the list says why.`, k: "muted" }]);
@@ -427,6 +469,7 @@ function row(l: Line, now: Date, unit: string): Row {
   // what it pays, counted or not: a seat of an organisation, or the renewal and its price
   if (!l.noPlan) {
     if (l.org) money_ = [{ t: "Paid by your organisation", k: "muted" }];
+    else if (l.renewAt && l.cancelled) money_ = [{ t: "Ends " + dayWords(l.renewAt) }, { t: " est.", k: "muted" }];
     else if (l.renewAt) money_ = [{ t: "Renews " + dayWords(l.renewAt) }, { t: " est.", k: "muted" }, ...(l.price != null ? [{ t: " · " + money(l.price) }] : [])];
   }
   return {
@@ -438,7 +481,13 @@ function row(l: Line, now: Date, unit: string): Row {
 function buildChart(ls: Line[], tl: Timeline, unit: string, total: string, ceil: number, now: Date): Chart | null {
   if (tl.future.length < 1) return null;
   const ticks: Tick[] = tl.events.filter((e) => e.kind === "reset").map((e) => ({ at: e.at, kind: e.change > 0 ? "back" : "full", name: e.name, amount: e.change > 0 ? change(e.change) : "full" }));
-  const renewals = tl.events.filter((e) => e.kind === "renewal").map((e) => ({ at: e.at, text: e.price != null ? money(e.price) : "renews", name: e.name }));
+  const renewals = tl.events.filter((e) => e.kind === "renewal").map((e) => ({ at: e.at, name: e.name, price: e.price }));
+  // no payment in the window: the next billed one beyond it, with the others that fall on its day (a cancelled plan pays nothing)
+  const later = ls.filter((l) => l.renewAt && !l.cancelled && l.renewAt.getTime() > tl.to).sort((a, b) => a.renewAt!.getTime() - b.renewAt!.getTime());
+  const next = renewals.length || !later.length ? null : {
+    at: later[0].renewAt!.getTime(), day: dayWords(later[0].renewAt!),
+    payments: later.filter((l) => dayWords(l.renewAt!) === dayWords(later[0].renewAt!)).map((l) => ({ name: l.name, price: l.price })),
+  };
   const from = tl.past[0]?.at ?? tl.from;
   const days: { at: number; text: string }[] = [];
   const d = new Date(from); d.setHours(24, 0, 0, 0);
@@ -446,6 +495,7 @@ function buildChart(ls: Line[], tl: Timeline, unit: string, total: string, ceil:
   const backs = ticks.filter((t) => t.kind === "back").length;
   const span = tl.past.length > 1 ? tl.from - tl.past[0].at : 0;
   const back = span >= 44 * 3600000 ? "last two days and the " : span >= 20 * 3600000 ? "last day and the " : "";
-  const summary = `Capacity over the ${back}next 7 days: up to ${percent(ceil)} of ${weekOf(unit)} when every account is full. ` + (backs === 1 ? "1 reset brings capacity back." : `${backs} resets bring capacity back.`);
-  return { from, to: tl.to, now: tl.from, past: tl.past, future: tl.future, ceiling: tl.ceiling, ticks, days, renewals, unitLabel: `100% · 1 ${unit}`, ceilingLabel: `${percent(ceil)} all full`, summary };
+  const summary = `Capacity over the ${back}next 7 days: up to ${percent(ceil)} of ${weekOf(unit)} when every account is full. ` + (backs === 1 ? "1 reset brings capacity back." : `${backs} resets bring capacity back.`)
+    + (renewals.length ? (renewals.length === 1 ? " 1 payment is due." : ` ${renewals.length} payments are due.`) : next ? ` The next payment is due ${next.day}.` : "");
+  return { from, to: tl.to, now: tl.from, past: tl.past, future: tl.future, ceiling: tl.ceiling, ticks, days, renewals, next, unitLabel: `100% · 1 ${unit}`, ceilingLabel: `${percent(ceil)} all full`, summary };
 }

@@ -18,7 +18,7 @@ export type FitKind = "launch" | "widget" | "menu";
 export const FIT_H: Record<FitKind, number> = { launch: 128, widget: 162, menu: 116 };
 const FIT_W: Record<FitKind, number> = { launch: 300, widget: 300, menu: 300 };
 /** The chart a form draws: the card's, with no payments row where the form says the next one in words. */
-export const chartFor = (c: Card, k: FitKind) => (c.chart ? (k === "widget" ? c.chart : { ...c.chart, renewals: [] }) : null);
+export const chartFor = (c: Card, k: FitKind) => (c.chart ? (k === "widget" ? c.chart : { ...c.chart, renewals: [], next: null }) : null);
 const chartBox = (c: Card, k: FitKind) => {
   const ch = chartFor(c, k);
   return ch ? `<div class="cap-chart cap-fit" data-cap-fit="${k}">${chartSVG(ch, FIT_W[k], FIT_H[k])}</div>` : "";
