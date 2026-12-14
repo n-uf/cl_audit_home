@@ -86,9 +86,9 @@ Anthropic's pricing page puts Ultra as "everything in Max, plus" three things: n
 
 ## Claude Ultra vs Max usage: five times or ten times Pro
 
-Both plans are sized as multiples of Pro, and Anthropic gives no message or token counts for either. If you're weighing Pro vs Max vs Ultra, that's the scale: Max is five times Pro's usage, Ultra ten times Pro's weekly usage. Its usage-limits page says what a message costs depends on conversation length and complexity, the features you use, the model and the effort level.
+Both plans are sized as multiples of Pro, and Anthropic gives no message or token counts for either. Its usage-limits page says what a message costs depends on conversation length and complexity, the features you use, the model and the effort level.
 
-So the multiples are all there is to compare. Max: five times Pro's usage every five hours and every week. Ultra: ten times Pro's usage every week. That makes Ultra's weekly allowance twice Max's, for twice the price. Both come to $20 for each Pro's worth of weekly usage ($100 for five, $200 for ten). That's our arithmetic on Anthropic's figures, not a claim from its pages, and it leaves out what the extras are worth to you.
+So the multiples are all there is to compare, whether you're weighing Max vs Ultra or Pro vs Max vs Ultra. Max: five times Pro's usage every five hours and every week. Ultra: ten times Pro's usage every week. That makes Ultra's weekly allowance twice Max's, for twice the price. Both come to $20 for each Pro's worth of weekly usage ($100 for five, $200 for ten). That's our arithmetic on Anthropic's figures, not a claim from its pages, and it leaves out what the extras are worth to you.
 
 Both plans keep a weekly limit across all models, and both reset it at a fixed time assigned to your account. Anthropic says your reset day and time don't change with when you start using Claude or when your subscription began. Settings ▸ Usage shows your next reset; [when Claude's limits reset](/blog/claude-limit-reset-time/) shows how to read it.
 
@@ -118,7 +118,7 @@ What does work past a limit is usage credits, which are separate: [Claude usage 
 
 Anthropic's Max page says that moving from Max to Ultra charges a prorated amount for the rest of your billing cycle. If you've claimed the monthly API credits, you get prorated credits right away, then the higher amount each cycle after. The page doesn't describe moving back down, so check that before you upgrade if you might want to.
 
-If an older guide compares Max 5x vs 20x, that's today's Max vs Ultra, and "Max 20x" is Ultra. Anthropic's Ultra page says the Max 20x plan was renamed, and existing subscribers moved over automatically at no price change.
+If an older guide compares Max 5x vs 20x, it means today's Max and Ultra. Anthropic's Ultra page says the Max 20x plan was renamed Ultra, and existing subscribers moved over automatically at no price change. The old name's 20x isn't today's figure: the pricing page gives Ultra ten times Pro's weekly usage, and Max five times Pro's usage.
 
 ## Claude Max vs Ultra: which one do you need?
 
