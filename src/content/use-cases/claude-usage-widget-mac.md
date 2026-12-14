@@ -10,7 +10,7 @@ author: n-uf
 order: 4
 takeaways:
   - "cl_audit has a macOS widget, Claude usage (macOS 14 or later), with every profile's 5-hour and weekly limits and when a full one is back."
-  - "It comes in three sizes, goes on the desktop or in Notification Center from the widget gallery, and fits itself to the size and the number of profiles."
+  - "It comes in three sizes, goes on the desktop or in Notification Center from the widget gallery, and fits itself to the size and the number of profiles. A second widget, Capacity, adds up what is left across all your accounts as a share of one plan's week, in the same three sizes and the same look."
   - "Its look is set in Settings ▸ General ▸ Widget: Limits as (Glow, Rings, Numbers, Segments, Pace) and Look (System, Std, Black, Silver)."
   - "It lists the profiles in your profile order, with a third row for Fable's limit on the profiles whose settings show it."
   - "The widget only reads what cl_audit saves: no network and no Keychain."
@@ -133,11 +133,11 @@ You add it the way you add the first one: click the date in the menu bar, choose
 
 ![The Capacity widget, small and medium](/img/guides/claude-usage-widget-mac-capacity-small-medium.webp "The Capacity widget in its small and medium sizes, in the Std look. Sample data.")
 
-![The Capacity widget, large](/img/guides/claude-usage-widget-mac-capacity-large.webp "The large Capacity widget: the total, the timeline, the pace line and the month. A renewal inside the 7 days is a tick on the axis. Sample data.")
+![The Capacity widget, large](/img/guides/claude-usage-widget-mac-capacity-large.webp "The large Capacity widget: the total, the timeline, the pace line and the month; Test's renewal is the tick on the axis. Sample data.")
 
 Its look is the one Settings ▸ General ▸ Widget sets, the same for both widgets, and a click on it opens the Dashboard. Settings ▸ General ▸ Capacity has a line saying where to add it.
 
-It keeps itself right while cl_audit isn't looking. It says how old its reading is, and when a reset has passed with no new reading it says the week has reset, instead of showing a made-up number. With Show emails off it never holds an address.
+It keeps itself right while cl_audit isn't looking. It shows the age of each reading, and after a reset with no new reading it says the week has reset rather than guessing a number. With Show emails off it never holds an address.
 
 ## What the widget reads, and how fresh it is
 
