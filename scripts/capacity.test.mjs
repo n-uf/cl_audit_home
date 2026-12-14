@@ -577,4 +577,7 @@ test("the accounts list (build 2088): two lines a row, one name column, the foot
   assert.ok(/\.cap-row \{[^}]*grid-template-columns: subgrid/.test(css) && /\.cap-r1 \{[^}]*grid-template-columns: subgrid/.test(css));
   assert.ok(/\.cap-name \{[^}]*text-overflow: ellipsis/.test(css));
   assert.ok(/\.cap-cols\.cap-fit \{ align-items: stretch; \}/.test(css) && /Math\.min\(Math\.max\(h \+ aside\.offsetHeight - main\.offsetHeight, h\), h \* 1\.6\)/.test(src("src/pages/dashboard.astro")), "the chart grows up to 1.6 times to the list's height");
+  // the rows stay at the top and grow by at most 24 px each; the list's box takes the rest
+  assert.ok(/\.cap-rows \{[^}]*align-content: start/.test(css) && /\.cap-row \{[^}]*padding: calc\(6px \+ var\(--cap-grow, 0px\) \/ 2\) 8px/.test(css));
+  assert.ok(/Math\.min\(24, \(rows\.clientHeight - used\)/.test(src("src/pages/dashboard.astro")), "each row grows by at most 24 px");
 });
