@@ -105,9 +105,22 @@ const jsonLd = [
     if (!capCard?.chart) return;
     document.querySelectorAll<HTMLElement>("[data-cap-chart]").forEach((el) => {
       const w = Math.floor(el.clientWidth), form = el.dataset.capChart as "full" | "short";
-      if (w < 120 || el.dataset.w === String(w)) return;
-      el.dataset.w = String(w);
-      el.innerHTML = chartSVG(capCard!.chart!, w, CHART_H[form], textWidth());
+      if (w < 120) return;
+      const cols = form === "full" ? el.closest<HTMLElement>(".cap-cols") : null;
+      // the wide card (two columns): the chart grows, up to 1.6 times its height, until the left column is as tall as the list on the
+      // right (the list's rows share what is left), so both end together and nothing is empty under the chart
+      const two = !!cols && getComputedStyle(cols).gridTemplateColumns.trim().split(/\s+/).length > 1;
+      let h = CHART_H[form];
+      if (two) {
+        cols!.classList.remove("cap-fit");
+        el.innerHTML = chartSVG(capCard!.chart!, w, h, textWidth());
+        const main = cols!.querySelector<HTMLElement>(".cap-main"), aside = cols!.querySelector<HTMLElement>(".cap-aside");
+        if (main && aside) h = Math.round(Math.min(Math.max(h + aside.offsetHeight - main.offsetHeight, h), h * 1.6));
+        cols!.classList.add("cap-fit");
+      } else cols?.classList.remove("cap-fit");
+      if (el.dataset.w === `${w}x${h}`) return;
+      el.dataset.w = `${w}x${h}`;
+      el.innerHTML = chartSVG(capCard!.chart!, w, h, textWidth());
     });
   }
   function placeCapacity() {

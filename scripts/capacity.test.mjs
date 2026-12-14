@@ -546,3 +546,35 @@ test("Billing draws two lamp switches in place of Active | Cancelled, and a team
   assert.ok(/\.bill-v\[data-bill-verb\] \{ min-width: 44px; \}/.test(css));
   assert.ok(!/Active or Cancelled/.test(src("src/pages/index.astro")));
 });
+
+test("the accounts list (build 2088): two lines a row, one name column, the footnote in the (i), columns that end together", () => {
+  const c = cap.build(NOW, "ultra", { order: ["home", "work", "side"], names: {}, off: ["side"] });
+  const html = view.fullHTML(c);
+  const rows = html.split(/<div class="cap-row(?=[" ])/).slice(1).map((r) => r.replace(/^[^"]*">/, ""));
+  assert.equal(rows.length, c.rows.length, "one row for each account");
+  for (const r of rows) {
+    // line 1: the name, the bar, the percent; line 2: the plan with the reset or why not, the money on the right. Nothing else.
+    assert.match(r, /^<div class="cap-r1"><b class="cap-name" title="[^"]+">.*<\/b><span class="cap-bar"><i style="width:\d+%"><\/i><\/span><b class="cap-adds">[^<]+<\/b><\/div>/);
+    assert.equal((r.match(/class="cap-r[0-9]"/g) ?? []).length, 2, r);
+  }
+  assert.ok(/<span class="cap-sub"><span class="cap-plan">(Max|Ultra)<\/span> · Resets /.test(rows[0]), "the plan word, then the reset: " + rows[0]);
+  assert.ok(/class="cap-money"/.test(rows[0]), "the renewal on the right of line 2");
+  // an account switched off in Billing: the plan word and the reason on line 2, in the muted colour
+  const off = rows.find((r) => r.includes("switched off in Billing"));
+  assert.ok(off, "the switched-off row");
+  assert.ok(/<span class="cap-sub"><span class="cap-plan">[A-Za-z]+<\/span> · <span class="cap-mu">Not counted: switched off in Billing<\/span><\/span>/.test(off), off);
+  // the footnote is in the (i) next to ACCOUNTS (a tooltip), no longer a paragraph under the list
+  assert.ok(!html.includes("cap-caption"));
+  const tip = /<b>Accounts<i class="idot" tabindex="0" role="img" aria-label="([^"]+)" title="([^"]+)">i<\/i><\/b>/.exec(html);
+  assert.ok(tip && tip[2] === tip[1], "the (i) after Accounts");
+  assert.match(tip[2], /^Each bar is the account(&#39;|')s own week; the number beside it is what it adds, against Ultra\. A full week of each plan: /);
+  // a long name is cut in the column and shows whole as a tooltip
+  const long = view.fullHTML(cap.build(NOW, "ultra", { order: ["home", "work", "side"], names: { home: "A very long account name for the cut" }, off: [] }));
+  assert.ok(/class="cap-name" title="A very long account name for the cut"/.test(long));
+  // the CSS: one name column sized to the widest and capped (the rows take it over), the cut, the columns' fit
+  const css = src("src/styles/app.css");
+  assert.ok(/\.cap-rows \{[^}]*grid-template-columns: fit-content\(120px\) minmax\(40px, 1fr\) 44px/.test(css), "one name column");
+  assert.ok(/\.cap-row \{[^}]*grid-template-columns: subgrid/.test(css) && /\.cap-r1 \{[^}]*grid-template-columns: subgrid/.test(css));
+  assert.ok(/\.cap-name \{[^}]*text-overflow: ellipsis/.test(css));
+  assert.ok(/\.cap-cols\.cap-fit \{ align-items: stretch; \}/.test(css) && /Math\.min\(Math\.max\(h \+ aside\.offsetHeight - main\.offsetHeight, h\), h \* 1\.6\)/.test(src("src/pages/dashboard.astro")), "the chart grows up to 1.6 times to the list's height");
+});
