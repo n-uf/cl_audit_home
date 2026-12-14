@@ -6,7 +6,7 @@ mainKeyword: "claude session limit"
 kind: what-is
 published: 2026-12-14
 updated: 2026-12-14
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "The Claude session limit is the 5-hour limit: how much you can use Claude in a five-hour period that starts when you send your first message and resets in full five hours later."
