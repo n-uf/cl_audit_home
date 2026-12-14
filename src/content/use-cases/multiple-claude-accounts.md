@@ -126,7 +126,7 @@ sources:
   - title: "cl_audit CHANGELOG, Unreleased: A Capacity card on the Dashboard, and Billing's capacity switch (n-uf; pin to the release tag when it ships)"
     url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
     checked: 2026-12-14
-    supports: "The Capacity card adds up what is left across accounts as a share of a week of the plan you compare with, with a timeline of the past two days and the next 7 days, a pace line and a row per account; a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×); an account with its capacity switch off in Billing is left out and its row says Not counted: capacity switched off in Billing."
+    supports: "The Capacity card adds up what is left across accounts as a share of a week of the plan you compare with, with a timeline of up to two days back (once every counted account has readings) and the next 7 days, a pace line and a row per account; a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×); an account with its capacity switch off in Billing is left out and its row says Not counted: capacity switched off in Billing."
 related:
   - /
   - /use-cases/claude-usage-limit-alerts/
@@ -167,7 +167,7 @@ In cl_audit, "account" means only the claude.ai account a profile signs in to. A
 With three or four accounts, the question stops being "what is this account's week?" and becomes "how much can I still do this week?". The Capacity card at the top of the [Dashboard](/dashboard/) answers it. It adds up what is left on every account, for you to read. Each account keeps its own limits, and nothing changes in them.
 
 - **One number.** What is left across your accounts, in one unit: a share of one week of the plan you compare with. The picture reads "154% of an Ultra week left · 0 of 4 full", with "of 260% when all are full" under it.
-- **The next 7 days.** A timeline from two days back to 7 days ahead. Each reset is marked by the account and what it brings back ("Work +60%"), and a renewal inside the 7 days is a tick on the axis with its price ("Main, Work $400" in the picture, two renewals on the same day).
+- **The next 7 days.** A timeline of the next 7 days, plus up to two days back once every counted account has readings; until then it starts at now, as in the picture. Each reset is marked by the account and what it brings back ("Work +60%"), and a renewal inside the 7 days is a tick on the axis with its price ("Main, Work $400" in the picture, two renewals on the same day).
 - **Pace.** One line on how fast you use it and whether what is left covers that. In the picture it says the pace isn't known yet, because it needs about 3 days of readings.
 - **A row per account.** Its plan, its own bar, what it adds, when it resets and when it renews.
 
