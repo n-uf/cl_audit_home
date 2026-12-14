@@ -54,5 +54,33 @@
   "widget-settings.webp": {
     "width": 459,
     "height": 364
+  },
+  "claude-usage-widget-mac-capacity-small-medium.webp": {
+    "width": 618,
+    "height": 202
+  },
+  "claude-usage-widget-mac-capacity-large.webp": {
+    "width": 396,
+    "height": 414
+  },
+  "claude-usage-menu-bar-mac-capacity-item.webp": {
+    "width": 300,
+    "height": 176
+  },
+  "claude-usage-menu-bar-mac-capacity-menu.webp": {
+    "width": 360,
+    "height": 253
+  },
+  "claude-usage-menu-bar-mac-signed-out.webp": {
+    "width": 362,
+    "height": 149
+  },
+  "multiple-claude-accounts-capacity-renewal-ticks.webp": {
+    "width": 1032,
+    "height": 373
+  },
+  "claude-subscription-renewal-date-capacity-renewal-pointer.webp": {
+    "width": 1032,
+    "height": 397
   }
 }
