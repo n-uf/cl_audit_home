@@ -32,11 +32,11 @@ const jsonLd = [
   import { applyPrefs, loadPrefs, savePrefs, loadOrder, saveOrder, loadCardStyle, saveCardStyle, iconSrc, laneSrc, loadAppIcon, saveAppIcon, appIconSrc, panelChoices, dockRunsChoices, colors, loadWidget, saveWidget, loadTimeGone, saveTimeGone, type AppIcon, type Prefs, type Style, type MenuBarLook, type MenuBarStyle, type WidgetLook } from "../data/prefs";
   import { glyphHTML, lane as mbLane } from "../data/menubar";
   import { widgetHTML } from "../data/widgetView";
-  import { loadCap, saveCap, loadCapOff, saveCapOff, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
+  import { loadCap, saveCap, loadCapOff, saveCapOff, loadBillOff, saveBillOff, loadTyped, saveTyped, planSizesLine, type Compared, type Place, type MenuBarItem } from "../data/capacity";
   import { capNow, MINUTE } from "../data/capacityNow";
   import { fitCapCharts } from "../data/capacityFit";
   import { barItemHTML, widgetCapHTML, type WidgetSize } from "../data/capacityParts";
-  import { MONTH, dayWords, renewsAt } from "../data/billing";
+  import { BILLING, MONTH, dayWords, monthSum, priceOf, renewsAt } from "../data/billing";
   import { STATUS_WORDS, saveShowStatus } from "../data/claudeStatus";
   import { limitsHTML, whenWords, type Design, type TimeGone } from "../data/panelView";
   import { showWhatNow } from "../data/whatNow";
@@ -544,9 +544,34 @@ const jsonLd = [
         if (day && el && document.activeElement !== el) el.value = dayWords(day);
       }
       $("[data-bill-month]")!.textContent = MONTH[now.getMonth()];
-      // the capacity switches show what this browser kept
-      const off = loadCapOff();
-      for (const x of accounts) setSwitch($(`[data-bill-id="${x.id}"] [data-bill-sw="capacity"]`), !off.includes(x.id));
+      // the switches and typed prices show what this browser kept
+      const off = loadCapOff(), ended = loadBillOff(), typed = loadTyped();
+      for (const x of accounts) {
+        const row = $(`[data-bill-id="${x.id}"]`);
+        setSwitch(row?.querySelector('[data-bill-sw="capacity"]'), !off.includes(x.id));
+        if (!row || BILLING[x.id].org) continue;
+        setBillingSwitch(row as HTMLElement, !ended.includes(x.id));
+        // a row with no price typed shows its plan's list price (the field's hint) and the muted "list"; a typed price is text and no mark
+        const price = row.querySelector<HTMLInputElement>("[data-bill-price]");
+        if (price && document.activeElement !== price) { price.value = typed[x.id] != null ? String(typed[x.id]) : ""; setPriceDraft(price); }
+      }
+      showBillSum();
+    };
+    /** Billing's switch: lit while the plan is billed; off is a cancelled plan (its day is an end, and the Dashboard's chart counts no payment on it). */
+    const setBillingSwitch = (row: HTMLElement, on: boolean) => {
+      setSwitch(row.querySelector('[data-bill-sw="billing"]'), on);
+      const verb = row.querySelector<HTMLElement>("[data-bill-verb]");
+      verb && (verb.textContent = on ? "Renews" : "Ends");
+      verb?.classList.toggle("bill-ends", !on);
+      row.querySelector('[data-bill-sw="billing"]')?.setAttribute("aria-label", `${row.dataset.billName}: billing, ${on ? "renews" : "ends"}`);
+    };
+    /** The "list" mark steps aside while the field holds text (a typed price, or one being typed). */
+    const setPriceDraft = (price: HTMLInputElement) => price.closest(".bill-pf")?.toggleAttribute("data-draft", price.value.trim() !== "");
+    /** The month's total: list prices count, a typed price replaces its plan's. */
+    const showBillSum = () => {
+      const typed = loadTyped(), credits = accounts.reduce((s, x) => s + (x.creditsOn?.enabled && x.creditsOn.used ? x.creditsOn.used : 0), 0);
+      const el = $("[data-bill-sum]");
+      if (el) el.textContent = monthSum(accounts.filter((x) => priceOf(x.id, typed) != null).map((x) => x.id), credits, "extra credits", typed) ?? "";
     };
     const showWidget = () => {
       const w = loadWidget();
@@ -808,10 +833,11 @@ const jsonLd = [
         const row = b.closest<HTMLElement>(".bill-row")!, on = !b.classList.contains("on");
         setSwitch(b, on);
         if (b.dataset.billSw === "billing") {
-          const verb = row.querySelector<HTMLElement>("[data-bill-verb]")!;
-          verb.textContent = on ? "Renews" : "Ends";
-          verb.classList.toggle("bill-ends", !on);
-          b.setAttribute("aria-label", `${row.dataset.billName}: billing, ${on ? "renews" : "ends"}`);
+          // kept in this browser: the Dashboard's Capacity chart counts no payment on a cancelled plan's day, and points at the next billed one
+          const id = row.dataset.billId as AccountId;
+          setBillingSwitch(row, on);
+          saveBillOff(loadBillOff().filter((x) => x !== id).concat(on ? [] : [id]));
+          capChanged();
         } else {
           const id = row.dataset.billId as AccountId, off = loadCapOff().filter((x) => x !== id);
           if (!on) off.push(id);
@@ -1002,6 +1028,17 @@ const jsonLd = [
     });
     root.addEventListener("change", (e) => {
       const t = e.target as HTMLSelectElement | HTMLInputElement;
+      // General ▸ Billing ▸ price: a price typed replaces the plan's list price; clearing the field brings the list price back
+      if (t.matches("[data-bill-price]")) {
+        const id = (t.closest(".bill-row") as HTMLElement).dataset.billId as AccountId, text = t.value.trim().replace(/^\$/, "").replace(",", ".");
+        const typed = loadTyped();
+        if (text === "") delete typed[id];
+        else if (/^\d{1,6}(\.\d{1,2})?$/.test(text)) typed[id] = Number(text);
+        else { t.setAttribute("aria-invalid", "true"); t.title = "A price like 200 or 12.50"; return; }   // (the app's words)
+        t.removeAttribute("aria-invalid"); t.title = t.dataset.help ?? "";
+        saveTyped(typed); t.value = typed[id] != null ? String(typed[id]) : ""; setPriceDraft(t as HTMLInputElement);
+        showBillSum(); capChanged(); return;
+      }
       // Import's File: an ordinary export, or a move from another Mac (its own page, profiles first)
       if (t.matches("[data-sess-file]")) { mv = "plan"; openPage(t.value); return; }
       // General ▸ Capacity: kept at once; Plan sizes follow Compare with (the app's Capacity.planSizesLine); the Dashboard card, the widget, the
@@ -1023,7 +1060,9 @@ const jsonLd = [
     // a name or label edit: saved on Return or leaving the field, Esc puts it back (the field keeps the focus)
     const isEF = (t: EventTarget | null): t is HTMLInputElement => t instanceof HTMLInputElement && (t.dataset.field === "name" || t.dataset.field === "label");
     root.addEventListener("input", (e) => {
-      const t = e.target; if (!isEF(t)) return;
+      const t = e.target;
+      if (t instanceof HTMLInputElement && t.matches("[data-bill-price]")) { setPriceDraft(t); return; }
+      if (!isEF(t)) return;
       const f = t.dataset.field as EF, v = tidy(f, t.value);
       if (v !== t.value) t.value = v;
       drafts[f] = { owner: acc, value: v, problem: "" };
