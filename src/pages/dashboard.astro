@@ -111,6 +111,7 @@ const jsonLd = [
       // right (the list's rows share what is left), so both end together and nothing is empty under the chart
       const two = !!cols && getComputedStyle(cols).gridTemplateColumns.trim().split(/\s+/).length > 1;
       let h = CHART_H[form];
+      cols?.querySelector<HTMLElement>(".cap-rows")?.style.removeProperty("--cap-grow");
       if (two) {
         cols!.classList.remove("cap-fit");
         el.innerHTML = chartSVG(capCard!.chart!, w, h, textWidth());
@@ -118,9 +119,16 @@ const jsonLd = [
         if (main && aside) h = Math.round(Math.min(Math.max(h + aside.offsetHeight - main.offsetHeight, h), h * 1.6));
         cols!.classList.add("cap-fit");
       } else cols?.classList.remove("cap-fit");
-      if (el.dataset.w === `${w}x${h}`) return;
-      el.dataset.w = `${w}x${h}`;
-      el.innerHTML = chartSVG(capCard!.chart!, w, h, textWidth());
+      // (the two-column card was just drawn at its base height above: only a grown chart is drawn again)
+      if (two ? h !== CHART_H[form] : el.dataset.w !== `${w}x${h}`) { el.dataset.w = `${w}x${h}`; el.innerHTML = chartSVG(capCard!.chart!, w, h, textWidth()); }
+      // the rows share what is left of the list's box, each by at most 24 px over its natural height and at the top; the box (it
+      // stretches) ends level with the left column, and may be empty below the last row
+      const rows = cols?.querySelector<HTMLElement>(".cap-rows");
+      if (rows && two) {
+        const items = [...rows.children] as HTMLElement[];
+        const used = items.length ? items[items.length - 1].getBoundingClientRect().bottom - items[0].getBoundingClientRect().top : 0;
+        rows.style.setProperty("--cap-grow", `${Math.max(0, Math.min(24, (rows.clientHeight - used) / Math.max(items.length, 1))).toFixed(1)}px`);
+      }
     });
   }
   function placeCapacity() {

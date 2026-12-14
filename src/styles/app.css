@@ -2479,9 +2479,10 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
 .cap-lh b { display: inline-flex; align-items: center; gap: 6px; font: 600 9px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .cap-lh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--muted); }
 /* the rows (build 2088): two lines each. The name column is one for the whole list, as wide as the widest name and no wider than 120 px,
-   so every bar starts at the same x; the rows take its columns over (subgrid). The list grows with its column: the rows share the room. */
-.cap-rows { display: grid; flex: 1 1 auto; align-content: stretch; grid-template-columns: fit-content(120px) minmax(40px, 1fr) 44px; column-gap: 8px; }
-.cap-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-content: center; row-gap: 2px; padding: 6px 8px; border-radius: 5px; min-width: 0; }
+   so every bar starts at the same x; the rows take its columns over (subgrid). The list's box grows with its column; each row grows by at
+   most 24 px over its natural height (--cap-grow, set by the dashboard) and stays at the top, so the box may be empty below the last row. */
+.cap-rows { display: grid; flex: 1 1 auto; align-content: start; grid-template-columns: fit-content(120px) minmax(40px, 1fr) 44px; column-gap: 8px; }
+.cap-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-content: center; row-gap: 2px; padding: calc(6px + var(--cap-grow, 0px) / 2) 8px; border-radius: 5px; min-width: 0; }
 .cap-row:nth-child(odd) { background: color-mix(in srgb, var(--text) 4%, transparent); }
 .cap-row.dim { opacity: .62; }
 .cap-r1 { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-width: 0; }
