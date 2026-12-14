@@ -13,6 +13,7 @@ takeaways:
   - "Each icon has six styles (two bars, bars + number, ring, ring + number, number, two numbers) and four colour choices: levels, System, Accent or the profile's colour."
   - "A click opens the profile's own menu: its limits and reset times, a Credits row while credits are on, Use a week reset… and Waiting on you where they apply, Claude window ›, Quick chat (which opens cl_quick), Refresh now, Dashboard, Profile settings… and Hide from the menu bar."
   - "cl_audit's background agent draws the icons, so they work with or without Dock icons. The Dock icons are still the main way cl_audit shows usage."
+  - "Apart from the profile icons, a Capacity item is on after the update: what is left across all your accounts and the next reset. Settings ▸ General ▸ Capacity chooses Always, Only when little is left, or Off."
 faq:
   - q: "Can I see my Claude usage in the Mac menu bar?"
     a: "Yes, with cl_audit. Switch on In the menu bar in a profile's settings and that profile gets its own icon with its 5-hour and weekly limits. It's off for your first profile, because cl_audit mainly shows usage in the Dock, and on for each profile you add with New profile."
@@ -130,6 +131,10 @@ sources:
     checked: 2026-12-01
     supports: "26.12.0 (2026-12-01): the Credits row in the menu bar menu; 'Use a week reset…' after the week line; a small amber count after the profile's icon and the Waiting on you rows in its menu, when Waiting on you is on."
     quote: "as a third row in the menu bar menu"
+  - title: "cl_audit CHANGELOG, Unreleased: Capacity in the menu bar, signed-out icon, Claude's status dot (n-uf; pin to the release tag when it ships)"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-14
+    supports: "The Capacity item is on after the update (Always) and can be set to Always, Only when little is left, or Off in Settings ▸ General ▸ Capacity ▸ Menu bar item; below the level it lights up and counts down; a signed-out profile's icon reads its label and sign in; a small amber dot (red for an outage) shows while status.claude.com has an open incident, and Settings ▸ General ▸ Privacy ▸ Show Claude's status problems turns it off."
 related:
   - /
   - /use-cases/multiple-claude-accounts/
@@ -215,6 +220,40 @@ In the menu bar, in the profile's settings, puts it back.
 A profile with more than one account shows the account in use under the profile's name, with a lit green lamp and no label ("ultra-1"). Below that row the menu lists the profile's accounts directly, with no submenu: the account in use ticked ("ultra-1@example.com"), then each other account by address ("ultra-2@example.com"), then **Sign in to another account…**. The lamp goes off when the sign-in has run out, is gone, can't be read, or is on another account or another profile. A standby account is signed out, so the menu shows no numbers for it. Picking a standby account only opens cl_audit's Switch page with it picked; nothing switches until you start the switch there. {{live:/use-cases/switch-claude-accounts/}}The [Claude account switcher](/use-cases/switch-claude-accounts/) page covers what a switch moves and how to undo one.{{/live}}
 
 {{experimental: switch}}
+
+## The Capacity menu bar item
+
+After an update, one more item sits after your profiles' icons, or on its own when no profile has an icon in the menu bar. It is the Capacity item. It shows what is left across all your accounts and when the next reset brings something back, with a small gauge: the total, the day and time of that reset, and what it adds.
+
+![The Capacity item in the menu bar, quiet and lit](/img/guides/claude-usage-menu-bar-mac-capacity-item.webp "The Capacity item beside two profile icons, in the light and dark menu bar, quiet (188%) and lit (7%, in a box). Sample data.")
+
+You choose when it shows in Settings ▸ General ▸ Capacity ▸ Menu bar item, with the level. A change works at once.
+
+- **Always:** the total and the next reset. This is how it starts after the update.
+- **Only when little is left:** below the level you choose it lights up and counts down to the next reset instead ("in 1 d 6 h" in the picture). It lights only when that is also a small share of what all your accounts hold when full, so one Pro account is not lit all week, and a week that has just reset doesn't light it before its new reading is in.
+- **Off:** no item.
+
+With every account full it shows the total alone. With no account with a plan, or every plan ended, it isn't in the bar.
+
+A click opens a small menu of its own: the numbers, which account brings the next reset back, the 7-day timeline, **Open the Dashboard** and **Capacity settings**. Capacity settings opens Settings ▸ General at the Capacity card even when cl_audit isn't running. Each profile's own menu also has "All accounts … · 3 of 5 full" and "Next reset …" under its limits.
+
+![The Capacity item's menu, lit](/img/guides/claude-usage-menu-bar-mac-capacity-menu.webp "The Capacity item's menu while it is lit: the total, the next reset, the timeline, and the two links. Sample data.")
+
+With Show emails off, no address appears in the item, its tooltip or what VoiceOver reads. How the numbers add up is on the [Capacity card on the dashboard](/dashboard/) and in the page on [multiple Claude accounts](/use-cases/multiple-claude-accounts/#how-much-is-left-across-all-your-accounts).
+
+## When a profile is signed out
+
+A profile that is signed out used to show two empty bars and "No numbers yet". Now its icon reads its label and "sign in" in amber ("WORK sign in"), and its menu says why. The menu line, which the icon's tooltip repeats, is one of these:
+
+- Terminal is signed out
+- Terminal's sign-in has expired
+- Terminal is signed in to another account
+- Can't read Terminal's sign-in yet
+- Can't read Terminal's sign-in
+
+![A signed-out profile's menu bar icon and menu](/img/guides/claude-usage-menu-bar-mac-signed-out.webp "A signed-out profile: the icon reads SIDE sign in, and its menu says Terminal is signed out. Sample data.")
+
+When a sign-in that was working is lost, cl_audit also sends one alert; [Claude Code login expired](/blog/claude-code-login-expired/) has its words and what to do. One more mark can appear on the icon: while Claude Code, claude.ai or the Claude API has an open incident on status.claude.com, a small amber dot (red for an outage) sits on each profile's icon, and a click on its line in the menu opens status.claude.com. Settings ▸ General ▸ Privacy ▸ "Show Claude's status problems" turns it off.
 
 ## One icon per profile
 
