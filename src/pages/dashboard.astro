@@ -107,6 +107,18 @@ const jsonLd = [
       const w = Math.floor(el.clientWidth), form = el.dataset.capChart as "full" | "short";
       if (w < 120) return;
       const cols = form === "full" ? el.closest<HTMLElement>(".cap-cols") : null;
+      // the short form in a row of cards: the row has one height (the grid stretches every card), and the chart grows into what the
+      // card has left, up to 1.6 times its height; whatever is still left stays empty under the card's last line
+      const card = form === "short" ? el.closest<HTMLElement>(".cap-short") : null;
+      if (card) {
+        const base = CHART_H.short;
+        if (el.dataset.w !== `${w}x${base}`) { el.dataset.w = `${w}x${base}`; el.innerHTML = chartSVG(capCard!.chart!, w, base, textWidth()); }
+        const last = card.lastElementChild as HTMLElement, cs = getComputedStyle(card);
+        const free = card.getBoundingClientRect().top + card.clientTop + card.clientHeight - parseFloat(cs.paddingBottom) - last.getBoundingClientRect().bottom;
+        const grown = Math.round(Math.min(Math.max(base + free, base), base * 1.6));
+        if (grown !== base) { el.dataset.w = `${w}x${grown}`; el.innerHTML = chartSVG(capCard!.chart!, w, grown, textWidth()); }
+        return;
+      }
       // the wide card (two columns): the chart grows, up to 1.6 times its height, until the left column is as tall as the list on the
       // right (the list's rows share what is left), so both end together and nothing is empty under the chart
       const two = !!cols && getComputedStyle(cols).gridTemplateColumns.trim().split(/\s+/).length > 1;
@@ -201,6 +213,8 @@ const jsonLd = [
       const t = e.target as HTMLElement;
       if (t.closest("[data-cap-open]")) openCapacity();   // (the top panel is in the header, outside the dashboard's own box)
       else if (t.closest("[data-cap-close]") || t.matches("[data-cap-veil]")) closeCapacity();
+      // a card state key changes the cards' heights: the chart in the first card is fitted to the row again
+      if (t.closest("[data-card-state]")) requestAnimationFrame(fitCharts);
     });
     document.addEventListener("focusin", (e) => {   // (focus that gets out of the dialog, by a click on the page behind or a script, comes back)
       const veil = veilEl();
