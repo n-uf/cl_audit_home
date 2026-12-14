@@ -19,9 +19,9 @@ const guides = [...featured.map((id) => posts.find((p) => p.id === id)).filter((
 
 // title and description: what a search result shows (Google cuts titles near 60 characters, descriptions near 155)
 // main keyword: "Claude usage tracker" (the semantic core in /opt/projects/claude/seo maps one per page)
-const title = "Claude usage tracker for Mac: all your accounts | cl_audit";
+const title = "Claude usage tracker for Mac: your Claude limits | cl_audit";
 const description =
-  "cl_audit is a free Claude usage tracker for Mac: each account's 5-hour and weekly limits on its own Dock icon and on one dashboard, plus usage history.";
+  "cl_audit is a free Claude usage tracker for Mac: your Claude usage limits (5-hour and weekly) per account, on its own Dock icon and on one dashboard.";
 // the fuller summary, for the structured data (not shown in search results)
 const appDescription =
   "cl_audit is a free, source-available Claude usage tracker for Mac. It runs several Claude accounts side by side, each in its own profile: a Claude Code folder, an optional separate Claude window and a Dock icon that shows its 5-hour and weekly usage limits live. One dashboard shows every profile, with limits read from Anthropic and Claude Code usage history from local logs.";
@@ -137,7 +137,7 @@ const jsonLd = [orgNode, {
   mainEntity: homeFaq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: plain(a) } })),
 }];
 ---
-<Desktop title={title} description={description} page="overview" headline="Claude usage tracker for Mac · every account's limits in the Dock" jsonLd={jsonLd}>
+<Desktop title={title} description={description} page="overview" headline="Claude usage tracker for Mac · your Claude usage limits in the Dock" jsonLd={jsonLd}>
   <div class="content-inner">
     <div class="hero-row">
     <div class="hero-cards" aria-label="Two demo profiles as the dashboard shows them">
@@ -147,10 +147,10 @@ const jsonLd = [orgNode, {
       <div class="intro-body intro-grid">
         <h4 class="intro-label">What it does</h4>
         <p class="intro-text"><img class="intro-ico" src="/img/app-icon-288.png" alt="The cl_audit app icon" width="72" height="72" loading="lazy" />
-          cl_audit is a free Claude usage tracker for Mac. It shows the 5-hour and weekly limits of every Claude
-          account you use, each on its own Dock icon and all on one dashboard, and counts down to the reset when a
-          limit is full. Each account can also have its own Claude window, side by side. Limits are read from
-          Anthropic; usage history comes from Claude Code's session logs on the Mac.
+          cl_audit is a free Claude usage tracker for Mac. It shows your Claude usage limits: the 5-hour and weekly
+          limit of every Claude account you use, each on its own Dock icon and all on one dashboard, and it counts
+          down to the reset when a limit is full. Each account can also have its own Claude window, side by side.
+          The Claude limits are read from Anthropic; usage history comes from Claude Code's session logs on the Mac.
         </p>
         <!-- the release in a display window, then the actions as one key strip (sketch T4); both full width -->
         <div class="disp version-disp" id="rel" title={relText} aria-hidden="true">
@@ -231,6 +231,7 @@ const jsonLd = [orgNode, {
           designs, a notification at a set level and another when the profile is back, a dot while its Claude window is open.
         </p>
         <a class="more" href="/use-cases/claude-usage-limit-alerts/">Usage limit notifications ›</a>
+        <a class="more" href="/blog/claude-limit-reset-time/">When a Claude limit resets ›</a>
         <a class="more" href="/settings/">Icon styles in Settings ›</a>
       </article>
 
@@ -253,6 +254,7 @@ const jsonLd = [orgNode, {
           The figures Claude shows in Settings ▸ Usage, with exact reset times, for every profile. History is read
           from Claude Code's session logs on the Mac; nothing is uploaded.
         </p>
+        <a class="more" href="/blog/claude-usage-limits/">Claude usage limits by plan ›</a>
         <a class="more" href="/use-cases/claude-code-usage-history/">Claude Code usage history ›</a>
         <a class="more" href="/dashboard/">Demo dashboard ›</a>
       </article>
