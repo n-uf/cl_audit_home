@@ -19,7 +19,7 @@ const guides = [...featured.map((id) => posts.find((p) => p.id === id)).filter((
 
 // title and description: what a search result shows (Google cuts titles near 60 characters, descriptions near 155)
 // main keyword: "Claude usage tracker" (the semantic core in /opt/projects/claude/seo maps one per page)
-const title = "Claude usage tracker for Mac: your Claude limits | cl_audit";
+const title = "Claude usage tracker for Mac: all your accounts | cl_audit";
 const description =
   "cl_audit is a free Claude usage tracker for Mac: your Claude usage limits (5-hour and weekly) per account, on its own Dock icon and on one dashboard.";
 // the fuller summary, for the structured data (not shown in search results)
@@ -137,7 +137,7 @@ const jsonLd = [orgNode, {
   mainEntity: homeFaq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: plain(a) } })),
 }];
 ---
-<Desktop title={title} description={description} page="overview" headline="Claude usage tracker for Mac · your Claude usage limits in the Dock" jsonLd={jsonLd}>
+<Desktop title={title} description={description} page="overview" headline="Claude usage tracker for Mac · every account's limits in the Dock" jsonLd={jsonLd}>
   <div class="content-inner">
     <div class="hero-row">
     <div class="hero-cards" aria-label="Two demo profiles as the dashboard shows them">
