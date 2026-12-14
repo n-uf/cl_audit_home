@@ -98,7 +98,7 @@ The **Code** tab in the Claude app has its own way in. The Claude Code docs say 
 
 ## How much Claude usage do I have left?
 
-Settings > Usage shows what you've used, so read the bars the other way round. The empty part of the Current session bar is your Claude usage left in the 5-hour limit, and the page shows how much time remains. The empty part of each weekly bar is what's left of the week, and the page shows when it resets. `/usage` in Claude Code draws the same plan bars. To check Claude usage left on several accounts at once, you need a tracker that reads each one, as the last sections describe.
+Settings > Usage shows what you've used, so read the bars the other way round. The empty part of the Current session bar is your Claude usage left in the 5-hour limit, and the page shows how much time remains. The empty part of each weekly bar is what's left of the week, and the page shows when it resets. `/usage` in Claude Code draws the same plan bars. To see what's left on several accounts at once, you need a tracker that reads each one, as [For several accounts at once](#for-several-accounts-at-once) describes.
 
 ## How to check Claude usage in Claude Code
 
