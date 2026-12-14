@@ -453,7 +453,7 @@ function row(l: Line, now: Date, unit: string): Row {
   let tag: string | null = null, money_: Run[] = [];
   if (!l.counted) {
     // why not, in the app's order (CapacityCard.row): your own switch first, then the size, then the reading (signed out says so, in the caution colour)
-    if (l.switchedOff) line.push({ t: "Not counted: switched off in Billing", k: "muted" });
+    if (l.switchedOff) line.push({ t: "Not counted: capacity switched off in Billing", k: "muted" });
     else if (l.size == null) line.push(l.noReading === "signedOut" ? { t: "Signed out", k: "caution" } : { t: l.noPlan ? "No plan on this account" : "Plan size not known", k: "muted" });
     else if (l.noPlan) line.push({ t: "No plan on this account", k: "muted" });
     else if (l.noReading === "signedOut") line.push({ t: "Signed out", k: "caution" });
