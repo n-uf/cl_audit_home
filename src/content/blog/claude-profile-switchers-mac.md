@@ -23,7 +23,7 @@ faq:
   - q: "Will Anthropic add account switching to the Claude app?"
     a: "Not that we've seen: Anthropic hasn't announced it on the pages checked here. The request, anthropics/claude-code#18435, was still open on 2 November 2026. Our guess: if it ships, a switcher inside the app would replace most of what these tools do."
   - q: "Do these tools get around Claude's usage limits?"
-    a: "No. Each account keeps its own limits, and none of the tools described here claims to combine them. They help you see or switch between accounts; they don't change what each account allows. Whether you may hold more than one Claude account is set by Anthropic's terms."
+    a: "No. Each account keeps its own limits, and none of the tools described here changes them. They help you see or switch between accounts; cl_audit's Capacity card also adds up what's left across your accounts, for you to read. Whether you may hold more than one Claude account is set by Anthropic's terms."
 sources:
   - title: "Log in to your Claude account (Claude Help Center)"
     url: "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account"
@@ -148,7 +148,7 @@ cl_audit is a free macOS app from n-uf, source-available under PolyForm Perimete
 
 What it adds is usage. cl_audit's background agent reads each profile's 5-hour and weekly limits from Anthropic with that profile's Claude Code sign-in. The Dock icon and the dashboard show them, with a countdown while a limit is full ("back at 15:28") and a notification when it's back. The [demo dashboard](/dashboard/) shows sample data, and the page on [limit alerts on a Mac](/use-cases/claude-usage-limit-alerts/) covers the alerts. Usage history comes from Claude Code's session files on the Mac. Nothing is uploaded.
 
-It asks more of you than the others: a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile, even if you mostly use the Claude app. The Claude app is only needed for Claude windows. It works with plans that have usage limits (Pro, Max, Ultra, Team); an API-key profile has no limits to show. A profile works on one account at a time, and two profiles can share one. It isn't signed with an Apple Developer ID yet, so macOS asks you to approve it once. Usage shows mainly in the Dock (a menu bar icon per profile is optional), and it doesn't pool limits. A profile can switch to another of your own accounts, and the switch is meant to move its Code sessions with it, after a backup.
+It asks more of you than the others: a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile, even if you mostly use the Claude app. The Claude app is only needed for Claude windows. It works with plans that have usage limits (Pro, Max, Ultra, Team); an API-key profile has no limits to show. A profile works on one account at a time, and two profiles can share one. It isn't signed with an Apple Developer ID yet, so macOS asks you to approve it once. Usage shows mainly in the Dock (a menu bar icon per profile is optional), and its Capacity card adds up what's left across your accounts without changing any limit. A profile can switch to another of your own accounts, and the switch is meant to move its Code sessions with it, after a backup.
 
 {{experimental: switch}}
 
