@@ -101,7 +101,7 @@ Anthropic's pages don't give a yes or a no, and the three that matter say differ
 
 Silence on the Max page is neither permission nor a ban. The rules sit in the terms. The multiple-accounts line in the Usage Policy is about purpose: accounts created to avoid detection or to get around guardrails. A few lines further down, the same list bars intentionally bypassing restrictions in Anthropic's products without its authorization. Usage limits aren't named there, but if the point of a second Max plan is to get past the first one's limits, read that clause first or ask Anthropic. How the terms apply to you is for Anthropic to answer, not a monitoring tool.
 
-Two more details from the Consumer Terms. If you sign up with an email address your employer owns, the account may be linked to the employer's enterprise account, whose administrator may be able to monitor and control it. And Anthropic reserves the right to change its capacity limits. The Usage Policy adds that Anthropic may respond to suspected violations by warning users, or by throttling, limiting, suspending or ending access, so it's worth reading before you rely on a second account. The [multiple Claude accounts](/use-cases/multiple-claude-accounts/) guide has a [short section on whether it is allowed](/use-cases/multiple-claude-accounts/#is-it-allowed-to-have-multiple-claude-accounts), which is the same material from the work-and-personal side.
+Two more details from the Consumer Terms. If you sign up with an email address your employer owns, the account may be linked to the employer's enterprise account, whose administrator may be able to monitor and control it. And Anthropic reserves the right to change its capacity limits. The Usage Policy adds that Anthropic may respond to suspected violations by warning users, or by throttling, limiting, suspending or ending access, so it's worth reading before you rely on a second account. The multiple Claude accounts guide has a [short section on whether it is allowed](/use-cases/multiple-claude-accounts/#is-it-allowed-to-have-multiple-claude-accounts), which is the same material from the work-and-personal side.
 
 ## Do two Claude Max plans add up to double the limits?
 
@@ -135,7 +135,7 @@ cl_audit's Capacity card puts them on one scale. It counts each account as a sha
 | Pro | 1× Pro's week | 10% |
 | Two Pro accounts | 2× Pro's week | 20% |
 
-Two full Pro accounts add up to 20%, against 50% for one full Max. What the card shows after that is what is left: one number for all the accounts, and a timeline of the next 7 days of resets, so you can see when each account brings something back. It doesn't tell you which is worth the money, since the prices are on Anthropic's pricing page, and it changes no limit.
+Two full Pro accounts add up to 20%, against 50% for one full Max. What the card shows after that is what is left: one number for all the accounts, and a timeline of the next 7 days of resets, so you can see when each account brings something back. It doesn't say which is better value, and it changes no limit.
 
 ## How do you run two Claude Max accounts on one Mac?
 
