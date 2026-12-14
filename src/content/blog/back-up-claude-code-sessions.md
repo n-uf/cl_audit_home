@@ -18,7 +18,7 @@ faq:
   - q: "Where does Claude Code store sessions?"
     a: "As JSONL files at ~/.claude/projects/<project>/<session-id>.jsonl, where <project> is the working directory's path with every non-alphanumeric character replaced by a dash. If you set CLAUDE_CONFIG_DIR, everything lives under that folder instead. Anthropic's docs say the entry format is internal and changes between versions."
   - q: "Does the Claude Code clean-up delete my prompt history and memory?"
-    a: "Not by default. Anthropic's page says the clean-up leaves auto memory in projects/<project>/memory/, settings.json and history.jsonl, the prompts you typed. The exception is the HIPAA configuration, where each sweep also removes history.jsonl entries older than cleanupPeriodDays. What it deletes are transcripts, subagent files and file-history snapshots."
+    a: "No, with one exception. Anthropic's .claude directory page says the clean-up leaves auto memory (projects/<project>/memory/), settings.json and history.jsonl, the log of prompts you typed, alone. Under the HIPAA configuration, each sweep also removes history.jsonl entries older than cleanupPeriodDays. It does delete transcripts with their subagent files, file-history snapshots, plans and task lists."
   - q: "Can I stop Claude Code deleting old sessions?"
     a: "Not with an off switch: Anthropic's page says setting cleanupPeriodDays to 0 fails validation and suggests a large value such as 3650 for long retention. An organisation's managed settings can set the value too, and then yours doesn't apply. Run /status to see which settings sources are active."
   - q: "Does copying ~/.claude/projects bring back my Code tab list?"
