@@ -212,12 +212,12 @@ If you create a team while on a personal plan, tick "Keep your personal account 
 
 ## Every renewal in one list, with cl_audit
 
-If you pay for more than one Claude account, each has its own Billing page and its own date. cl_audit, our free Mac app, keeps them in one list. Settings ▸ General ▸ Billing has a row for each paid account with the day it renews and what it costs a month, and two switches at the end of the row.
+If you pay for more than one Claude account, each has its own Billing page and its own date. cl_audit, our free Mac app, keeps them in one list. Settings ▸ General ▸ Billing has a row for each paid account with the day it renews and what it costs a month, and two switches.
 
-- **billing** is on while the plan is billed. Turn it off when you cancel, because cl_audit can't see a cancellation. The row then says when the plan ends.
-- **capacity** is on for every account. Turn it off and the account is left out of the totals the Capacity card adds up, but not out of Billing's month total. Its row in the card stays, dimmed, and says "Not counted: capacity switched off in Billing".
+- **billing** is on while the plan is billed. Turn it off when you cancel (it replaces the old Cancelled choice). The row then says when the plan ends.
+- **capacity** is on for every account. Turn it off and the account is left out of the totals the Capacity card adds up, but not out of Billing's month total. The card still lists it, greyed, with "Not counted: capacity switched off in Billing".
 
-A row with no price typed uses the plan's list price, with a small "list" beside the price field. These are list prices, the ones Claude lists, and Anthropic's own pricing page is where to check them. Type a price and it replaces the list price; clear the field and the list price comes back. A list price follows the plan the account has now, so type what you paid to correct a month in which the plan changed.
+A row with no price typed uses the plan's list price, with a small "list" beside the price field. These are the prices on Anthropic's pricing page, where you can check them. Typing a price overrides it, and clearing the field restores it. A list price follows the plan the account has now, so type what you paid to correct a month in which the plan changed.
 
 The Capacity card puts the dates on its 7-day timeline. A renewal inside the 7 days is a tick on the axis, labelled with the account and its price ("Work $200"), and renewals on the same day share one label. When none falls inside the 7 days, the right edge says when the next one is due: "Lab renews 21 Dec · $100 ›". The figures here are the app's own examples, at list prices. The pointer shows only the next renewal, and only for a plan that is still billed.
 
