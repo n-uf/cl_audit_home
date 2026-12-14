@@ -13,16 +13,16 @@ takeaways:
   - "Two Max plans are two separate meters: each account has its own 5-hour limit, weekly limit and reset time, and nothing is pooled."
   - "Anthropic's Consumer Terms say you may not share your login or make your account available to anyone else, and its Usage Policy bars creating multiple accounts to avoid detection or get around its guardrails, and intentionally bypassing restrictions in its products. Read both for your own case."
   - "Anthropic's own routes to more usage than Max are Ultra, at ten times Pro's usage every week, and usage credits at API rates."
-  - "On one Mac, cl_audit gives each Max account its own profile and shows its limits in its own Dock icon. It doesn't pool limits, and it isn't affiliated with Anthropic."
+  - "On one Mac, cl_audit gives each Max account its own profile and shows its limits in its own Dock icon. Its Capacity card adds up what's left across them without changing any limit, and it isn't affiliated with Anthropic."
 faq:
   - q: "Can you have two Claude Max accounts?"
     a: "Anthropic's pages don't say yes or no. Its Max page describes one plan and is silent on holding two or combining their limits. Its Consumer Terms bar sharing your login. Its Usage Policy bars creating multiple accounts to get around guardrails, and intentionally bypassing restrictions in its products. Read both, or ask Anthropic, before you rely on a second plan."
   - q: "Do two Claude Max plans add up to double the usage?"
-    a: "No. Each account has its own 5-hour limit, weekly limit and reset time, and usage on claude.ai, Claude Code and Claude Desktop counts toward the limit of the account you're signed in to. Anthropic's Max page gives no way to combine two plans, and cl_audit doesn't pool them either."
+    a: "No. Each account has its own 5-hour limit, weekly limit and reset time, and usage on claude.ai, Claude Code and Claude Desktop counts toward the limit of the account you're signed in to. Anthropic's Max page gives no way to combine two plans. cl_audit's Capacity card adds up what's left across both, and changes no limit."
   - q: "Is there a plan with more usage than Claude Max?"
     a: "Yes, Ultra. Anthropic's Ultra page gives ten times Pro's usage every week, against Max's five times, and no 5-hour limit once the account is verified. It's the former Max 20x plan, renamed. Usage credits are the other route: they continue your work at standard API rates once a limit is full."
   - q: "Can one Mac show the limits of two Claude Max accounts?"
-    a: "Yes, with cl_audit, our free Mac app. Each account gets its own profile, and each profile has its own card, Dock icon and alerts showing that account's 5-hour and weekly limits, plus Fable's weekly limit where the plan has one. It needs Claude Code signed in for each profile and doesn't pool the limits."
+    a: "Yes, with cl_audit, our free Mac app. Each account gets its own profile, with its own card, Dock icon and alerts for that account's 5-hour and weekly limits, plus Fable's weekly limit where the plan has one. It needs Claude Code signed in for each profile. Its Capacity card adds up what's left across the accounts, changing no limit."
 sources:
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
@@ -145,6 +145,6 @@ While usage credits (Anthropic also calls them extra usage) are on for an accoun
 
 ## What cl_audit doesn't do
 
-It doesn't pool or add the limits of two accounts, and it doesn't move work from a full account to another one. It doesn't decide whether you may hold two accounts, since that is Anthropic's terms. It needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile; the Claude app is only needed for Claude windows. An account used through an API key has no plan limits to show.
+It doesn't pool the limits of two accounts: its Capacity card adds up what's left across them, as a share of a week of the plan you compare with, for you to read, and no limit changes. It doesn't move work from a full account to another one. It doesn't decide whether you may hold two accounts, since that is Anthropic's terms. It needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in for each profile; the Claude app is only needed for Claude windows. An account used through an API key has no plan limits to show.
 
 If your second account is a work seat, not another Max plan, the setup is the same, but Team limits work differently: they are per member, and [a Claude Team and personal account](/blog/claude-team-and-personal-account/) covers what Anthropic keeps separate. If you want to try cl_audit, [install it from here](/install/).
