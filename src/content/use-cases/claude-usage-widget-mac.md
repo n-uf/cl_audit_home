@@ -127,7 +127,7 @@ You add it the way you add the first one: click the date in the menu bar, choose
 | --- | --- |
 | Small | The number, how many accounts are full, and "Covered" or the next reset |
 | Medium | The number, the next three changes, whether what's left is covered, and the spend |
-| Large | The total and how many accounts are full; a timeline from two days back to 7 ahead, with each reset and what it brings back; the next changes; what you use a week and whether that is covered; and the month |
+| Large | The total and how many accounts are full; a timeline of the next 7 days (and up to two days back, once every counted account has readings), with each reset and what it brings back; the next changes; what you use a week and whether that is covered; and the month |
 
 "Covered" means that what is left covers the pace you use. The medium and large widgets say which resets bring something back, and when.
 
