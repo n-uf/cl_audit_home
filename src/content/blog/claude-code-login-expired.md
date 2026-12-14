@@ -107,7 +107,7 @@ In non-interactive mode there's no prompt to sign in at. Anthropic's fix: run `c
 
 ## Why does Claude Code keep logging out? What to check
 
-If Claude Code keeps logging out, or keeps asking you to log in again, the cause is usually one of the points below. Start with the end date above, then work down the list.
+If Claude Code keeps logging out, or keeps asking you to log in again, start with the end date above, then work down this list.
 
 **The system clock.** Anthropic's troubleshooting page says that if this happens often, check that your system clock is accurate, as token validation depends on correct timestamps.
 
