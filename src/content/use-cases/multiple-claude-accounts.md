@@ -11,7 +11,7 @@ order: 1
 takeaways:
   - "You can run multiple Claude accounts on one Mac at the same time, as Claude app windows side by side. The first profile is the default one, on ~/.claude with the usual Claude app; each profile you add gets its own Claude window and Claude Code folder."
   - "cl_audit tells accounts apart by account and organisation, so a personal plan and a Team seat on the same email can be two profiles. One account can also be in several profiles, each with its own folder."
-  - "Each profile's 5-hour and weekly limits are read separately; cl_audit doesn't pool them. A profile can switch to another of your own accounts, and its Code sessions are meant to move with it, but switching is experimental and can lose data."
+  - "Each profile's 5-hour and weekly limits are read separately, and the Capacity card adds up what's left across them without changing any limit. A profile can switch to another of your own accounts, and its Code sessions are meant to move with it, but switching is experimental and can lose data."
   - "Whether one person may hold more than one Claude account is set by Anthropic's terms, not by cl_audit."
   - "cl_audit is free, source-available and runs on Apple silicon Macs with macOS 13 or later."
 faq:
@@ -22,7 +22,7 @@ faq:
   - q: "Can you run multiple instances of Claude Desktop?"
     a: "Yes, with cl_audit on a Mac. Turn on Claude window for each profile: the profile on ~/.claude opens the usual Claude app, and every other profile opens its own Claude window on its own data folder. A work and a personal account then run side by side, each with its own sign-in, chats and Code tab."
   - q: "Do two accounts share usage limits?"
-    a: "No. Each profile shows its own account's limits, and cl_audit doesn't pool them. A profile can switch to another of your accounts, with its Code sessions meant to move after a backup, but switching is experimental and can lose data. Within one plan, Anthropic's help page says Claude and Claude Code count against the same limits."
+    a: "No. Anthropic doesn't pool them, so each profile shows its own account's limits. cl_audit's Capacity card adds up what's left across your accounts for you to read, and changes no limit. Switching a profile to another account is experimental and can lose data. Within one plan, Anthropic's help page says Claude and Claude Code count against the same limits."
   - q: "Can two profiles use the same email?"
     a: "Only if they are two different accounts. A personal plan and a Team seat on the same email are two accounts, so they can be two profiles. The same account can be in two profiles too: each keeps its own Claude Code folder, and both show that account's numbers."
 sources:
@@ -178,7 +178,7 @@ The usual case is a work seat and a personal plan. Say your employer has you on 
 
 Anthropic's help page says those two stay separate, each with its own conversations and projects. cl_audit treats them the same way. They're two accounts, so they can be two profiles, say "work" and "home", each with its own Claude window. Work chats stay in the work window.
 
-Each seat keeps its own limits. cl_audit shows them; it doesn't add them up or hand work from one profile to the other.
+Each seat keeps its own limits. cl_audit shows each one, and its Capacity card adds up what's left across all of them for you to read. It doesn't hand work from one profile to the other, and no limit changes.
 
 You can add an account that another profile already has: the new profile signs in to it in its own folder, and the last line of the IN USE box says so in blue: "Also in use in “Work”, so both show these numbers." cl_audit reads a shared account once per read interval, and its limit alerts come once, not from each profile. A personal plan and a Team seat on one email are different accounts.
 
@@ -234,7 +234,7 @@ cl_audit can show each account's email address in the launcher, on the cards and
 
 ## Is it allowed to have multiple Claude accounts?
 
-cl_audit doesn't get around usage limits. It doesn't pool limits across accounts: each account's limits are its own, and each profile shows its own accounts' limits, nothing more. A profile can switch to another of your own accounts, and the switch is meant to move its Code sessions there (switching is experimental and can lose data); it doesn't switch on its own. The [FAQ](/faq/) covers how the usage figures are read.
+cl_audit doesn't get around usage limits. Anthropic doesn't pool limits across accounts, so each account's limits are its own and each profile shows its own. The Capacity card only adds up what's left across your accounts, as a share of a week of the plan you compare with, so you can read the total; it changes no limit. A profile can switch to another of your own accounts, and the switch is meant to move its Code sessions there (switching is experimental and can lose data); it doesn't switch on its own. The [FAQ](/faq/) covers how the usage figures are read.
 
 Whether you may hold more than one Claude account is up to Anthropic's terms. Anthropic's Usage Policy, as it read on 28 November 2026 (effective 12 November 2026), lists among things not to do: coordinating malicious activity across multiple accounts; creating multiple accounts to avoid detection, get around product guardrails or send repeated inputs that break the policy; automating account creation; and using a different account to get around a ban.
 
