@@ -21,7 +21,7 @@ const guides = [...featured.map((id) => posts.find((p) => p.id === id)).filter((
 // main keyword: "Claude usage tracker" (the semantic core in /opt/projects/claude/seo maps one per page)
 const title = "Claude usage tracker for Mac: all your accounts | cl_audit";
 const description =
-  "cl_audit is a free Claude usage tracker for Mac: your Claude usage limits (5-hour and weekly) per account, on its own Dock icon and on one dashboard.";
+  "cl_audit is a free Claude usage tracker for Mac: your 5-hour and weekly limits per account, each on its own Dock icon and on one dashboard, plus history.";
 // the fuller summary, for the structured data (not shown in search results)
 const appDescription =
   "cl_audit is a free, source-available Claude usage tracker for Mac. It runs several Claude accounts side by side, each in its own profile: a Claude Code folder, an optional separate Claude window and a Dock icon that shows its 5-hour and weekly usage limits live. One dashboard shows every profile, with limits read from Anthropic and Claude Code usage history from local logs.";
@@ -147,10 +147,10 @@ const jsonLd = [orgNode, {
       <div class="intro-body intro-grid">
         <h4 class="intro-label">What it does</h4>
         <p class="intro-text"><img class="intro-ico" src="/img/app-icon-288.png" alt="The cl_audit app icon" width="72" height="72" loading="lazy" />
-          cl_audit is a free Claude usage tracker for Mac. It shows your Claude usage limits: the 5-hour and weekly
-          limit of every Claude account you use, each on its own Dock icon and all on one dashboard, and it counts
-          down to the reset when a limit is full. Each account can also have its own Claude window, side by side.
-          The Claude limits are read from Anthropic; usage history comes from Claude Code's session logs on the Mac.
+          cl_audit is a free Claude usage tracker for Mac. It shows your 5-hour and weekly limits for every Claude
+          account you use, each on its own Dock icon and all on one dashboard, and counts down to the reset when a
+          limit is full. Each account can also have its own Claude window, side by side. Limits are read from
+          Anthropic; usage history comes from Claude Code's session logs on the Mac.
         </p>
         <!-- the release in a display window, then the actions as one key strip (sketch T4); both full width -->
         <div class="disp version-disp" id="rel" title={relText} aria-hidden="true">
