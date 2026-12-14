@@ -114,7 +114,7 @@ Max and Ultra plans also have a separate weekly limit for Fable. Anthropic's pla
 
 ### What day does Claude usage reset?
 
-It depends on your account. The 5-hour limit comes back five hours after the first message of its period. For the weekly limit, Anthropic assigns each account a fixed day and time and publishes no weekday for everyone, so there's no single day for everyone. To find your day, look at the next weekly reset time in Settings ▸ Usage, or run `/usage` in Claude Code. The reset repeats at that day and time every week.
+It depends on your account. The 5-hour limit comes back five hours after the first message of its period. For the weekly limit, Anthropic assigns each account a fixed day and time, so there's no single day for everyone. To find your day, look at the next weekly reset time in Settings ▸ Usage, or run `/usage` in Claude Code. The reset repeats at that day and time every week.
 
 ### The Claude Code weekly limit reset
 
