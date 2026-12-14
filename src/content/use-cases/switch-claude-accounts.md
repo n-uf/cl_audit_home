@@ -14,12 +14,12 @@ takeaways:
   - "A switch is Claude Code's own sign-in again on the same folder, unless Claude Code is already on that account. cl_audit checks which account came back. It never copies or moves a sign-in, and a standby account has none kept."
   - "Before the sign-in, the profile's Claude window closes and a backup is made. The window's Code sessions and scheduled tasks are meant to move to the new account, with a receipt and Undo the move, but that move is experimental and not yet proven."
   - "For Code sessions you can't afford to lose in the usual Claude app, the default profile's window, we suggest running claude-transplant, someone else's MIT-licensed tool, from its command line without --cloud, rather than relying on cl_audit's move."
-  - "You sign the Claude app in to the new account yourself. cl_audit doesn't pool limits and never switches by itself. One account needs none of this, and two accounts open at once are two profiles instead."
+  - "You sign the Claude app in to the new account yourself. cl_audit never switches by itself, and its Capacity card adds up what's left across accounts without changing any limit. One account needs none of this, and two accounts open at once are two profiles instead."
 faq:
   - q: "Will I lose my sessions when I switch Claude accounts?"
     a: "It can happen: switching is experimental, can lose data, and its session move isn't proven yet. For the usual Claude app's sessions, we suggest claude-transplant's command line, without --cloud, instead. A switch is meant to move the window's Code-tab sessions after a backup. Transcripts stay in the folder, and a session a running Claude Code has open stays behind."
   - q: "Does cl_audit pool the limits of my accounts?"
-    a: "No. Each account's limits are its own, and cl_audit reads only the account in use, so nothing is added up or shared. A standby account shows its plan and when it was last used, never limits. A switch happens only when you start it, never by itself."
+    a: "No. Anthropic doesn't pool them: each account's limits are its own, and a profile reads only the account in use. cl_audit's Capacity card adds up what's left across your accounts, and changes no limit. A standby account shows its plan and when it was last used, never limits. A switch happens only when you start it."
   - q: "Is my sign-in copied between accounts?"
     a: "No. A standby account has no sign-in kept anywhere. Switching opens Claude Code's own sign-in in Terminal with the address filled in, you finish it in the browser, and cl_audit checks which account the folder is now signed in to."
   - q: "What happens to the Claude app when I switch?"
@@ -363,7 +363,7 @@ Your Claude Code history lives in that folder, so a switch isn't meant to change
 
 Anthropic's help page says all activity in Claude and Claude Code counts against the same limits. A profile's Claude window and its Claude Code usually sit on the same account, so they share that account's limits.
 
-cl_audit reads only the account in use and doesn't pool or add limits. A switch changes which account the profile works on. It doesn't change any account's limits, and it doesn't happen unless you start it. A Team seat and a personal plan on the same email are two accounts, each with its own limits; the guide to a [Claude team and personal account](/blog/claude-team-and-personal-account/) goes through what Anthropic keeps separate.
+A profile reads only the account in use, and Anthropic doesn't pool limits across accounts. cl_audit's Capacity card adds up what's left across your accounts for you to read, and changes no limit. A switch changes which account the profile works on. It doesn't change any account's limits, and it doesn't happen unless you start it. A Team seat and a personal plan on the same email are two accounts, each with its own limits; the guide to a [Claude team and personal account](/blog/claude-team-and-personal-account/) goes through what Anthropic keeps separate.
 
 Whether you may hold more than one Claude account is up to Anthropic's terms. When we checked on 7 November 2026, Anthropic's Usage Policy page read "Effective Nov 12, 2026" and listed, among things not to do: coordinating malicious activity across multiple accounts, creating multiple accounts to avoid detection or get around product guardrails, and using a different account to get around a ban. This page is about moving one profile between accounts that are yours, for example a personal account and a second seat. If you're unsure how the terms apply to you, read them or ask Anthropic.
 
