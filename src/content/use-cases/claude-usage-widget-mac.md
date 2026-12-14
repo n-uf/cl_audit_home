@@ -44,6 +44,10 @@ sources:
   - title: "Anthropic Help Center: Use Claude Code with your Pro, Max, or Ultra plan"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
     checked: 2026-11-05
+  - title: "cl_audit CHANGELOG, Unreleased: A Capacity widget (n-uf; pin to the release tag when it ships)"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-14
+    supports: "The Capacity widget is a second macOS widget next to Claude usage: small, medium and large, added from Edit Widgets, with the look Settings ▸ General ▸ Widget sets for both; a click opens the Dashboard; it says how old a reading is and says the week has reset when a reset has passed with no new reading."
 related:
   - /settings/
   - /use-cases/multiple-claude-accounts/
@@ -112,6 +116,28 @@ There are two choices.
 - **Look**: **System**, the Mac's own widget background, light or dark; or one of cl_audit's faces, **Std**, **Black** or **Silver**. On Std and Black, Numbers sits in a glowing display window.
 
 Changing either one refreshes the widget at once. You can try the same card on the [demo settings page](/settings/) with sample data, without installing anything.
+
+## A second widget: Capacity
+
+The widget gallery holds a second cl_audit widget, **Capacity**, next to Claude usage. Claude usage lists each profile's limits. Capacity adds up what is left across all your accounts, with the same numbers as the Capacity card on the [dashboard](/dashboard/): one number, a share of a week of the plan you compare with. "188% of an Ultra week left" is the sample in the pictures; the plan is set in Settings ▸ General ▸ Capacity.
+
+You add it the way you add the first one: click the date in the menu bar, choose **Edit Widgets** and pick Capacity. It comes in the same three sizes, on the desktop or in Notification Center.
+
+| Size | What it shows |
+| --- | --- |
+| Small | The number, how many accounts are full, and "Covered" or the next reset |
+| Medium | The number, the next three changes, whether what's left is covered, and the spend |
+| Large | The total and how many accounts are full; a timeline from two days back to 7 ahead, with each reset and what it brings back; the next changes; what you use a week and whether that is covered; and the month |
+
+"Covered" means that what is left covers the pace you use. The medium and large widgets say which resets bring something back, and when.
+
+![The Capacity widget, small and medium](/img/guides/claude-usage-widget-mac-capacity-small-medium.webp "The Capacity widget in its small and medium sizes, in the Std look. Sample data.")
+
+![The Capacity widget, large](/img/guides/claude-usage-widget-mac-capacity-large.webp "The large Capacity widget: the total, the timeline, the pace line and the month. A renewal inside the 7 days is a tick on the axis. Sample data.")
+
+Its look is the one Settings ▸ General ▸ Widget sets, the same for both widgets, and a click on it opens the Dashboard. Settings ▸ General ▸ Capacity has a line saying where to add it.
+
+It keeps itself right while cl_audit isn't looking. It says how old its reading is, and when a reset has passed with no new reading it says the week has reset, instead of showing a made-up number. With Show emails off it never holds an address.
 
 ## What the widget reads, and how fresh it is
 
