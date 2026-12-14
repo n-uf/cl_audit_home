@@ -23,7 +23,7 @@ faq:
   - q: "Will Anthropic add account switching to the Claude app?"
     a: "Not that we've seen: Anthropic hasn't announced it on the pages checked here. The request, anthropics/claude-code#18435, was still open on 2 November 2026. Our guess: if it ships, a switcher inside the app would replace most of what these tools do."
   - q: "Do these tools get around Claude's usage limits?"
-    a: "No. Each account keeps its own limits, and none of the tools described here changes them. They help you see or switch between accounts; cl_audit's Capacity card also adds up what's left across your accounts, for you to read. Whether you may hold more than one Claude account is set by Anthropic's terms."
+    a: "No. Each account keeps its own limits, and none of the tools described here changes them. They help you see or switch between accounts; cl_audit's Capacity card also adds up what's left across your accounts. Whether you may hold more than one Claude account is set by Anthropic's terms."
 sources:
   - title: "Log in to your Claude account (Claude Help Center)"
     url: "https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account"
