@@ -213,17 +213,20 @@ const headline = (c: Card, split: boolean) => {
 const chartWin = (c: Card, form: "full" | "short") =>
   c.chart ? `<div class="cap-win cap-chartwin"><div class="cap-chart" data-cap-chart="${form}">${chartSVG(c.chart, CHART_W[form], CHART_H[form])}</div></div>` : "";
 
+/** A row of the accounts list, on two lines (build 2088): the name, the bar and what it adds; then the plan word with the reset (or why it
+ *  isn't counted) on the left, and the renewal, the tag or "Paid by your organisation" on the right. The names share one column
+ *  (app.css, sized to the widest and capped), so every bar starts at the same x; a long name is cut and its tooltip says it whole. */
 function rowHTML(r: Card["rows"][number]) {
   const money = (r.tag ? `<em class="cap-tag">${esc(r.tag)}</em>` : "") + (r.money.length ? `<span>${runsHTML(r.money)}</span>` : "");
-  return `<div class="cap-row${r.dim ? " dim" : ""}"><div class="cap-r1"><b class="cap-name">${nameHTML(r.name)}</b><span class="cap-plan">${esc(r.plan)}</span></div>` +
-    `<div class="cap-r2"><span class="cap-bar"><i style="width:${r.level == null ? 0 : Math.max(2, Math.round(r.level * 100))}%"></i></span><b class="cap-adds">${esc(r.adds)}</b></div>` +
-    `<div class="cap-r3"><span>${runsHTML(r.line)}</span>${money ? `<span class="cap-money">${money}</span>` : ""}</div></div>`;
+  return `<div class="cap-row${r.dim ? " dim" : ""}"><div class="cap-r1"><b class="cap-name" title="${esc(nameText(r.name))}">${nameHTML(r.name)}</b>` +
+    `<span class="cap-bar"><i style="width:${r.level == null ? 0 : Math.max(2, Math.round(r.level * 100))}%"></i></span><b class="cap-adds">${esc(r.adds)}</b></div>` +
+    `<div class="cap-r2"><span class="cap-sub">${r.plan ? `<span class="cap-plan">${esc(r.plan)}</span> · ` : ""}${runsHTML(r.line)}</span>${money ? `<span class="cap-money">${money}</span>` : ""}</div></div>`;
 }
 
 /** The whole card. `pop`: the copy in the pop-up (it has a close key and its own label). */
 export function fullHTML(c: Card, pop = false) {
   const list = c.rows.length
-    ? `<div class="cap-aside"><div class="cap-win cap-list"><div class="cap-lh"><b>Accounts</b><span>${esc(c.rowsHint)}</span></div><div class="cap-rows">${c.rows.map(rowHTML).join("")}</div></div><p class="cap-caption">${esc(c.caption)}</p></div>`
+    ? `<div class="cap-aside"><div class="cap-win cap-list"><div class="cap-lh"><b>Accounts<i class="idot" tabindex="0" role="img" aria-label="${esc(c.caption)}" title="${esc(c.caption)}">i</i></b><span>${esc(c.rowsHint)}</span></div><div class="cap-rows">${c.rows.map(rowHTML).join("")}</div></div></div>`
     : "";
   return `<section class="chart-card capcard cap-full" data-capcard="full" aria-label="Capacity"${pop ? ' role="dialog" aria-modal="true"' : ""}>` +
     `<div class="cc-head"><b>Capacity</b><span>${esc(c.note)}</span>${pop ? '<button type="button" class="cap-x" data-cap-close aria-label="Close">×</button>' : ""}</div>` +

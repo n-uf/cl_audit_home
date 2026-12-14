@@ -86,7 +86,7 @@
 .face-silver .card h4::after { background: rgba(0,0,0,.28); box-shadow: 0 1px 0 rgba(255,255,255,.55); }
 .face-silver .card :is(.list > div, .srow, .steps > div) { border-top-color: rgba(0,0,0,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
 .face-silver .card .steps > div::before { color: rgba(20,20,20,.5); }
-.face-silver .card .idot { color: rgba(20,20,20,.5); box-shadow: inset 0 0 0 1.2px rgba(20,20,20,.35); }
+.face-silver .card .idot, .face-silver .capcard .idot { color: rgba(20,20,20,.5); box-shadow: inset 0 0 0 1.2px rgba(20,20,20,.35); }
 .face-silver .settings .srow > span:first-child { color: var(--text); }
 .face-silver .card :is(.more, .more-link, a:not(.key):not(.pill):not(.tile)) { color: var(--link); }
 .face-silver .card .caution { color: #8a4f00; }
