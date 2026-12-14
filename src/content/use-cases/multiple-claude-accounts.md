@@ -123,6 +123,10 @@ sources:
     checked: 2026-11-29
     supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches (Menu bar on to start); Sign in makes the Claude Code folder first and the Claude app may stay open; the Claude window step waits for the Claude app to close, with Quit, Check again and Continue anyway; until the profile has a name Sign in is off; the Account pop-up lists accounts in use, other profiles' standby accounts, accounts found on this Mac, then Sign in to another account."
     quote: "The Claude app may stay open: it never writes that folder."
+  - title: "cl_audit CHANGELOG, Unreleased: A Capacity card on the Dashboard, and Billing's capacity switch (n-uf; pin to the release tag when it ships)"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-14
+    supports: "The Capacity card adds up what is left across accounts as a share of a week of the plan you compare with, with a timeline of the past two days and the next 7 days, a pace line and a row per account; a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×); an account with its capacity switch off in Billing is left out and its row says Not counted: capacity switched off in Billing."
 related:
   - /
   - /use-cases/claude-usage-limit-alerts/
@@ -157,6 +161,29 @@ In cl_audit the unit is a profile: one Claude setup. A profile has a Claude Code
 A profile's settings have a switch for each part: **Usage in the Dock**, **Claude window** and **In the menu bar**. With Usage in the Dock and Claude window off, it's "usage only". Its limits still show on the [Claude usage dashboard](/dashboard/), in the launcher and in alerts, but nothing sits in the Dock and no window opens. That suits an account you only want to keep an eye on.
 
 In cl_audit, "account" means only the claude.ai account a profile signs in to. A profile has one or more accounts and works on one at a time. An account can be in more than one profile, and cl_audit tells accounts apart by account and organisation.
+
+## How much is left across all your accounts
+
+With three or four accounts, the question stops being "what is this account's week?" and becomes "how much can I still do this week?". The Capacity card at the top of the [Dashboard](/dashboard/) answers it. It adds up what is left on every account, for you to read. Each account keeps its own limits, and nothing changes in them.
+
+- **One number.** What is left across your accounts, in one unit: a share of one week of the plan you compare with. The picture reads "154% of an Ultra week left · 0 of 4 full", with "of 260% when all are full" under it.
+- **The next 7 days.** A timeline from two days back to 7 days ahead. Each reset is marked by the account and what it brings back ("Work +60%"), and a renewal inside the 7 days is a tick on the axis with its price ("Main, Work $400" in the picture, two renewals on the same day).
+- **Pace.** One line on how fast you use it and whether what is left covers that. In the picture it says the pace isn't known yet, because it needs about 3 days of readings.
+- **A row per account.** Its plan, its own bar, what it adds, when it resets and when it renews.
+
+![The wide Capacity card, with renewal ticks on the timeline](/img/guides/multiple-claude-accounts-capacity-renewal-ticks.webp "The wide Capacity card on the Dashboard: the total, the 7-day timeline with resets and renewals, and a row per account. Sample data.")
+
+The unit is the plan you compare with, set in Settings ▸ General ▸ Capacity. Each plan counts by its weekly size against Pro's week:
+
+| Plan | Weekly size | Against Ultra |
+| --- | --- | --- |
+| Ultra | 10× Pro's week | 100% |
+| Max | 5× Pro's week | 50% |
+| Pro | 1× Pro's week | 10% |
+
+So a full Max account adds 50% when you compare with Ultra, and a full Pro account 10%. An account whose capacity switch is off in Settings ▸ General ▸ Billing is left out of the total. Its row stays, dimmed, and says "Not counted: capacity switched off in Billing".
+
+The same numbers show in [the Capacity item in the menu bar](/use-cases/claude-usage-menu-bar-mac/) and in [a second desktop widget](/use-cases/claude-usage-widget-mac/).
 
 ## Claude Desktop multiple instances, one per account
 
