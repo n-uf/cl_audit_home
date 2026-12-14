@@ -22,7 +22,7 @@ faq:
   - q: "Can you run multiple instances of Claude Desktop?"
     a: "Yes, with cl_audit on a Mac. Turn on Claude window for each profile: the profile on ~/.claude opens the usual Claude app, and every other profile opens its own Claude window on its own data folder. A work and a personal account then run side by side, each with its own sign-in, chats and Code tab."
   - q: "Do two accounts share usage limits?"
-    a: "No. Anthropic doesn't pool them, so each profile shows its own account's limits. cl_audit's Capacity card adds up what's left across your accounts for you to read, and changes no limit. Switching a profile to another account is experimental and can lose data. Within one plan, Anthropic's help page says Claude and Claude Code count against the same limits."
+    a: "No. Anthropic doesn't pool them, so each profile shows its own account's limits. cl_audit's Capacity card adds up what's left across your accounts, and changes no limit. Switching a profile to another account is experimental and can lose data. Within one plan, Anthropic's help page says Claude and Claude Code count against the same limits."
   - q: "Can two profiles use the same email?"
     a: "Only if they are two different accounts. A personal plan and a Team seat on the same email are two accounts, so they can be two profiles. The same account can be in two profiles too: each keeps its own Claude Code folder, and both show that account's numbers."
 sources:
@@ -178,7 +178,7 @@ The usual case is a work seat and a personal plan. Say your employer has you on 
 
 Anthropic's help page says those two stay separate, each with its own conversations and projects. cl_audit treats them the same way. They're two accounts, so they can be two profiles, say "work" and "home", each with its own Claude window. Work chats stay in the work window.
 
-Each seat keeps its own limits. cl_audit shows each one, and its Capacity card adds up what's left across all of them for you to read. It doesn't hand work from one profile to the other, and no limit changes.
+Each seat keeps its own limits. cl_audit shows each one, and its Capacity card adds up what's left across all of them as one total. It doesn't hand work from one profile to the other, and no limit changes.
 
 You can add an account that another profile already has: the new profile signs in to it in its own folder, and the last line of the IN USE box says so in blue: "Also in use in “Work”, so both show these numbers." cl_audit reads a shared account once per read interval, and its limit alerts come once, not from each profile. A personal plan and a Team seat on one email are different accounts.
 
