@@ -12,7 +12,7 @@ takeaways:
   - "Each directory has its own settings, session history and login; on macOS Claude Code keys the Keychain entry to the directory."
   - "A zsh alias per account is the whole switch: claude-work and claude-personal can run in two Terminal windows at once."
   - "A new folder starts empty, so CLAUDE.md, agents and skills have to be copied or shared."
-  - "cl_audit builds the folders for you as profiles and shows each profile's 5-hour and weekly limits; two profiles can share an account, and it doesn't pool limits."
+  - "cl_audit builds the folders for you as profiles and shows each profile's 5-hour and weekly limits; two profiles can share an account, and its Capacity card adds up what's left across your accounts."
 faq:
   - q: "Can Claude Code use two accounts at the same time?"
     a: "Yes, with one configuration folder per account. Anthropic's authentication docs say to set CLAUDE_CONFIG_DIR to the directory of the account you want when you start claude. Each directory has its own settings, session history and login, so two Terminal windows can run two accounts."
@@ -23,7 +23,7 @@ faq:
   - q: "Where does Claude Code store its login on a Mac?"
     a: "In the macOS Keychain. Anthropic's docs say that with CLAUDE_CONFIG_DIR set, Claude Code keys the Keychain entry to that directory, so each folder has its own login. cl_audit's README gives the names: Claude Code-credentials for ~/.claude, and Claude Code-credentials plus eight characters for another folder."
   - q: "Does this let me get more usage?"
-    a: "No. Each account has its own plan and limits, and cl_audit only shows them, never pools them. A profile can switch to another of your own accounts, with its Code sessions meant to move after a backup, but switching is experimental and can lose data. Anthropic's terms set whether you may use more than one Claude account."
+    a: "No. Each account has its own plan and limits, and Anthropic doesn't pool them. cl_audit shows each one, and its Capacity card adds up what's left across your accounts for you to read, changing no limit. A profile can switch to another of your own accounts after a backup, but switching is experimental and can lose data."
 sources:
   - title: "Claude Code docs: Authentication (Log in with multiple accounts, Credential management)"
     url: "https://code.claude.com/docs/en/authentication"
