@@ -104,6 +104,10 @@ sources:
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/README.md"
     checked: 2026-12-11
     supports: "Each profile's cards show when a full limit is back (\"back at 15:28\"); limits are read from Anthropic with each profile's Claude Code sign-in."
+  - title: "cl_audit CHANGELOG, Unreleased: Billing's two switches, list prices, renewals on the Capacity timeline (n-uf; pin to the release tag when it ships)"
+    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
+    checked: 2026-12-14
+    supports: "Billing has a billing switch (off is what Cancelled was) and a capacity switch; a Billing row with no price typed uses its plan's list price, marked list, and a typed price replaces it; a renewal inside the 7 days is a tick on the Capacity timeline, labelled with the account and its price, and when the next renewal is further away the row says so at the right edge. The dollar figures in the section are the app's own examples; claude.com/pricing is to be re-checked on the release day."
 related:
   - /blog/claude-limit-reset-time/
   - /blog/claude-usage-credits/
@@ -205,6 +209,21 @@ What an Owner should know before a renewal:
 - **Cancelling** stops the next charge, and the team keeps access until the current cycle ends. Remove any members first if you need to: once you've cancelled, only Anthropic's support can do it.
 
 If you create a team while on a personal plan, tick "Keep your personal account separate" to keep that plan. You then have two subscriptions, each with its own bill. [Claude team and personal account](/blog/claude-team-and-personal-account/) goes through how they sit side by side.
+
+## Every renewal in one list, with cl_audit
+
+If you pay for more than one Claude account, each has its own Billing page and its own date. cl_audit, our free Mac app, keeps them in one list. Settings ▸ General ▸ Billing has a row for each paid account with the day it renews and what it costs a month, and two switches at the end of the row.
+
+- **billing** is on while the plan is billed. Turn it off when you cancel, because cl_audit can't see a cancellation. The row then says when the plan ends.
+- **capacity** is on for every account. Turn it off and the account is left out of the totals the Capacity card adds up, but not out of Billing's month total. Its row in the card stays, dimmed, and says "Not counted: capacity switched off in Billing".
+
+A row with no price typed uses the plan's list price, with a small "list" beside the price field. These are list prices, the ones Claude lists, and Anthropic's own pricing page is where to check them. Type a price and it replaces the list price; clear the field and the list price comes back. A list price follows the plan the account has now, so type what you paid to correct a month in which the plan changed.
+
+The Capacity card puts the dates on its 7-day timeline. A renewal inside the 7 days is a tick on the axis, labelled with the account and its price ("Work $200"), and renewals on the same day share one label. When none falls inside the 7 days, the right edge says when the next one is due: "Lab renews 21 Dec · $100 ›". The figures here are the app's own examples, at list prices. The pointer shows only the next renewal, and only for a plan that is still billed.
+
+![The Capacity card with the renewal pointer, Lab renews 21 Dec](/img/guides/claude-subscription-renewal-date-capacity-renewal-pointer.webp "The wide Capacity card: no renewal falls inside the 7 days, so the right edge says when the next one is due. Sample data.")
+
+Anthropic's Billing page stays the source for your real date. The list shows them side by side, so you can see which plan renews first and what it adds up to. [The Capacity section of the multiple accounts page](/use-cases/multiple-claude-accounts/#how-much-is-left-across-all-your-accounts) covers the rest of the card.
 
 ## If Claude stopped before the renewal date
 
