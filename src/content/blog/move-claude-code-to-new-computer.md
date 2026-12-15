@@ -7,7 +7,7 @@ kind: how-to
 published: 2026-12-15
 updated: 2026-12-15
 author: n-uf
-draft: true
+draft: false
 takeaways:
   - "Install Claude Code on the new Mac and sign in there, then copy from ~/.claude only what you wrote: CLAUDE.md, settings.json and the scripts it points to, skills/, agents/, commands/, output-styles/ and keybindings.json. Leave the rest of the folder behind."
   - "Plugins come back by themselves: settings.json names them and their marketplaces, and Claude Code fetches whatever isn't cached yet. MCP servers in a project's .mcp.json travel with the repository; the ones you added for yourself are re-added with claude mcp add."
