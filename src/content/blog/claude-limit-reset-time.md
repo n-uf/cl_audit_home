@@ -61,7 +61,12 @@ sources:
   - title: "cl_audit 26.12.1 CHANGELOG"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
     checked: 2026-12-15
-    supports: "The Capacity card has a timeline of the next 7 days, and up to two days back once every counted account has readings, with each reset marked by the account and what it brings back."
+    supports: "The Capacity card has a timeline over the past two days and the next 7 days, with each reset marked by the account and what it brings back."
+  - title: "cl_audit 26.12.1 README"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/README.md"
+    checked: 2026-12-15
+    supports: "Capacity across accounts, the timeline: it draws the total from the past two days (or as many hours as the readings cover) to the next 7 days, with a mark at each reset naming the account and what it brings back; the solid line is drawn only where every counted account has readings, starts where they are complete, and is left out when they never are."
+    quote: "draws the total from the past two days (or as many hours as the readings cover) to the next 7 days"
 related:
   - /use-cases/claude-usage-limit-alerts/
   - /blog/claude-usage-limits/
@@ -156,7 +161,7 @@ One message is easy to misread. If `/usage` says something like "rate limited un
 
 **A countdown in the Dock, with cl_audit.** If you keep several Claude setups on one Mac, opening Settings ▸ Usage in each one gets old fast. [cl_audit](/), our free Mac app, reads the same 5-hour and weekly figures from Anthropic for each profile, with their reset times, using that profile's Claude Code sign-in. When a limit is full, the profile's card says when it's back, as a countdown and as a time: "in 1h 42m", "back at 15:28". Resets further off read like "back Thu 09:00" or "back 11 Nov". The Dock icon turns into the countdown, with a crimson frame, and the launcher shows it too.
 
-cl_audit shows this mainly in the Dock, and it needs Claude Code signed in for each profile. A menu bar icon per profile is optional and can show the countdown too. The "Claude usage" widget (macOS 14 or later) shows when a full limit is back, and the Capacity card on the Dashboard shows the next 7 days of resets, each marked by its account and what it brings back. cl_audit's figures come from an Anthropic endpoint that isn't a public interface, so a newer Claude version can change it; the cl_audit FAQ says to update the app if something stops working.
+cl_audit shows this mainly in the Dock, and it needs Claude Code signed in for each profile. A menu bar icon per profile is optional and can show the countdown too. The "Claude usage" widget (macOS 14 or later) shows when a full limit is back, and the Capacity card on the Dashboard draws a timeline of the next 7 days and up to two days back, as far as the readings cover, with each reset marked by its account and what it brings back. cl_audit's figures come from an Anthropic endpoint that isn't a public interface, so a newer Claude version can change it; the cl_audit FAQ says to update the app if something stops working.
 
 ## Getting a notification at the reset
 
