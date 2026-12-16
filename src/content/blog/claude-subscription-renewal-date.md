@@ -107,7 +107,7 @@ sources:
   - title: "cl_audit 26.12.1 CHANGELOG"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
     checked: 2026-12-15
-    supports: "Billing has a billing switch (off is what Cancelled was) and a capacity switch; a Billing row with no price typed uses its plan's list price, marked list, and a typed price replaces it; a renewal inside the 7 days is a tick on the Capacity timeline, labelled with the account and its price, and when the next renewal is further away the row says so at the right edge. The dollar figures in the section are the app's own examples; claude.com/pricing is to be re-checked on the release day."
+    supports: "Billing has a billing switch (off is what Cancelled was) and a capacity switch; a Billing row with no price typed uses its plan's list price, marked list, and a typed price replaces it; a renewal inside the 7 days is a tick on the Capacity timeline, labelled with the account and its price, and when the next renewal is further away the row says so at the right edge. The list prices it uses (Ultra $200, Max $100, Pro $20 a month) match claude.com/pricing as read on 15 December 2026; the other dollar figures in the section are the app's own examples."
 related:
   - /blog/claude-limit-reset-time/
   - /blog/claude-usage-credits/
