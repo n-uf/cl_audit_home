@@ -75,7 +75,7 @@ sources:
   - title: "cl_audit 26.12.1 CHANGELOG"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
     checked: 2026-12-15
-    supports: "The Capacity card counts each account as a share of a week of the plan you compare with, set in Settings ▸ General ▸ Capacity; the card shows a timeline of the next 7 days of resets."
+    supports: "The Capacity card counts each account as a share of a week of the plan you compare with; the card shows a timeline of the next 7 days of resets."
   - title: "cl_audit 26.12.1 README"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/README.md"
     checked: 2026-12-15
