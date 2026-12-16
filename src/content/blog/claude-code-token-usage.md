@@ -6,7 +6,7 @@ mainKeyword: "claude code token usage"
 kind: how-to
 published: 2026-12-16
 updated: 2026-12-16
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "Run /usage in Claude Code and read the Session block: the tokens for this session by model, and an estimated cost at list prices. It resets when /clear starts a new session."
