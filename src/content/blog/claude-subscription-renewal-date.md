@@ -59,7 +59,7 @@ sources:
     quote: "Your billing cycle restarts on the day you upgrade."
   - title: "Plans & pricing (claude.com)"
     url: "https://claude.com/pricing"
-    checked: 2026-12-11
+    checked: 2026-12-15
     supports: "Pro $20 a month billed monthly, or $17 a month on an annual subscription billed up front as $200; Max $100 and Ultra $200 listed with a monthly billing cycle and no annual option; Team Standard seats $25 monthly or $20 billed annually; Enterprise billed annually; prices exclude tax and may change; credit card accepted on individual plans."
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
