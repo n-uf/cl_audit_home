@@ -5,7 +5,7 @@ h1: "Claude Code notification when done or waiting, on Mac"
 mainKeyword: "claude code notification when done"
 kind: how-to
 published: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-15
 draft: false
 author: n-uf
 takeaways:
