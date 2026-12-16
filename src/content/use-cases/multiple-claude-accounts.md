@@ -93,10 +93,10 @@ sources:
     checked: 2026-11-23
     supports: "26.11.87: with Show emails off, an address in a sentence, a menu row, an alert or a tooltip reads \"hidden address\"; where Settings draws one (an account's title, the Account pop-up, the Switch page, first run) it draws one fixed blurred stand-in, the same for every account; the Switch account menus draw the stand-in per row and show the address only while the row is highlighted; an unset setting means hidden, except that the first time 26.11.87 starts on a Mac where cl_audit was already set up and neither setting is stored, it stores Show emails on, once; a fresh install starts hidden and stays so."
     quote: "each account row draws the stand-in and shows its address only while the menu highlights it"
-  - title: "cl_audit CHANGELOG, Unreleased (a hidden address shows on a click)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-12
-    supports: "After 26.12.0 (unreleased on main; pin to the new tag at release): with Show emails off, the blurred stand-in shows the address on a click, not when the pointer is on it; a second click, moving the pointer off it or switching away hides it again; the menu bar icon's menu and the dashboard's Switch account menu still show the address while the pointer is on the row."
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
+    supports: "26.12.1 (2026-12-15): with Show emails off, the blurred stand-in shows the address on a click, not when the pointer is on it; a second click, moving the pointer off it or switching away hides it again; the menu bar icon's menu and the dashboard's Switch account menu still show the address while the pointer is on the row."
     quote: "A hidden email address shows on a click, not when the pointer is on it"
   - title: "cl_audit source at v26.11.88, Sources/Details.swift (the Dock icon's panel)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/Sources/Details.swift#L216-L219"
@@ -123,9 +123,9 @@ sources:
     checked: 2026-11-29
     supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches (Menu bar on to start); Sign in makes the Claude Code folder first and the Claude app may stay open; the Claude window step waits for the Claude app to close, with Quit, Check again and Continue anyway; until the profile has a name Sign in is off; the Account pop-up lists accounts in use, other profiles' standby accounts, accounts found on this Mac, then Sign in to another account."
     quote: "The Claude app may stay open: it never writes that folder."
-  - title: "cl_audit CHANGELOG, Unreleased: A Capacity card on the Dashboard, and Billing's capacity switch (n-uf; pin to the release tag when it ships)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-14
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
     supports: "The Capacity card adds up what is left across accounts as a share of a week of the plan you compare with, with a timeline of up to two days back (once every counted account has readings) and the next 7 days, a pace line and a row per account; a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×); an account with its capacity switch off in Billing is left out and its row says Not counted: capacity switched off in Billing."
 related:
   - /

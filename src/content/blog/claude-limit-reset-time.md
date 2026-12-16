@@ -58,9 +58,9 @@ sources:
   - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Use a week reset"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
     checked: 2026-12-01
-  - title: "cl_audit CHANGELOG, Unreleased: A Capacity card on the Dashboard (n-uf; pin to the release tag when it ships)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-14
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
     supports: "The Capacity card has a timeline of the next 7 days, and up to two days back once every counted account has readings, with each reset marked by the account and what it brings back."
 related:
   - /use-cases/claude-usage-limit-alerts/
