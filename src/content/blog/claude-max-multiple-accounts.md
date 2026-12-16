@@ -72,9 +72,9 @@ sources:
     checked: 2026-11-29
     supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches, with Menu bar on to start."
     quote: "It gains a **Menu bar** switch, on to start."
-  - title: "cl_audit CHANGELOG, Unreleased: A Capacity card on the Dashboard (n-uf; pin to the release tag when it ships)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-14
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
     supports: "The Capacity card counts each account as a share of a week of the plan you compare with, set in Settings ▸ General ▸ Capacity; a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×), so against Ultra Max is 50% and Pro 10%; the card shows a timeline of the next 7 days of resets."
 related:
   - /use-cases/multiple-claude-accounts/

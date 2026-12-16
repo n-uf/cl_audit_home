@@ -61,9 +61,9 @@ sources:
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
     checked: 2026-12-03
     supports: "26.11.16: with the sign-in expired, the screens show no bars and say so, instead of old numbers; 26.11.33: a card with no numbers says why in one heading and one sentence with one key; “Log in” is now “Sign in” across cl_audit, while Claude Code's own claude auth login and /login keep their names."
-  - title: "cl_audit CHANGELOG, Unreleased: The menu bar says when a profile is signed out; An alert when Terminal's sign-in is lost (n-uf; pin to the release tag when it ships)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-14
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
     supports: "A signed-out profile's menu bar icon reads its label and sign in in amber and its menu says why; a profile whose Terminal sign-in was working tells you once when it is lost (Claude Work's Terminal sign-in is gone, or expired); the everyday lapse of an unused profile's sign-in sends nothing; the alert comes under the profile's own alerts switch."
 related:
   - /blog/claude-code-switch-account/

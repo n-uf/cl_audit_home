@@ -44,9 +44,9 @@ sources:
   - title: "Anthropic Help Center: Use Claude Code with your Pro, Max, or Ultra plan"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
     checked: 2026-11-05
-  - title: "cl_audit CHANGELOG, Unreleased: A Capacity widget (n-uf; pin to the release tag when it ships)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-14
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
     supports: "The Capacity widget is a second macOS widget next to Claude usage: small, medium and large, added from Edit Widgets, with the look Settings ▸ General ▸ Widget sets for both; a click opens the Dashboard; it says how old a reading is and says the week has reset when a reset has passed with no new reading."
 related:
   - /settings/

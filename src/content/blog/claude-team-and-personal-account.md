@@ -55,10 +55,10 @@ sources:
     checked: 2026-11-23
     supports: "26.11.87: with Show emails off, an address in a sentence, a menu row, an alert or a tooltip reads \"hidden address\"; where Settings draws one (an account's title, the Account pop-up, the Switch page, first run) it draws one fixed blurred stand-in, the same for every account; the Switch account menus draw the stand-in per row and show the address only while the row is highlighted; a fresh install starts hidden and stays so."
     quote: "each account row draws the stand-in and shows its address only while the menu highlights it"
-  - title: "cl_audit CHANGELOG, Unreleased (a hidden address shows on a click)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-12
-    supports: "After 26.12.0 (unreleased on main; pin to the new tag at release): with Show emails off, the blurred stand-in shows the address on a click, not when the pointer is on it; a second click, moving the pointer off it or switching away hides it again; the menu bar icon's menu and the dashboard's Switch account menu still show the address while the pointer is on the row."
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
+    supports: "26.12.1 (2026-12-15): with Show emails off, the blurred stand-in shows the address on a click, not when the pointer is on it; a second click, moving the pointer off it or switching away hides it again; the menu bar icon's menu and the dashboard's Switch account menu still show the address while the pointer is on the row."
     quote: "A hidden email address shows on a click, not when the pointer is on it"
   - title: "cl_audit source at v26.11.88, Sources/Details.swift (the Dock icon's panel)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/Sources/Details.swift#L216-L219"

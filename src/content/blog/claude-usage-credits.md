@@ -93,10 +93,10 @@ sources:
     checked: 2026-12-01
     supports: "26.12.0 (2026-12-01): while credits are on, a Credits bar under the 5-hour and week bars on the card and in the Dock panel, and a third row in the menu bar menu; the five cases (cap and spent, no cap, cap without amount, no amounts or currency); amber from 80% of the cap, crimson at the cap or when credits run out; grey when old; hidden while credits are off; the 'Using usage credits' line stays."
     quote: "a Credits bar shows under the 5-hour and week bars"
-  - title: "cl_audit CHANGELOG, after 26.12.0 (n-uf/cl_audit): Credits look like the limits"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-11
-    supports: "After 26.12.0 (unreleased on main; pin to the new tag at release): on the card and the Dock icon's panel Credits is a row drawn like the limits, grey while the plan pays, amber once a limit is used up, red from 80% of the cap; alerts at 50%, 80% and the cap; the menu bar menu keeps the bar and the line."
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
+    supports: "26.12.1 (2026-12-15): on the card and the Dock icon's panel Credits is a row drawn like the limits, grey while the plan pays, amber once a limit is used up, red from 80% of the cap; alerts at 50%, 80% and the cap; the menu bar menu keeps the bar and the line."
     quote: "Credits look like the limits"
 related:
   - /blog/claude-usage-limit-reached/

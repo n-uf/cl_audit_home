@@ -131,9 +131,9 @@ sources:
     checked: 2026-12-01
     supports: "26.12.0 (2026-12-01): the Credits row in the menu bar menu; 'Use a week reset…' after the week line; a small amber count after the profile's icon and the Waiting on you rows in its menu, when Waiting on you is on."
     quote: "as a third row in the menu bar menu"
-  - title: "cl_audit CHANGELOG, Unreleased: Capacity in the menu bar, signed-out icon, Claude's status dot (n-uf; pin to the release tag when it ships)"
-    url: "https://github.com/n-uf/cl_audit/blob/main/CHANGELOG.md"
-    checked: 2026-12-14
+  - title: "cl_audit 26.12.1 CHANGELOG"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-15
     supports: "The Capacity item is on after the update (Always) and can be set to Always, Only when little is left, or Off in Settings ▸ General ▸ Capacity ▸ Menu bar item; below the level it lights up and counts down; a signed-out profile's icon reads its label and sign in; a small amber dot (red for an outage) shows while status.claude.com has an open incident, and Settings ▸ General ▸ Privacy ▸ Show Claude's status problems turns it off."
 related:
   - /
