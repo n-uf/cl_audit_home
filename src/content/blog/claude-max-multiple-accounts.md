@@ -75,7 +75,12 @@ sources:
   - title: "cl_audit 26.12.1 CHANGELOG"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
     checked: 2026-12-15
-    supports: "The Capacity card counts each account as a share of a week of the plan you compare with, set in Settings ▸ General ▸ Capacity; a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×), so against Ultra Max is 50% and Pro 10%; the card shows a timeline of the next 7 days of resets."
+    supports: "The Capacity card counts each account as a share of a week of the plan you compare with, set in Settings ▸ General ▸ Capacity; the card shows a timeline of the next 7 days of resets."
+  - title: "cl_audit 26.12.1 README"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/README.md"
+    checked: 2026-12-15
+    supports: "Capacity across accounts: the unit is a share of one week of the plan you compare with (Settings ▸ General ▸ Capacity ▸ Compare with; Ultra by default, where a Max week is 50% and a Pro week 10%); so a plan's size is its weekly multiple of Pro's week (Ultra 10×, Max 5×, Pro 1×)."
+    quote: "where a Max week is 50% and a Pro week 10%"
 related:
   - /use-cases/multiple-claude-accounts/
   - /blog/claude-max-vs-pro/
