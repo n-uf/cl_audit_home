@@ -5,7 +5,7 @@ h1: "Claude Max multiple accounts: what Anthropic allows, and how to track both"
 mainKeyword: "claude max multiple accounts"
 kind: what-is
 published: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-15
 draft: false
 author: n-uf
 takeaways:
