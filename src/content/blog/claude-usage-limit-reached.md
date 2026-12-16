@@ -5,7 +5,7 @@ h1: "Claude usage limit reached? Which limit it is, and what you can do now"
 mainKeyword: "claude usage limit reached"
 kind: how-to
 published: 2026-11-03
-updated: 2026-12-04
+updated: 2026-12-15
 author: n-uf
 takeaways:
   - "Claude usage limit reached means you've used up your 5-hour session limit, your weekly limit or, on Max and Ultra, the separate weekly limit for Fable."

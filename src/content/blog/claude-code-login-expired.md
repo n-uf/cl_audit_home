@@ -5,7 +5,7 @@ h1: "Claude Code login expired? Why it happens and how to fix it"
 mainKeyword: "claude code login expired"
 kind: how-to
 published: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-15
 draft: false
 author: n-uf
 takeaways:

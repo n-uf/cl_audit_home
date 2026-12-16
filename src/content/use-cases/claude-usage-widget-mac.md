@@ -5,7 +5,7 @@ h1: "A Claude usage widget for your Mac desktop"
 mainKeyword: "claude usage widget"
 kind: use-case
 published: 2026-11-05
-updated: 2026-11-05
+updated: 2026-12-15
 author: n-uf
 order: 4
 takeaways:
