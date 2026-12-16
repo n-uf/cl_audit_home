@@ -5,7 +5,7 @@ h1: "Claude spend limit: what it caps and how to raise it"
 mainKeyword: "claude spend limit"
 kind: what-is
 published: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-15
 draft: false
 author: n-uf
 takeaways:
