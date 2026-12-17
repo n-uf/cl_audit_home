@@ -6,7 +6,7 @@ mainKeyword: "claude failed to load usage data"
 kind: how-to
 published: 2026-12-17
 updated: 2026-12-17
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "When Claude fails to load usage data, the request for your plan limits didn't go through, most often because the usage endpoint is rate limited. Anthropic's docs say the message doesn't mean your work with Claude is limited."
