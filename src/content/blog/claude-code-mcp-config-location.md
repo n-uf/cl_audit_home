@@ -7,7 +7,7 @@ kind: how-to
 published: 2026-12-18
 updated: 2026-12-18
 author: n-uf
-draft: true
+draft: false
 takeaways:
   - "Claude Code keeps the MCP servers you add in two files: ~/.claude.json (local and user scope, both private to you) and a .mcp.json file at the project's root (project scope, shared through git)."
   - "The Claude app has its own file, ~/Library/Application Support/Claude/claude_desktop_config.json. Claude Code's command line doesn't read it, but claude mcp add-from-claude-desktop can copy its servers across."
