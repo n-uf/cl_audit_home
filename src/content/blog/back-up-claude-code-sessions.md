@@ -5,7 +5,7 @@ h1: "How to back up Claude Code sessions on a Mac and keep them past 30 days"
 mainKeyword: "back up claude code sessions"
 kind: how-to
 published: 2026-11-27
-updated: 2026-12-14
+updated: 2026-12-19
 author: n-uf
 draft: false
 takeaways:
@@ -23,9 +23,21 @@ faq:
     a: "Not with an off switch: Anthropic's page says setting cleanupPeriodDays to 0 fails validation and suggests a large value such as 3650 for long retention. An organisation's managed settings can set the value too, and then yours doesn't apply. Run /status to see which settings sources are active."
   - q: "Does copying ~/.claude/projects bring back my Code tab list?"
     a: "No. Copying ~/.claude/projects saves the transcripts only, not the list you see in the Code tab. cl_audit's README describes the Code tab's list, with its scheduled tasks, and the sidebar records as separate records in the Claude app's own folder, which is why cl_audit's backups take those too."
-  - q: "Is restoring a Claude Code session the same as resuming it?"
-    a: "No, they are two steps. Resuming (claude --resume or claude --continue) reopens a session whose transcript is still on disk. Restoring means putting a transcript back after it was deleted, from a copy or a backup. Only then can you resume it with claude --resume."
+  - q: "How do I search Claude Code session history?"
+    a: "Open the picker with /resume and type to filter the list of sessions. To search the text of conversations, run grep -l -F with a phrase over ~/.claude/projects/*/*.jsonl, then claude --resume with the session ID, which is the file name without .jsonl. Search a word, not a whole sentence, because quotes inside the JSON are escaped."
 sources:
+  - title: "Interactive mode, Reverse search with Ctrl+R (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/interactive-mode"
+    checked: 2026-11-30
+  - title: "Fullscreen rendering, Search and review the conversation (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/fullscreen"
+    checked: 2026-11-30
+  - title: "Use Claude Code on the desktop, Organize and find sessions (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/desktop"
+    checked: 2026-11-30
+  - title: "Use Claude Code in VS Code, Resume past conversations (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/vs-code"
+    checked: 2026-11-30
   - title: "Claude Code docs: All settings (cleanupPeriodDays)"
     url: "https://code.claude.com/docs/en/settings-reference#cleanupperioddays"
     checked: 2026-11-07
@@ -250,7 +262,7 @@ Two cautions. A longer period only helps sessions that haven't been swept yet; r
 
 ## Back up Claude Code sessions by hand
 
-A longer period leaves the sessions in one place; a copy puts them in two. Copy them before they age out, and again from time to time. {{live:/blog/export-claude-code-sessions/}}Moving them to another Mac is a different job, covered in [how to export Claude Code sessions](/blog/export-claude-code-sessions/).{{/live}}
+A longer period leaves the sessions in one place; a copy puts them in two. Copy them before they age out, and again from time to time. Moving them to another Mac is a different job, covered in [moving Claude Code to a new computer](/blog/move-claude-code-to-new-computer/).
 
 **Finder.** Choose Go ▸ Go to Folder (⇧⌘G) and type `~/.claude`. Select `projects`, choose Edit ▸ Copy (⌘C), then paste (⌘V) in your backup folder. Don't drag it to a folder on the same disk: that moves it out of Claude Code's reach. A synced folder works, but then the plaintext transcripts sit with that service too.
 
@@ -296,13 +308,33 @@ Anthropic's uninstall steps remove the program. Removing the configuration files
 
 ## Do you mean resume, not restore?
 
-"Restore a Claude Code session" often means "pick up where I left off". If the transcript is still on disk, that's resuming, per Anthropic's CLI reference and sessions page:
+"Restore a Claude Code session" often means "pick up where I left off". If the transcript is still on disk, that's resuming, per Anthropic's CLI reference and sessions page (read on 30 November 2026). If a session is missing, compare its age with `cleanupPeriodDays`; if it was swept, you need a copy.
 
-- `claude --continue` loads the most recent conversation in the current directory.
-- `claude --resume` opens the session picker; give it a name, or the absolute path to a `.jsonl` file, to go straight to one.
-- `claude --resume <session-id>` works from any directory: Claude Code looks in the current project and its worktrees, then in every other project on the machine.
+### List and resume old Claude Code sessions
 
-The picker shows the current worktree's sessions by default; `Ctrl+A` widens it to every project. If a session is missing, compare its age with `cleanupPeriodDays`. If it was swept, you need a copy.
+| Command | What it does |
+|---|---|
+| `claude --continue` | Reopens the most recent session in the current directory |
+| `claude --resume` | Opens the session picker |
+| `claude --resume <name>` | Resumes the named session directly |
+| `claude --resume <session-id>` | Resumes the session with that ID, from any directory: Claude Code looks in the current project and its worktrees, then in every other project |
+| `claude --resume <transcript-path>` | Resumes the session stored in that `.jsonl` file |
+| `/resume` | Switches to a different session from inside a running one |
+
+The picker shows sessions from the current worktree, plus any started elsewhere that added the current directory with `/add-dir`. Its keys: `Ctrl+A` lists sessions from every project on this machine (again to go back), `Ctrl+W` widens to all worktrees of the repository, `Ctrl+B` filters to the current git branch, `Space` previews a session, `Ctrl+R` renames it and `Enter` resumes it. Each row carries the first of these that exists: the name you set, the AI-generated title, a conversation summary, or one of your prompts, so naming pays off: `claude -n auth-refactor` names one at the start and `/rename auth-refactor` during the session. Sessions whose first prompt was a `/loop` command, and sessions made with `claude -p` or the Agent SDK, never appear in the picker, but their ID still opens them.
+
+### Search Claude Code session history
+
+Three ways, from quickest to most thorough. **The picker:** press `/`, or any printable character other than Space, `j` or `k`, and the list filters. Anthropic's page calls this filtering sessions and doesn't say it reads every message; paste a GitHub, GitLab or Bitbucket pull request URL and it finds the session that created it. **Inside one session:** in fullscreen rendering, press `Ctrl+O` for transcript mode, then `/` to search, with `n` and `N` to jump between matches; press `[` in transcript mode to write the whole conversation into your scrollback, where `Cmd+F` works. `Ctrl+R` searches the prompts you've typed, and in fullscreen `Ctrl+S` cycles its scope through this session, this project and all projects. **The files:** to find what Claude said, or a command that ran, list every transcript that contains a phrase, then resume it by ID (the file name without `.jsonl`):
+
+```bash
+grep -l -F "stripe webhook" ~/.claude/projects/*/*.jsonl
+claude --resume <session-id>
+```
+
+Text sits inside JSON, so quotes and newlines are escaped: search a word or a short phrase without punctuation, not a whole sentence. The files also hold tool output and the system prompt Claude Code sent, so a common word matches a lot. Sort by date with `ls -t ~/.claude/projects/*/*.jsonl | head`.
+
+The desktop app and the VS Code extension keep their own lists. In the desktop app you group, sort and find sessions from an icon in the sidebar's session list, with archived ones under **View all**, then the **Archived** tab; in VS Code, the **Session history** button at the top of the Claude Code panel searches by keyword or browses by time.
 
 ## Back up Claude Code sessions with cl_audit's Sessions card
 

@@ -217,7 +217,7 @@ cl_audit is a free Claude account switcher for Mac that moves one profile betwee
 
 {{experimental: switch}}
 
-The session move in a switch is new and not yet proven. For Code sessions you can't afford to lose, we suggest running [claude-transplant](https://github.com/vitaliyhayda/claude-transplant) directly from its command line, without `--cloud`. It's someone else's MIT-licensed tool, and we're not affiliated with it. It moves only the usual Claude app's sessions, the default profile's: its paths are fixed to that app's folders, so another profile's Claude window can't carry its sessions this way. {{live:/blog/move-claude-code-session-to-another-account/}}The steps are in our guide to [moving a Claude Code session to another account](/blog/move-claude-code-session-to-another-account/).{{/live}}
+The session move in a switch is new and not yet proven. For Code sessions you can't afford to lose, we suggest running [claude-transplant](https://github.com/vitaliyhayda/claude-transplant) directly from its command line, without `--cloud`. It's someone else's MIT-licensed tool, and we're not affiliated with it. It moves only the usual Claude app's sessions, the default profile's: its paths are fixed to that app's folders, so another profile's Claude window can't carry its sessions this way. The steps are in our guide to [moving Claude Code sessions to another account](/blog/claude-sessions-lost-switching-accounts/#move-the-sessions-with-claude-transplant).
 
 Say your profile Main works on `ultra-1@example.com`, and you also have `ultra-2@example.com`. Main's card shows ultra-1's limits. ultra-2 waits on standby until you switch to it.
 
