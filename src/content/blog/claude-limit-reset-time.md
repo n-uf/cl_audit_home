@@ -5,7 +5,7 @@ h1: "Claude limit reset time for the 5-hour and weekly limits"
 mainKeyword: "claude limit reset time"
 kind: what-is
 published: 2026-11-02
-updated: 2026-12-15
+updated: 2026-12-19
 author: n-uf
 takeaways:
   - "The 5-hour limit resets in full five hours after you send the first message of its period."
@@ -18,12 +18,12 @@ faq:
     a: "Five hours after you send the first message of that period. Anthropic's help page says the period starts with your first message and the limit resets in full five hours later; the time left shows under Current session in Settings ▸ Usage."
   - q: "When does the Claude weekly limit reset?"
     a: "At a fixed time each week that is assigned to your account, so yours can differ from a friend's. The day and time stay the same whenever you start using Claude, and the weekly and 5-hour limits run at once, so a 5-hour reset doesn't free a full weekly limit. Your own next reset time is in Settings ▸ Usage."
-  - q: "How do I see when my Claude limit resets in Claude Code?"
-    a: "Run /usage to see your plan limits and when they reset. When you hit a limit, Claude Code's message also gives the time, for example \"resets 3:45pm\". Before a window runs out, it can warn you too, for example \"You've used 85% of your session limit · resets 3:45pm\"."
+  - q: "Why is my Claude weekly limit not resetting?"
+    a: "Check first whether the time you expected is your reset time. Anthropic says weekly limits reset at a fixed time each week assigned to your account; Settings ▸ Usage shows yours. Other causes: another limit is full (the 5-hour limit, or Fable's weekly limit on Max and Ultra), or Claude Code is signed in to another account."
   - q: "Can I reset my Claude weekly limit myself?"
     a: "Not on demand. The weekly limit resets at a fixed time assigned to your account, and nothing in Settings ▸ Usage moves it. The exception is a weekly limit reset: when Anthropic gives you one, \"Reset for free\" in Settings ▸ Usage puts the weekly limit back to full right away."
-  - q: "Why did my Claude weekly limit reset early?"
-    a: "A limit reset is one explanation: if you used \"Reset for free\" on a weekly reset Anthropic gave you, the weekly limit refilled at once. Your usual weekly reset day and time don't change. Settings ▸ Usage shows your next reset time; Anthropic's pages describe no other way for it to come back early."
+  - q: "What does \"Reset for free\" do in Claude?"
+    a: "It uses a limit reset that Anthropic has given your plan. Depending on the reset shown, your five-hour limit or your weekly limit goes back to full right away, or, for a Fable limit reset, you get back the weekly usage you spent on Fable models. You confirm it in Settings ▸ Usage, and you can't undo it."
 sources:
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
@@ -55,9 +55,24 @@ sources:
   - title: "Manage costs effectively, the /usage command (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/costs"
     checked: 2026-11-02
-  - title: "cl_audit CHANGELOG, 26.12.0 (n-uf/cl_audit): Use a week reset"
-    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
-    checked: 2026-12-01
+  - title: "Troubleshoot Claude error messages (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages"
+    checked: 2026-12-03
+  - title: "Customize your status line (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/statusline"
+    checked: 2026-12-03
+  - title: "Claude Fable 5.2 launch offers (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/17506494"
+    checked: 2026-11-30
+  - title: "Interactive mode, Wait for a usage limit to reset (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/interactive-mode"
+    checked: 2026-11-30
+  - title: "Manage usage credits for paid Claude plans (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans"
+    checked: 2026-11-30
+  - title: "cl_audit CHANGELOG at v26.12.1, entry 26.12.0 (n-uf/cl_audit): Use a week reset"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-19
   - title: "cl_audit 26.12.1 CHANGELOG"
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
     checked: 2026-12-15
@@ -98,12 +113,7 @@ What the page doesn't spell out is how the next period begins after a reset. For
 
 "Session limit", "five-hour limit" and "Current session" all name this one limit on Anthropic's pages, so the Claude session limit reset time is the same thing.
 
-Two exceptions:
-
-- Verified Ultra accounts have no five-hour limit. Anthropic's Ultra page says that if your Settings ▸ Usage screen has no "Current session" bar, your account is verified. Until then a temporary limit applies, and it's removed automatically.
-- Claude Code may finish a step. If you reach the session limit while Claude Code is partway through a response, it may keep working briefly, with "Usage limit reached · wrapping up" on screen. That allowance is small, counts toward your weekly limit and is rolling out gradually, so you may not have it yet.
-
-What the limit is and what counts toward it is in our explainer on [Claude usage limits](/blog/claude-usage-limits/).
+Verified Ultra accounts have no five-hour limit, and Claude Code may finish a step in progress when you reach it ("Usage limit reached · wrapping up"). What the limit is, those two exceptions and what counts toward it are in our explainer on [Claude usage limits](/blog/claude-usage-limits/).
 
 ## When does the Claude weekly limit reset?
 
@@ -139,15 +149,53 @@ Not on your own. The weekly limit has one reset time, fixed for your account, an
 
 If your weekly limit seems to have reset early, check Settings ▸ Usage first. It shows your next reset time, and a limit reset you used would explain the difference, since Anthropic says your usual weekly reset day and time don't change. Anthropic's pages don't describe another way for the limit to come back sooner.
 
-## Not the same: limit resets Anthropic hands out
+## Claude limit reset for free: the reset Anthropic hands out
 
-Search for "Claude reset" and you may find something else: a limit reset, which Anthropic's help page says is given occasionally to eligible plans. Using one, with the "Reset for free" button in Settings ▸ Usage, refills your five-hour or weekly limit right away, or, for a Fable reset, gives back the weekly usage you spent on Fable models. The button isn't available in Claude Code in a terminal or IDE.
+Search for "Claude reset" and you may find something else: a limit reset, which Anthropic's help page says is given occasionally to eligible plans. It's used with the "Reset for free" button in Settings ▸ Usage, and it's the only way Anthropic's pages describe to reset a Claude weekly limit early. It's a bonus, not a schedule: you can't switch one on, you can't ask for one, and it doesn't change your normal Claude limit reset time. Your weekly limit still resets on its usual day and time.
 
-It's a bonus, not a schedule. You can't count on one, and it doesn't change your normal Claude limit reset time: your weekly limit still resets on its usual day and time. {{live:/blog/claude-limit-reset-for-free/}}What each kind restores, where the button is and who gets one are in [Claude limit reset for free](/blog/claude-limit-reset-for-free/).{{/live}}
+A limit reset is a one-time restore of usage, and Anthropic's help page names three types:
 
-Since 26.12.0 (1 December 2026), cl_audit can hand you over to Claude Code's week resets when your week runs low. The menu bar menu has **Use a week reset…** after the week line, from 95% of the week and while it's full. While the week is full, the profile's card has a green **USE RESET** key above Switch account, and the Dock panel has one in its keys row. Either opens Terminal in that profile's own Claude Code folder, where Claude Code shows the resets left and asks before using one. cl_audit doesn't count or use resets itself.
+| Type | What it does |
+|---|---|
+| Five-hour reset | Your five-hour session limit goes back to full right away |
+| Weekly reset | Your weekly usage limit goes back to full right away |
+| Fable limit reset | You get back the weekly usage you spent on Fable models. Usage on other models stays where it is. If your account has a five-hour limit, it's fully refilled, including usage spent on other models |
 
-You probably won't see the key yet. It shows only where Claude Code offers week resets on that folder, and cl_audit's changelog says Claude Code offers them only once Claude turns the feature on for the account. Anthropic's help page on limit resets, checked on 1 December 2026, doesn't describe this route: it says the "Reset for free" button isn't available in Claude Code in a terminal or IDE.
+A five-hour reset doesn't touch the weekly limit, and a weekly reset doesn't change the five-hour one: they're two meters that run at once, so a full weekly limit isn't helped by a five-hour reset. Verified Ultra accounts have no five-hour limit, and Anthropic's Fable page says that for them a reset only affects the weekly limit.
+
+The same help page lists what holds for all three:
+
+- You don't have to wait until you hit a limit to use one.
+- Once you use it, you can't undo it.
+- If a reset has an expiry, the date is shown in Settings ▸ Usage.
+- If you downgrade or cancel before you use it, it's no longer available.
+- It doesn't refund extra usage you've already been billed for, and doesn't change your usage credit balance. [How usage credits work](/blog/claude-usage-credits/) has the other half of the story.
+
+Anthropic's launch-offer page for Fable gives a worked example of the Fable type. Say you've used 80% of your weekly limit: 50% on Fable models and 30% on other models. After a Fable reset you're back at 30%, and a reset doesn't raise your limits: it restores usage so you can keep working within the limits you have.
+
+**Where the button is.** In Claude on the web, Claude Desktop or Claude Mobile, go to Settings ▸ Usage, click "Reset for free" in the Limit resets section, and confirm by clicking it again. The same button appears on the message you see when you reach a limit. Anthropic's pages don't say what your Usage page shows when you have no reset.
+
+**Who gets one.** The help page says "eligible plans" and doesn't list them. For a real example, the one offer it links, the Claude Fable 5.2 launch offers (read on 30 November 2026), was open to Pro, Max and Ultra plans, standard and premium seats on Team plans, and premium seats on legacy seat-based Enterprise plans. Resets went only to accounts with paid billing in place before 9 November 2026 at 10:00 am PT. On Max, Ultra and premium seats the number of Fable resets depended on how long the account had been a paid subscriber: one for under six months, two for six to twelve months, three beyond that. Those expire on 8 March 2027 at 11:59 pm PT, and Pro plans and standard Team seats got one that expired on 16 November 2026. That's the offer as the page describes it, not a rule for every future reset.
+
+**In Claude Code.** The button isn't currently available in Claude Code in a terminal or IDE, so use Claude in a browser, Claude Desktop or the mobile apps. Your limits are shared across your account, so the usage a reset restores also applies in Claude Code. What Anthropic's Claude Code docs list for when a claude.ai usage limit stops you is `/rate-limit-options`: wait and continue automatically when the limit resets, add usage credits, or upgrade your plan. Automatic continue is on by default in interactive sessions signed in with a subscription, from Claude Code v2.1.234. Adding usage credits with `/usage-credits`, signing back in after `/upgrade`, or switching models with `/model` makes a waiting session continue early; the docs don't mention a reset either way, so if you use one while a session waits, check the session before you count on it.
+
+Without a reset, the options are the ordinary ones: wait for the reset time in the message, add usage credits, or move to a bigger plan. [What to do when your Claude usage limit is reached](/blog/claude-usage-limit-reached/) goes through them.
+
+Since 26.12.0 (1 December 2026), cl_audit can hand you over to Claude Code's week resets when your week runs low. The menu bar menu has **Use a week reset…** after the week line, from 95% of the week and while it's full. While the week is full, the profile's card has a green **USE RESET** key above Switch account, and the Dock panel has one in its keys row. Either opens Terminal in that profile's own Claude Code folder and runs Claude Code's own `/limit-reset weekly` there. Claude Code shows the resets left and asks before using one, and cl_audit never counts or uses a reset itself. When Claude Code ends, cl_audit reads the profile's usage again, so a refilled limit shows as lower numbers on the next reading.
+
+You probably won't see the key yet. It shows only where Claude Code offers week resets on that folder, and cl_audit's changelog says Claude Code offers them only once Claude turns the feature on for the account. Anthropic's help page on limit resets, checked on 1 December 2026, doesn't describe this route, and Claude Code's command docs don't list `/limit-reset`. Anthropic's general rule stands: a limit reset for free is used in Settings ▸ Usage, not in Claude Code.
+
+## Claude weekly limit not resetting?
+
+If the weekly limit seems not to have reset, the usual causes are a different time, a different limit or a different account. Anthropic's pages give no troubleshooting steps for a reset that didn't happen, so what follows is the order we'd check, from the pages read on 3 December 2026.
+
+1. **Is that time really yours?** Open Settings ▸ Usage, or run `/usage` in Claude Code. A reset time you read in a post, such as "Claude resets on Mondays", may not be yours. If the time shown hasn't come yet, the limit isn't failing to reset: it isn't due. It isn't five hours after anything either, and it doesn't move when you start late.
+2. **Which limit is full?** A paid plan has more than one limit running at once, and they reset separately. If it's the session limit that's full, the weekly reset won't free you, because the session limit comes back five hours after its first message. Claude Code's error reference says the session and weekly limits are shared across all models, so switching models brings neither back. On Max and Ultra there's also the separate weekly limit for Fable, and Anthropic's plan pages don't say whether it resets at its own time, so if Fable is what stops you, check your Usage screen. A message can look like the weekly reset didn't happen when it did and the 5-hour limit filled up again: heavy work right after a reset can use up a session window quickly.
+3. **Which account are you on?** Limits belong to an account, and so do reset times. Claude Code keeps its own sign-in: run `/status` in Claude Code to see the account it's using, and compare it with the account in Settings in the app. A personal plan and a Team seat on one email are two accounts with their own limits, each showing its own reset time, and on Team, Anthropic says limits are per member. If Claude Code is on a different account than the one whose Settings ▸ Usage you're reading, the two show different limits and different times, and both can be right.
+
+Two things Anthropic says don't change the reset: using a limit reset, and turning on usage credits. With credits on, Claude keeps working past a full limit at standard API rates but the limit keeps its schedule, and the message says so: "Now using credits. Your plan limit resets [day] at [time]". Upgrading isn't documented either way: a new plan's limits apply right away, but Anthropic's pages don't say whether an upgrade changes the weekly reset time.
+
+If the time in Settings ▸ Usage has clearly passed and the weekly limit is still full on the account you're using, look at Settings ▸ Usage again and run `/usage` again. If you use a custom status line, its `rate_limits.seven_day.resets_at` field holds the time the 7-day window resets, and Anthropic says Claude Code drops a window once that time passes. Our suggestion beyond that: contact Anthropic's support through the Claude Help Center, with the time Settings ▸ Usage showed and when you checked. Forum posts about resets that came early or late are reports, not documentation.
 
 ## How to see your exact Claude limit reset time
 
