@@ -21,8 +21,8 @@ faq:
     a: "Anthropic's pages don't say yes or no. Its Max page describes one plan and is silent on holding two. Its Consumer Terms bar sharing your login, and its Usage Policy bars creating multiple accounts to get around guardrails. Two Max plans are two separate meters, not one bigger allowance. Read both pages, or ask Anthropic."
   - q: "Can you run multiple instances of Claude Desktop?"
     a: "Yes, with cl_audit on a Mac. Turn on Claude window for each profile: the profile on ~/.claude opens the usual Claude app, and every other profile opens its own Claude window on its own data folder. A work and a personal account then run side by side, each with its own sign-in, chats and Code tab."
-  - q: "Do two accounts share usage limits?"
-    a: "No. Anthropic doesn't pool them, so each profile shows its own account's limits. cl_audit's Capacity card adds up what's left on all your accounts and leaves every limit as it is. Switching a profile to another account is experimental and can lose data. Within one plan, Anthropic's help page says Claude and Claude Code count against the same limits."
+  - q: "Do two Pro accounts get me further than one Max plan?"
+    a: "On Anthropic's multiples, no: two Pro accounts give two times Pro's usage against Max's five, in two meters with two reset times. On cl_audit's Capacity card, compared with Ultra, two full Pro accounts add 20% of an Ultra week against 50% for one full Max. The card doesn't say which is better value."
   - q: "Can two profiles use the same email?"
     a: "Only if they are two different accounts. A personal plan and a Team seat on the same email are two accounts, so they can be two profiles. The same account can be in two profiles too: each keeps its own Claude Code folder, and both show that account's numbers."
 sources:
@@ -67,6 +67,21 @@ sources:
     checked: 2026-11-28
     supports: "multiple accounts to avoid detection or circumvent guardrails; automation in account creation; ban evasion"
     quote: "Circumvent a ban through the use of a different account"
+  - title: "Claude pricing (claude.com)"
+    url: "https://claude.com/pricing"
+    checked: 2026-12-19
+    supports: "Max is $100 a month; Ultra is $200 a month and is everything in Max plus no 5-hour limit, 10x Pro usage every week and $200 a month in API credits."
+    quote: "10x Pro usage every week"
+  - title: "Parall README (JulyIghor/Parall)"
+    url: "https://github.com/JulyIghor/Parall"
+    checked: 2026-12-19
+    supports: "Each app shortcut launches the original installed app without copying, modifying or re-signing it; the licence is all rights reserved and Parall is distributed through the Mac App Store."
+    quote: "It does not contain a copy of the target app or modify, repackage, or re-sign it."
+  - title: "multi-claude README (thomasog/multi-claude)"
+    url: "https://github.com/thomasog/multi-claude"
+    checked: 2026-12-19
+    supports: "A separate GitHub project, MIT-licensed, from the paid Multi-Claude Mac app at multiclaude.app."
+    quote: "License: MIT"
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
     checked: 2026-11-20
@@ -295,7 +310,7 @@ cl_audit can show each account's email address in the launcher, on the cards and
 
 cl_audit doesn't get around usage limits. Anthropic doesn't pool limits across accounts, so each account's limits are its own and each profile shows its own. The Capacity card only adds up what's left across your accounts, as a share of a week of the plan you compare with, so you can read the total; it changes no limit. A profile can switch to another of your own accounts, and the switch is meant to move its Code sessions there (switching is experimental and can lose data); it doesn't switch on its own. The [FAQ](/faq/) covers how the usage figures are read.
 
-Whether you may hold more than one Claude account is up to Anthropic's terms. Anthropic's Usage Policy, as it read on 28 November 2026 (effective 12 November 2026), lists among things not to do: coordinating malicious activity across multiple accounts; creating multiple accounts to avoid detection, get around product guardrails or send repeated inputs that break the policy; automating account creation; and using a different account to get around a ban.
+Whether you may hold more than one Claude account is up to Anthropic's terms: its Consumer Terms and Usage Policy, which the table in the next section sets out.
 
 This page is about keeping accounts apart for separate purposes, such as work and personal, or a Team plan and your own, not about getting more usage. What Anthropic's pages say about holding more than one plan is in [Claude Max multiple accounts](#claude-max-multiple-accounts-what-anthropic-allows) below. cl_audit can't tell you how Anthropic's terms apply to your own case. If you're unsure, read the terms or ask Anthropic.
 
@@ -317,15 +332,7 @@ Silence on the Max page is neither permission nor a ban. Usage limits aren't nam
 
 ### One Max or two Pro
 
-Two Pro accounts give two times Pro's usage against Max's five, in two meters with two reset times. cl_audit's Capacity card puts accounts on one scale, as a share of one week of the plan you compare with (Settings ▸ General ▸ Capacity). Compared with Ultra, ten times Pro's week:
-
-| Plan | Weekly size | Share of an Ultra week |
-| --- | --- | --- |
-| Max | 5× Pro's week | 50% |
-| Pro | 1× Pro's week | 10% |
-| Two Pro accounts | 2× Pro's week | 20% |
-
-Two full Pro accounts add up to 20%, against 50% for one full Max. After that the card shows what is left: one number for all the accounts, and a timeline of the next 7 days of resets. It doesn't say which is better value, and it changes no limit.
+Two Pro accounts give two times Pro's usage against Max's five, in two meters with two reset times. Using the plan table under [how much is left across all your accounts](#how-much-is-left-across-all-your-accounts), two full Pro accounts add 20% of an Ultra week against 50% for one full Max. The Capacity card doesn't say which is better value, and it changes no limit.
 
 ## Other ways to run a second account
 
@@ -339,7 +346,7 @@ You don't need cl_audit to run a second Claude account. The Claude app signs in 
 | Parall | A general macOS launcher: shortcuts with their own name, Dock icon and data folder; its compatibility table lists Claude as Verified | Through a Terminal shortcut with a HOME override (its FAQ), which doesn't create a separate Keychain, so credentials may still be shared | You also keep separate accounts in other apps. $10.99 US App Store price, all rights reserved, macOS 10.11 or later |
 | claude-fix | Small launcher apps open the Claude app with a separate data folder, using `--user-data-dir` | Not covered in its README | You only want launchers, and you prefer an MIT-licensed tool |
 | claude-multiprofile | An npm command-line tool makes Desktop launchers and sets `CLAUDE_CONFIG_DIR` for Claude Code, with a `doctor` command | Yes, with a terminal command per profile | You want a command-line tool with checks and repair commands. MIT, Node 18 or newer |
-| Multi-Claude | A paid Mac app making one real app per profile, switched with Cmd-Tab | Not described | $20 once, one licence for up to five Macs, macOS 12 or later. Not the open-source `thomasog/multi-claude` on GitHub |
+| Multi-Claude | A paid Mac app making one real app per profile, switched with Cmd-Tab | Not described | $20 once, one licence for up to five Macs, macOS 12 or later. Not the `thomasog/multi-claude` project on GitHub, which is a different tool |
 | cl_audit | A Claude window and a Claude Code folder per profile, plus a Dock icon with the profile's limits | Yes, one sign-in per profile, with limits, alerts and usage history | You want each account's usage visible at a glance. Free, source-available (PolyForm Perimeter 1.0.1), Apple silicon only |
 
 The pages of the tools other than cl_audit don't describe showing usage limits; that means the page doesn't say, not that the tool can't. These are all community or third-party tools; none is made by Anthropic. claude-fix's README says a future Claude release could break it, and claude-multiprofile's includes a repair command for after updates. cl_audit says the same of itself: it relies on how Claude Code saves its login and on Anthropic's usage figures, and neither is a public interface. If something stops working after a Claude update, update cl_audit.
