@@ -263,7 +263,7 @@ Paid plans have a third. With usage credits enabled, your requests switch to pay
 
 ### MTD spend: your usage credits this month
 
-MTD spend is month-to-date spend: what usage credits have cost so far this month, not your subscription fee. Anthropic's usage-credits help page says Settings ▸ Usage shows current spending as month-to-date usage credit costs. Team admins meet the same term in their spend limits and spend report; what MTD spend means in Claude is gone through in the usage credits article.
+MTD spend is month-to-date spend: what usage credits have cost so far this month, not your subscription fee. Anthropic's usage-credits help page says Settings ▸ Usage shows current spending as month-to-date usage credit costs. Team admins meet the same term in their spend limits and spend report; the usage credits article explains both.
 
 ### At the limit in Claude Code
 
