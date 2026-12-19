@@ -20,7 +20,7 @@ faq:
     a: "Something outranks the sign-in. Anthropic's docs rank ANTHROPIC_AUTH_TOKEN, ANTHROPIC_API_KEY, an apiKeyHelper script and CLAUDE_CODE_OAUTH_TOKEN above the sign-in from /login. Run /status to see which one is active, unset the variable, relaunch claude and sign in again. A different CLAUDE_CONFIG_DIR is the other usual cause."
   - q: "How do I switch accounts in Claude Code?"
     a: "Run the alias for the account you want, such as claude-work. There is no switch command: the folder you start claude with decides the account. Without folders you can use /logout and /login, but that signs the first account out."
-  - q: "How do I switch accounts in the Claude Code VS Code extension?"
+  - q: "Can I use two Claude accounts in VS Code?"
     a: "The simplest way is Sign out in the panel's Settings section, or /logout, then sign in with the other account. That works but repeats every time you switch. To skip it, give each account its own VS Code profile with its own CLAUDE_CONFIG_DIR folder, so each profile keeps its own sign-in."
   - q: "Why does Claude Code say my login expired?"
     a: "Anthropic's error reference gives the reason: the OAuth service rejected the stored refresh token, so Claude Code cleared the saved credentials. A claude.ai login has an end date, and using Claude Code doesn't extend it. Run /login inside Claude Code to sign in again."

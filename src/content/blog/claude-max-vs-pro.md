@@ -20,7 +20,7 @@ faq:
     a: "Five times, per Anthropic: five times the Pro plan's usage every five hours and every week. Anthropic doesn't turn that into a message count, because the number of messages varies with message length, attached files, the length of the chat and the model or feature you use."
   - q: "How does the Claude Max vs Pro weekly limit compare?"
     a: "Max's weekly limit is five times Pro's, and both apply across all models. Max adds a separate weekly limit for Fable; on Pro, Fable runs on usage credits instead. Each weekly limit resets at a fixed time assigned to your account, shown in Settings ▸ Usage."
-  - q: "What is the difference between Claude Max and Ultra?"
+  - q: "How does Claude Ultra compare with Max?"
     a: "Price, weekly usage and the 5-hour limit. Max is $100 a month with five times Pro's usage every five hours and every week. Ultra is $200 a month with ten times Pro's usage every week, and no five-hour limit once your account is verified. Both have a separate weekly Fable limit."
   - q: "Can I switch from Claude Pro to Max?"
     a: "Yes, you can upgrade from Pro to Max. Anthropic's help page says that when you upgrade, the new plan's limits apply right away. The Max page also covers what happens to an annual Pro plan, so if you pay yearly, read that part of the page before you switch."
