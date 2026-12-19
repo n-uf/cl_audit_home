@@ -142,6 +142,6 @@ Usage is the same story as on the Mac. Anthropic's help page says claude.ai, Cla
 
 ## Not the same as moving to another Mac
 
-Everything above leaves the session where it is. If you want its state in a new session, or in a different account, or on a different computer, those are other jobs: [moving Claude Code to a new computer](/blog/move-claude-code-to-new-computer/) covers what to copy.
+Everything above leaves the session where it is. Carrying it to a different computer is another job: [moving Claude Code to a new computer](/blog/move-claude-code-to-new-computer/) covers what to copy.
 
 {{live:/blog/claude-code-push-notifications/}}Once Remote Control is on, you can also have Claude push a notification to the phone when it finishes or needs a decision; [Claude Code push notifications](/blog/claude-code-push-notifications/) has the four steps.{{/live}} {{live:/blog/claude-code-notification-when-done/}}For a notification on the Mac itself, see [a Claude Code notification when it's done](/blog/claude-code-notification-when-done/).{{/live}}
