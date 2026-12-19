@@ -5,7 +5,7 @@ h1: "Claude Code cost tracker options, and why none of them is your bill"
 mainKeyword: "claude code cost tracker"
 kind: how-to
 published: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-19
 draft: false
 author: n-uf
 takeaways:
@@ -17,8 +17,8 @@ takeaways:
 faq:
   - q: "Does /usage show my bill on Pro or Max?"
     a: "No. Anthropic's costs page says the Session block in /usage is intended for API users, and that for Pro, Max and Ultra subscribers the session cost figure isn't relevant for billing. Subscribers see plan usage bars, activity stats and a usage breakdown on the same screen."
-  - q: "How much does Claude Code cost per day on the API?"
-    a: "It depends on the model, the codebase and how you work. Across enterprise deployments, Anthropic's costs page gives an average of around $13 per developer per active day and $150-250 per developer per month, with costs below $30 per active day for 90% of users. For your own number, price your own sessions."
+  - q: "How much does Claude Code cost per month?"
+    a: "On a subscription it costs the plan: $17 a month on a yearly Pro plan or $20 monthly, $100 for Max, $200 for Ultra, per Anthropic's pricing page on 30 November 2026. Through the API there's no flat price; Anthropic puts the average around $150 to $250 per developer per month in enterprise deployments."
   - q: "Is cl_audit's cost estimate my bill?"
     a: "No. It's what the same tokens would cost on the API at list prices, per model, and on a Pro, Max, Ultra or Team plan the plan pays for that use. Models without a published price are left out, never guessed."
   - q: "Are usage credits billed at API prices?"
@@ -47,12 +47,18 @@ sources:
   - title: "ccusage README"
     url: "https://github.com/ccusage/ccusage"
     checked: 2026-11-05
-  - title: "cl_audit README at tag v26.11.0"
-    url: "https://github.com/n-uf/cl_audit/blob/v26.11.0/README.md"
-    checked: 2026-11-05
-  - title: "cl_audit CHANGELOG, 26.11.0 (2026-11-05)"
-    url: "https://github.com/n-uf/cl_audit/blob/v26.11.0/CHANGELOG.md"
-    checked: 2026-11-05
+  - title: "cl_audit README at v26.12.1 (n-uf/cl_audit): Usage history and its cost estimate"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/README.md#fables-weekly-limit-and-usage-credits"
+    checked: 2026-12-19
+  - title: "cl_audit CHANGELOG at v26.12.1, entry 26.11.0 (2026-11-05)"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/CHANGELOG.md"
+    checked: 2026-12-19
+  - title: "Plans & pricing (claude.com)"
+    url: "https://claude.com/pricing"
+    checked: 2026-11-30
+  - title: "Use Claude Code with your Pro, Max, or Ultra plan (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan"
+    checked: 2026-11-30
 related:
   - /blog/ccusage-alternative/
   - /use-cases/claude-code-usage-history/
@@ -114,9 +120,25 @@ Prices change and models retire, so an estimate is only as good as the table beh
 
 On a subscription plan, the plan pays for your Claude Code use. Nobody is charging you the API price. A big number doesn't mean you're being overcharged. It measures how much work went through.
 
-It isn't a forecast of usage credits either. Anthropic's help page says usage credits are billed at standard API rates and apply to Claude Code as well as chats. They only start once one of your plan's limits is used up, and they run until you reach your monthly spend limit or your balance runs out with auto-reload off. So the estimate tells you what credits cost per token, but only the tokens past the limit would be billed. For what counts toward the limits, see [how Claude's usage limits work](/blog/claude-usage-limits/); for the moment you hit one, [what to do when the limit is reached](/blog/claude-usage-limit-reached/). {{live:/blog/claude-spend-limit/}}If it was a spend limit that stopped you, [which Claude spend limit you hit](/blog/claude-spend-limit/) says where to change it.{{/live}}
+It isn't a forecast of usage credits either. Anthropic's help page says usage credits are billed at standard API rates and apply to Claude Code as well as chats. They only start once one of your plan's limits is used up, and they run until you reach your monthly spend limit or your balance runs out with auto-reload off. So the estimate tells you what credits cost per token, but only the tokens past the limit would be billed. For what counts toward the limits, see [how Claude's usage limits work](/blog/claude-usage-limits/); for the moment you hit one, [what to do when the limit is reached](/blog/claude-usage-limit-reached/). If it was a spend limit that stopped you, [which Claude spend limit you hit](/blog/claude-usage-credits/#which-claude-spend-limit-did-you-hit) says where to change it.
 
 If your organization pays contracted rates, Claude Code shows list prices unless an admin sets a `modelPricing` table. If you pay per token through the Claude Console, its Cost page has the real numbers. On Team and Enterprise plans, usage inside the seat allowance isn't metered in dollars at all.
+
+## Claude Code cost per month
+
+The estimate above is a size; what you actually pay depends on how you pay. There are three ways, and they don't add up the same way (Anthropic's pricing page and Claude Code docs, read on 30 November 2026; prices can change):
+
+| Route | What you pay | What limits you |
+|---|---|---|
+| Subscription (Pro, Max, Ultra) | A fixed monthly price | Usage limits: a 5-hour limit and a weekly limit |
+| Team or Enterprise seat | A price per seat, plus usage at API rates on Enterprise | The seat's allowance, then usage credits if the admin allows them |
+| API (a Claude Console account) | Per token, at list prices | Spend limits and rate limits you or Anthropic set |
+
+- **Plans.** Claude Code is included in every paid plan, so its monthly cost is the plan's price: Pro is $17 a month on a yearly plan ($200 up front) or $20 billed monthly, Max is $100 and Ultra is $200. Anthropic's pricing page marks Claude Code "No" on Free. Teams: Standard seats are $20 per seat a month on an annual plan ($25 monthly) and Premium seats, with 5x the usage of Standard, are $100 ($125 monthly); Enterprise is $20 per seat a month plus usage billed at API rates, annual only. [Claude Max vs Pro](/blog/claude-max-vs-pro/) puts the two main personal plans side by side. The $100 and $200 of monthly API credits on Max and Ultra can't be used in Claude Code or the Claude apps, usage credits included.
+- **The API.** Anthropic's costs page opens with the split: Claude Code charges by API token consumption, and per-developer costs vary widely with model choice, codebase size and usage patterns such as running several instances or automation. The one average it publishes is across enterprise deployments: around $13 per developer per active day and $150 to $250 per developer per month, with costs below $30 per active day for 90% of users. Read it as a spread, not a quote; on a Pro or Max plan you pay the plan price, not this.
+- **Usage credits.** They're how a subscription stops being flat. With credits on, requests that go past a plan limit are billed at standard API rates until you reach your monthly spend limit or your balance runs out, charged separately from the subscription. So the monthly cost of a heavy user on a plan is the plan price plus whatever credits you buy that month, and a monthly spend limit caps the second part. Credits purchased on or after 7 December 2026 generally expire 12 months after the purchase date; earlier ones don't. [Claude usage credits](/blog/claude-usage-credits/) covers what they are and when they start.
+
+To lower any of these, `/clear` between tasks and `/compact` when you need to continue, pick the model for the task (a Sonnet 5.5 token costs half an Opus 5.5 token on input and output), and check `/usage` on a paid plan, which lists what accounts for at least 10% of recent usage and recommends changes. [How to save Claude usage](/blog/how-to-save-claude-usage/) has the habits.
 
 ## ccusage: an open-source Claude Code cost tracker on GitHub
 

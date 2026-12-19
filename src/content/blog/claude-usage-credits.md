@@ -5,7 +5,7 @@ h1: "Claude usage credits explained: when they start and what they cost"
 mainKeyword: "claude usage credits"
 kind: what-is
 published: 2026-11-10
-updated: 2026-12-15
+updated: 2026-12-19
 draft: false
 author: n-uf
 takeaways:
@@ -13,12 +13,12 @@ takeaways:
   - "On Pro, Max and Ultra you turn them on yourself in Settings ▸ Usage, or with /usage-credits in Claude Code, and you can cap them with a monthly spend limit or switch them off at any time."
   - "Some models bill to usage credits from the first request: Fable on Pro and on standard Team seats, and, in Claude Code, Sonnet 4.6 with 1M context on every plan."
   - "On Team and seat-based Enterprise plans, an Owner or Primary Owner turns them on in Organization settings ▸ Usage. Members without billing access can request them with /usage-credits."
-  - "\"Extra usage\" is the older name: Anthropic's Claude Code commands page says /usage-credits was previously /extra-usage."
+  - "A Claude spend limit is a monthly cap on usage credits only. The message names whose limit it is, and the API has its own monthly cap by usage tier."
 faq:
   - q: "What are Claude usage credits, and do they expire?"
     a: "A pay-as-you-go option on Pro, Max, Ultra, Team and seat-based Enterprise plans: with them on, a full plan limit doesn't stop you, and requests are billed at standard API rates apart from your subscription. Credits bought on or after 7 December 2026 generally expire 12 months after purchase, and unused ones are removed. Earlier credits don't expire."
-  - q: "Where can I see my Claude usage credits balance and extra usage history?"
-    a: "On Pro, Max and Ultra, the Usage credits section of Settings ▸ Usage shows your current balance, this month's spend and your monthly spend limit; /usage-credits opens it. Anthropic's help page also lists a usage history for past consumption. It doesn't mention a negative balance: with auto-reload off, credit use stops when the balance runs out."
+  - q: "How do I raise my spend limit in Claude?"
+    a: "On Pro, Max and Ultra, open Settings ▸ Usage, find the Usage credits section and click Adjust limit, or run /usage-credits in Claude Code. On Team and Enterprise, an Owner changes it in Organization settings ▸ Usage. For the API, use Spend limits in the Claude Console."
   - q: "How much do Claude usage credits cost?"
     a: "There's no price per credit or per message. Usage is billed at standard API rates, which Anthropic's API pricing page lists per million tokens for each model, so the cost depends on the model and how much text goes through. Settings ▸ Usage shows your month-to-date spend, and so does /usage in Claude Code while credits are on."
   - q: "Why does Claude say usage credits are required for this model?"
@@ -80,6 +80,12 @@ sources:
   - title: "Pricing (Claude API Docs)"
     url: "https://platform.claude.com/docs/en/about-claude/pricing"
     checked: 2026-12-03
+  - title: "Rate limits, Spend limits (Claude API Docs)"
+    url: "https://platform.claude.com/docs/en/api/rate-limits"
+    checked: 2026-11-16
+  - title: "Workspaces (Claude API Docs)"
+    url: "https://platform.claude.com/docs/en/manage-claude/workspaces"
+    checked: 2026-11-16
   - title: "cl_audit README, version 26.11.88 (n-uf/cl_audit): limits, alerts, usage credits"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/README.md"
     checked: 2026-11-23
@@ -142,7 +148,7 @@ A charge for usage credits (extra usage, as Anthropic's commands page shows they
 
 Where to check: Anthropic's Claude Code costs page says Settings ▸ Usage, which `/usage-credits` opens, is where you check your credit balance, this month's spend and your monthly spend limit. Its help page adds that you can monitor month-to-date costs and past use, and that credits appear on your bill as additional charges, separate from the subscription. In Claude Code, `/usage` shows a usage-credits row with this month's spend while credits are on; Anthropic's costs page says the session cost figure in `/usage` is an estimate for API users and not relevant for billing. On Team and Enterprise, admins see each member's spend in the MTD Spend column.
 
-To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and [what resets it](/blog/claude-spend-limit/#claude-spending-cap-reached-what-resets-it), is in our spend limit article.
+To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and [what resets it](#claude-spending-cap-reached-what-resets-it), is further down.
 
 ## What Claude usage credits cost
 
@@ -194,7 +200,50 @@ Seat-based Enterprise differs in two ways. Credits are billed at the end of each
 
 A member without billing access who runs `/usage-credits` in Claude Code confirms, and a request goes to the admins. On seat-based Enterprise, members also get a "Request usage credits" link when they reach a limit; it asks for a Premium seat or credits and then reads "Request sent to admin". Owners can switch requests off with the Usage credit requests toggle.
 
-A spend limit can be passed slightly. Anthropic checks the limit before a request and counts the tokens after it, so one request may go over; the next ones are blocked. A limit reset doesn't refund extra usage already billed or change your usage credit balance. {{live:/blog/claude-spend-limit/}}Which limit each message means, and how to raise it on every plan and on the API, is in [the Claude spend limit guide](/blog/claude-spend-limit/).{{/live}}
+A limit reset doesn't refund extra usage already billed or change your usage credit balance.
+
+## The Claude spend limit
+
+A Claude spend limit is a monthly cap on money, not on messages. On Pro, Max and Ultra it caps the usage credits that pay for requests after a plan limit is full, and nothing else: Anthropic says your plan limits keep resetting on their schedule while credits are on, so a spend limit never lowers what your plan includes. It only decides how far past those limits you're willing to go. Settings ▸ Usage also offers "Set to unlimited", and with no limit set `/usage` in Claude Code shows "Unlimited" and no spend figure. A limit can be passed slightly: Anthropic checks it before a request and counts the tokens after, so one request may go over and the next ones are blocked.
+
+### Which Claude spend limit did you hit?
+
+Claude Code and the API word each limit differently. Anthropic's error reference lists the Claude Code messages, and its rate-limits page the API ones:
+
+| Message | Whose limit it is | Where it's changed |
+|---|---|---|
+| "You've hit your monthly spend limit" | Your own cap on usage credits (Pro, Max, Ultra) | Settings ▸ Usage, or `/usage-credits` |
+| "You've hit your individual spend limit" | A limit your organization set for you | An admin, in Organization settings ▸ Usage |
+| "You've hit your org's monthly spend limit" | The organization-wide cap | An Owner, in Organization settings ▸ Usage |
+| "You've hit your team's shared budget" | A pooled budget an admin gave a group you're in | An admin, in Organization settings ▸ Usage |
+| "You've hit your channel's monthly spend limit" | The budget of one Slack channel | An org owner or the channel's manager, in the channel's Claude settings |
+| "spend limit reached", in lower case, through a Claude apps gateway | A cap set by whoever runs your gateway | The gateway's admin |
+| "You have reached your specified API usage limits" (HTTP 400) | A limit you set in the Claude Console | Spend limits in the Console |
+| "…crossed its monthly API usage threshold" (HTTP 429) | The API tier's own monthly cap | A higher tier, or a request for a higher limit |
+
+On organizations billed by usage, the Claude Code message says "usage limit" where it would say "spend limit". And when one of your plan's windows is what ran out, the message also gives that window's reset time, and access returns then without anyone raising a limit.
+
+### How to raise the Claude spend limit
+
+On Pro, Max and Ultra, open Settings ▸ Usage, find the Usage credits section, click **Adjust limit** and enter a new monthly amount, or choose **Set to unlimited**. `/usage-credits` in Claude Code opens the same page. When you hit your limit with credits still in the balance, Claude Code offers to raise or remove the limit without leaving the terminal; if that fails, the error reference says a message with a reason names what to change, such as a lower amount, and the generic "Could not update your spend limit" can be retried or made in Settings ▸ Usage in the browser. Anthropic's tip for a first-time setup is to begin with a conservative cap and raise it once you've seen what your use costs.
+
+On Team and seat-based Enterprise an Owner or Primary Owner does it in Organization settings ▸ Usage with **Adjust limit**. The organization-wide limit controls total credit spend whatever individual or seat limits say, and a change takes effect immediately. Seat-based Enterprise can also limit a whole seat tier and individual members, and Enterprise plans can set limits at group level. Team can set a limit per member where that's available: if usage credits are on and the page shows "Spend by org member" instead of "Spend limits by user", your organization doesn't have per-member limits, but the organization-wide limit still works. When a member reaches their own limit, Anthropic's help page says their credits pause until the end of the month.
+
+### The spend limit on the API
+
+The Claude Console has two kinds, and they behave differently. Anthropic's rate-limits page says the Start, Build and Scale tiers each carry a monthly spend cap, the most your organization can spend on the API in a calendar month: $500 USD on Start, $1,000 on Build and $200,000 on Scale. Custom-tier organizations have no cap. At the cap, API usage pauses until 00:00 UTC on the first day of the next month unless you ask for a higher limit sooner; requests return HTTP 429 with the error code `enforced_spend_limit_reached` and no `retry-after` header, so retrying fails until access resumes. Moving to a higher tier restores it.
+
+You can set a limit of your own below the cap under Spend limits in the Console, with a value that doesn't exceed your tier's cap. When usage reaches a limit you set, requests return HTTP 400 with an `invalid_request_error` whose message starts "You have reached your specified API usage limits", or "…workspace API usage limits" for a workspace's limit, and says when access resumes. Workspaces carry their own limits: you can't set spend limits on the default workspace, and Claude Code requests over the Claude Code workspace's limit are checked separately and can come back as a 429 with a `retry-after` header.
+
+### Claude spending cap reached: what resets it?
+
+A Claude spending cap is the same thing as the spend limit. When it's reached, any of these brings you back:
+
+- **Raising or removing it,** as above. Anthropic says an organization-wide change goes into effect immediately; for Pro, Max and Ultra the pages we read don't say how fast.
+- **A new month.** The cap is monthly. For members of Team and seat-based Enterprise plans, Anthropic's help page says credits pause until the end of the month (its FAQ says until the next billing period). For Pro, Max and Ultra, the pages we read say only that the limit is monthly, not the day it starts over.
+- **Your plan's window coming back.** When it's a 5-hour or weekly window that ran out, the error reference says the message also gives that window's reset time, and you can wait for it instead. `/usage` shows each window and when it resets.
+
+A spend limit and a plan limit are different meters: a plan limit refills on a schedule ([when each one resets](/blog/claude-limit-reset-time/)), while a spend limit is a monthly ceiling on credits. If your message names a plan reset time, waiting for it is a valid answer; if it only mentions a spend limit, raising the limit is the quick way back.
 
 ## What is MTD spend in Claude?
 

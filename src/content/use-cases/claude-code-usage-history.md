@@ -5,7 +5,7 @@ h1: "Claude Code usage history on your Mac"
 mainKeyword: "claude code usage history"
 kind: use-case
 published: 2026-11-02
-updated: 2026-12-01
+updated: 2026-12-19
 author: n-uf
 order: 3
 takeaways:
@@ -55,6 +55,14 @@ sources:
     checked: 2026-11-23
     supports: "The first profile is the default profile, on ~/.claude; a session deleted in the Claude window goes on the normal schedule, an archived one after a grace period."
     quote: "The default profile is the one on `~/.claude` with the usual Claude app"
+  - title: "Manage costs effectively, Track your costs (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/costs"
+    checked: 2026-11-30
+    supports: "/usage's Session block lists the session's tokens by model (input, output, cache read, cache write) with a locally computed estimated cost, and resets on /clear; the token count beside the spinner is a live, approximate count of the current turn's output."
+  - title: "Commands, /usage and /context (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/commands"
+    checked: 2026-11-30
+    supports: "/cost and /stats are aliases for /usage; /context visualizes current context usage as a colored grid with optimization suggestions."
 related:
   - /
   - /dashboard/
@@ -120,6 +128,16 @@ So you can ask things about your accounts together:
 - Did the weekend usage come from the account I thought it did?
 
 The **Show** chips choose which profiles are in the charts. A "usage only" profile, with Usage in the Dock and Claude window both off, is still read, so it's in the history too.
+
+## Token counts inside Claude Code: /usage, the spinner and /context
+
+Claude Code has three token readouts of its own, and none of them looks back further than a session. From Anthropic's costs and commands pages, read on 30 November 2026:
+
+- **`/usage`, the Session block.** It lists this session's tokens by model on the "Usage by model" lines, split four ways: input, output, cache read and cache write, with an estimated cost computed locally at list price. The totals reset when `/clear` starts a new session. `/cost` and `/stats` are aliases. On a Pro, Max or Ultra plan Anthropic says the Session block is meant for API users and its cost isn't relevant for billing; the same screen also shows plan usage bars and a breakdown of what counts against your limits, as percentages computed from this machine's session history.
+- **The count beside the spinner.** A line such as `Deciphering… (10m 27s · ↓ 5.5k tokens)` ends with a live, approximate count of the output the current turn has produced so far: the text and tool calls Claude streams back, its thinking, and the output of foreground subagents. It leaves out your prompt and history, resets at the start of each turn and when Claude Code compacts the conversation, and won't match `/usage`. A big number there doesn't mean a big session.
+- **`/context`.** It answers what's in the window right now, not what you've used: a colored grid of current context usage with optimization suggestions for context-heavy tools and memory bloat. If CLAUDE.md, MCP servers or old tool results fill the grid, `/clear` or `/compact` does more than a shorter prompt would.
+
+The history above is the other half: tokens per day and per model, back as far as the session files go. Don't expect the totals to match across tools. cl_audit's tokens chart counts input + cache writes + output and leaves cache reads out, while `/usage` lists cache reads on a line of their own.
 
 ## How it compares with /usage and ccusage
 
