@@ -105,7 +105,7 @@ The weekly limit is still there on Ultra. What goes is the stop in the middle of
 
 Max and Ultra treat Fable the same way. Anthropic's Fable page says the models draw from your plan's regular weekly limits, "use them faster than other Claude models", and that you can use up to 50% of your weekly usage limits on them at no extra cost. When you reach the Fable limit, you can keep using Fable with usage credits or switch to another model. On Pro, Fable isn't in the plan's limits at all and runs on usage credits.
 
-Because the Fable limit is a share of the weekly limit, a bigger weekly limit means more room for Fable in absolute terms: half of ten times Pro against half of five times. That's our arithmetic again; Anthropic's page gives no Fable figure. The Fable limit has its own article: [Claude Fable usage limit](/blog/claude-usage-limits/#fables-weekly-limit).
+Because the Fable limit is a share of the weekly limit, a bigger weekly limit means more room for Fable in absolute terms: half of ten times Pro against half of five times. That's our arithmetic again; Anthropic's page gives no Fable figure. Fable's limit has its own section in [Claude usage limits](/blog/claude-usage-limits/#fables-weekly-limit).
 
 ## API credits and Claude Code
 
