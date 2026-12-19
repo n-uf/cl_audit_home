@@ -253,7 +253,7 @@ A profile that is signed out used to show two empty bars and "No numbers yet". N
 
 ![A signed-out profile's menu bar icon and menu](/img/guides/claude-usage-menu-bar-mac-signed-out.webp "A signed-out profile: the icon reads SIDE sign in, and its menu says Terminal is signed out. Sample data.")
 
-When a sign-in that was working is lost, cl_audit also sends one alert; [Claude Code login expired](/blog/claude-code-login-expired/) has its words and what to do. One more mark can appear on the icon: while Claude Code, claude.ai or the Claude API has an open incident on status.claude.com, a small amber dot (red for an outage) sits on each profile's icon, and a click on its line in the menu opens status.claude.com. Settings ▸ General ▸ Privacy ▸ "Show Claude's status problems" turns it off.
+When a sign-in that was working is lost, cl_audit also sends one alert; [Claude Code login expired](/blog/claude-code-multiple-accounts/#claude-code-login-expired) has its words and what to do. One more mark can appear on the icon: while Claude Code, claude.ai or the Claude API has an open incident on status.claude.com, a small amber dot (red for an outage) sits on each profile's icon, and a click on its line in the menu opens status.claude.com. Settings ▸ General ▸ Privacy ▸ "Show Claude's status problems" turns it off.
 
 ## One icon per profile
 

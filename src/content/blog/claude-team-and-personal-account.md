@@ -152,7 +152,6 @@ sources:
 related:
   - /use-cases/multiple-claude-accounts/
   - /blog/claude-code-multiple-accounts/
-  - /blog/claude-profile-switchers-mac/
   - /
 ---
 
@@ -245,9 +244,9 @@ Anthropic's account menu switches: one account is active and the other waits. So
 
 Claude Code adds a second layer. Anthropic's page on Claude Code with a Team plan says the Claude app's built-in Claude Code uses the account you signed in with, and that in Terminal you run `/login` to pick a different login method. By default Claude Code keeps its settings, session history and plugins under `~/.claude`; Anthropic's documentation says the `CLAUDE_CONFIG_DIR` variable moves them somewhere else. One folder per account is how you keep two Claude Code sign-ins apart. The article on [Claude Code multiple accounts](/blog/claude-code-multiple-accounts/) does it by hand.
 
-If you only need the second account in a browser, a second browser profile with claude.ai costs nothing and is the lightest option. The [comparison of Claude desktop profile switchers](/blog/claude-profile-switchers-mac/) lists other ways, including paid ones.
+If you only need the second account in a browser, a second browser profile with claude.ai costs nothing and is the lightest option. The [comparison of other ways to run a second account](/use-cases/multiple-claude-accounts/#other-ways-to-run-a-second-account) lists others, including paid ones.
 
-Two plans of the same kind raise a different question: can you hold two Claude Max accounts, and do their limits add up? Anthropic's Max page gives each Max plan five times Pro's usage every five hours and every week, and says nothing about holding more than one or about combining limits. cl_audit's Capacity card adds up what's left across both plans, and changes no limit. {{live:/blog/claude-max-multiple-accounts/}}Our article on [Claude Max multiple accounts](/blog/claude-max-multiple-accounts/) goes through what Anthropic's pages say and how to watch both plans on one Mac.{{/live}}
+Two plans of the same kind raise a different question: can you hold two Claude Max accounts, and do their limits add up? Anthropic's Max page gives each Max plan five times Pro's usage every five hours and every week, and says nothing about holding more than one or about combining limits. cl_audit's Capacity card adds up what's left across both plans, and changes no limit. Our section on [Claude Max multiple accounts](/use-cases/multiple-claude-accounts/#claude-max-multiple-accounts-what-anthropic-allows) goes through what Anthropic's pages say and how to watch both plans on one Mac.
 
 **With cl_audit:**
 

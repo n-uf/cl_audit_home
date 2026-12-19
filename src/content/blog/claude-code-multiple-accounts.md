@@ -5,7 +5,7 @@ h1: "Claude Code multiple accounts with CLAUDE_CONFIG_DIR"
 mainKeyword: "claude code multiple accounts"
 kind: how-to
 published: 2026-11-02
-updated: 2026-12-15
+updated: 2026-12-19
 author: n-uf
 takeaways:
   - "Anthropic's docs give one way to stay signed in to several Claude Code accounts: a separate configuration directory per account, chosen with CLAUDE_CONFIG_DIR."
@@ -16,14 +16,14 @@ takeaways:
 faq:
   - q: "Can Claude Code use two accounts at the same time?"
     a: "Yes, with one configuration folder per account. Anthropic's authentication docs say to set CLAUDE_CONFIG_DIR to the directory of the account you want when you start claude. Each directory has its own settings, session history and login, so two Terminal windows can run two accounts."
-  - q: "What is CLAUDE_CONFIG_DIR?"
-    a: "It is an environment variable that overrides Claude Code's configuration directory, which is ~/.claude by default. Anthropic's docs say all settings, session history and plugins are stored under that path, and describe it as useful for running multiple accounts side by side."
+  - q: "Why does Claude Code still use my old account after I sign in?"
+    a: "Something outranks the sign-in. Anthropic's docs rank ANTHROPIC_AUTH_TOKEN, ANTHROPIC_API_KEY, an apiKeyHelper script and CLAUDE_CODE_OAUTH_TOKEN above the sign-in from /login. Run /status to see which one is active, unset the variable, relaunch claude and sign in again. A different CLAUDE_CONFIG_DIR is the other usual cause."
   - q: "How do I switch accounts in Claude Code?"
     a: "Run the alias for the account you want, such as claude-work. There is no switch command: the folder you start claude with decides the account. Without folders you can use /logout and /login, but that signs the first account out."
-  - q: "Where does Claude Code store its login on a Mac?"
-    a: "In the macOS Keychain. Anthropic's docs say that with CLAUDE_CONFIG_DIR set, Claude Code keys the Keychain entry to that directory, so each folder has its own login. cl_audit's README gives the names: Claude Code-credentials for ~/.claude, and Claude Code-credentials plus eight characters for another folder."
-  - q: "Does this let me get more usage?"
-    a: "No. Each account has its own plan and limits, and Anthropic doesn't pool them. cl_audit's Capacity card adds up what's left across your accounts for you to read, changing no limit. Switching a profile to another of your accounts is experimental and can lose data. Anthropic's terms set whether you may use more than one Claude account."
+  - q: "How do I switch accounts in the Claude Code VS Code extension?"
+    a: "The simplest way is Sign out in the panel's Settings section, or /logout, then sign in with the other account. That works but repeats every time you switch. To skip it, give each account its own VS Code profile with its own CLAUDE_CONFIG_DIR folder, so each profile keeps its own sign-in."
+  - q: "Why does Claude Code say my login expired?"
+    a: "Anthropic's error reference gives the reason: the OAuth service rejected the stored refresh token, so Claude Code cleared the saved credentials. A claude.ai login has an end date, and using Claude Code doesn't extend it. Run /login inside Claude Code to sign in again."
 sources:
   - title: "Claude Code docs: Authentication (Log in with multiple accounts, Credential management)"
     url: "https://code.claude.com/docs/en/authentication"
@@ -77,6 +77,33 @@ sources:
   - title: "cl_audit CHANGELOG, 26.11.89 (New profile)"
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/CHANGELOG.md"
     checked: 2026-11-29
+  - title: "cl_audit README at v26.12.1 (n-uf/cl_audit): Old numbers, and when Claude has a problem; Profile settings, Alerts; Security"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/README.md"
+    checked: 2026-12-19
+  - title: "Claude Code docs: Error reference (Authentication, Remote Control and the signed-in account)"
+    url: "https://code.claude.com/docs/en/errors"
+    checked: 2026-12-03
+  - title: "Claude Code docs: Troubleshoot installation and login (Reset your login, Not logged in or token expired)"
+    url: "https://code.claude.com/docs/en/troubleshoot-install"
+    checked: 2026-12-03
+  - title: "Claude Code docs: Use Claude Code in VS Code (extension settings, sign-in and sign-out, /status, /usage, CLI on PATH)"
+    url: "https://code.claude.com/docs/en/vs-code"
+    checked: 2026-11-02
+  - title: "Claude Code extension manifest, version 2.1.317 (Open VSX): claudeCode.environmentVariables, type and machine scope"
+    url: "https://open-vsx.org/api/Anthropic/claude-code/alpine-arm64/2.1.317/file/package.json"
+    checked: 2026-11-02
+  - title: "VS Code docs: Profiles (New Profile, Empty Profile, folder association, New Window with Profile)"
+    url: "https://code.visualstudio.com/docs/configure/profiles"
+    checked: 2026-11-02
+  - title: "VS Code docs: Settings (user settings JSON, profile-scoped user settings)"
+    url: "https://code.visualstudio.com/docs/configure/settings"
+    checked: 2026-11-02
+  - title: "anthropics/claude-code issue #30538: VS Code extension ignores CLAUDE_CONFIG_DIR environment variable"
+    url: "https://github.com/anthropics/claude-code/issues/30538"
+    checked: 2026-11-02
+  - title: "Manage API key environment variables in Claude Code (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/12304248-manage-api-key-environment-variables-in-claude-code"
+    checked: 2026-12-03
     supports: "26.11.89: New profile has one ON THIS MAC card with Claude window, Dock icon and Menu bar switches (Menu bar on to start); the steps are Sign in, Claude window, then the Dock icon; Sign in makes the Claude Code folder first and the Claude app may stay open; the Claude window step waits for the Claude app to close, with Quit, Check again and Continue anyway; the foot has Cancel and Create; until the profile has a name Sign in is off; the Account pop-up lists accounts in use, other profiles' standby accounts, accounts found on this Mac, then Sign in to another account."
     quote: "The Claude app may stay open: it never writes that folder."
 related:
@@ -94,7 +121,7 @@ Below are the steps, where macOS keeps each login, and the traps. At the end is 
 
 By default Claude Code keeps its settings, session history and plugins in `~/.claude`. On macOS it saves your login in the encrypted Keychain, in an item called `Claude Code-credentials`. One folder, one login. To change account, you sign out and sign in again.
 
-That is the friction people describe. The request for multi-account profiles in [anthropics/claude-code#20131](https://github.com/anthropics/claude-code/issues/20131) says users must "fully log out and re-authenticate" to switch. Issue #22872 is titled "Switching between personal and work Claude Code accounts is abysmal" and is still open. The `/login` and `/logout` commands exist, and `claude auth login` and `claude auth logout` do the same from the shell, but they replace the one login rather than add a second. {{live:/blog/claude-code-switch-account/}}If one folder is all you need, [how to switch account in Claude Code](/blog/claude-code-switch-account/) covers those commands, what a running session does, and what to check when the old account keeps showing up.{{/live}}
+That is the friction people describe. The request for multi-account profiles in [anthropics/claude-code#20131](https://github.com/anthropics/claude-code/issues/20131) says users must "fully log out and re-authenticate" to switch. Issue #22872 is titled "Switching between personal and work Claude Code accounts is abysmal" and is still open. The `/login` and `/logout` commands exist, and `claude auth login` and `claude auth logout` do the same from the shell, but they replace the one login rather than add a second. If one folder is all you need, [switching with /logout and /login](#switch-account-in-claude-code-with-logout-and-login) below covers those commands, what a running session does, and what to check when the old account keeps showing up.
 
 The reply that closed #20131 on 17 August 2026 points to the folder approach below: side-by-side accounts today, each with its own config directory, and a shell alias per account. The commands reference lists no profile or switch-account command, so the folder is the documented answer. (If the Claude app is what you need to run twice, the page on [using multiple Claude accounts on one Mac](/use-cases/multiple-claude-accounts/) covers that.) When people search for "Claude Code profiles", this is usually what they end up with.
 
@@ -190,6 +217,84 @@ Anthropic doesn't pool limits: each account's [Claude usage limits](/blog/claude
 
 {{experimental: switch}}
 
+## Switch account in Claude Code with /logout and /login
+
+If you only swap now and then, signing out and in is enough. From Anthropic's authentication, CLI and troubleshooting pages (read on 5 November 2026): type `/logout` at the Claude Code prompt, close Claude Code, start `claude` again, choose **Claude account with subscription**, sign in with the account you want in the browser (press `c` to copy the sign-in URL if it doesn't open), then type `/status` to see the version, model, account and connectivity. Signing out also resets the first-launch setup, and it removes all stored credentials, including saved MCP server sign-ins and plugin secrets, so you'll authorize those servers again. You don't have to sign out first: `/login` from within Claude Code moves a Console sign-in to your subscription. Which account you pick matters most when one email has both a personal plan and a Team seat; [Claude Team and personal account](/blog/claude-team-and-personal-account/) covers how those differ.
+
+| Command | What Anthropic's CLI reference says | Worth knowing |
+|---|---|---|
+| `claude auth login` | Sign in to your Anthropic account | `--email` pre-fills your email address, `--sso` forces SSO; running it before your first session lets Claude Code skip the sign-in prompt |
+| `claude auth logout` | Log out from your Anthropic account | Prints `Successfully logged out from your Anthropic account.` once the sign-out is saved |
+| `claude auth status` | Show authentication status as JSON | `--text` for readable output; exit code 0 if signed in, 1 if not; the `configDirectory` field names the folder the CLI uses |
+
+Either way you replace the one sign-in Claude Code keeps for that folder, and a second account isn't added.
+
+**A session that's already running.** Anthropic's pages don't describe what a conversation in progress does when the account under it changes, so finish the task first. What they do say: transcripts are files in the configuration folder (`projects/<project>/`) and stay when you sign out, and `/resume` opens the session picker; windows on one folder share the saved sign-in, so a session showing `Not logged in · Please run /login` picks up a sign-in made in another window on the same folder without a restart (on macOS from v2.1.286); signing in to a different claude.ai account or organization while a Remote Control session runs ends that session, and your local session keeps running; and `CLAUDE_CONFIG_DIR` is set at launch, so changing folder means starting `claude` again.
+
+**Switching and the old account keeps showing up?** Go down this list; `/status` is the tool for all of it.
+
+1. **A credential that outranks your sign-in.** Anthropic's authentication page ranks cloud provider variables, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_API_KEY`, an `apiKeyHelper` script and `CLAUDE_CODE_OAUTH_TOKEN` above the subscription sign-in from `/login`, and the error reference is blunt that environment variables and `apiKeyHelper` take precedence over it. Run `env | grep ANTHROPIC` in the same shell; direnv, dotenv plugins and IDE terminals can load a stale key from a project's `.env` file. Unset the variable, remove it from your shell profile, relaunch `claude` and sign in again. A `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` is a special case: `/login` switches the current session, but new sessions use the token again until you remove it.
+2. **A different folder.** An alias, a line in `.zshrc` or a terminal profile that sets `CLAUDE_CONFIG_DIR` means you're looking at another sign-in. `claude auth status` names the folder.
+3. **The Claude app or an IDE hosts the session.** The error reference says Claude Code then gets its sign-in token from that app rather than from `/login`. In the app's Code tab the message is `Authentication required · Sign in again to continue`, and Anthropic's desktop page says to sign out and back in from the app menu.
+4. **The account you want isn't offered.** Anthropic's help page has steps: `/logout`, `claude update`, restart the terminal completely, then run `claude` and select the account.
+5. **The sign-in won't stick.** Anthropic's troubleshooting page points to the system clock and, on macOS, the Keychain: `claude doctor` reports a warning starting `macOS Keychain is not writable`, and the unlock command is `security unlock-keychain ~/Library/Keychains/login.keychain-db`.
+6. **An organization rule.** An administrator can require claude.ai sign-ins to belong to specific organizations, and Claude Code reports an error for a sign-in to any other. That's a managed setting, so ask your admin.
+
+If you move between accounts several times a day, the folder-per-account setup above is less work than signing out each time.
+
+## Claude Code in VS Code with multiple accounts
+
+In the extension, sign out with **Sign out** in the panel's Settings section or with `/logout` (Claude Code v2.1.277 or later), then sign in with the other account. To skip that each time, give each account its own VS Code profile. From Anthropic's VS Code page, the extension's manifest and VS Code's own docs, read on 2 November 2026; we haven't run the whole setup end to end, it's those documented pieces put together. IDE usage counts toward the same limits shared across Claude and Claude Code, so whatever the panel is signed in to is whose limits you use.
+
+| Way | What it switches | Where you set it | The catch |
+|---|---|---|---|
+| Sign out and sign in | The Claude Code panel, one account at a time | **Sign out** in the panel, or `/logout` | You repeat it every time you change account |
+| One VS Code profile per account | The panel, through `CLAUDE_CONFIG_DIR` in the extension's environment | `claudeCode.environmentVariables` in that profile's user settings | Absolute path only; set up once per profile; an open bug report (below) |
+| Per-project terminal setting | `claude` run in that project's integrated terminal | `terminal.integrated.env.osx` in the project's `.vscode/settings.json` | Doesn't touch the panel; needs the standalone CLI; the folder must be trusted |
+
+The VS Code profile setup:
+
+1. **Have a folder for the account,** a `CLAUDE_CONFIG_DIR` folder such as `~/.claude-work`, signed in once. Anthropic's page is explicit that the extension applies a `CLAUDE_CONFIG_DIR` entry only when its value is an absolute path, doesn't expand `~`, and ignores a relative value.
+2. **Create a VS Code profile for the account.** In the Profiles editor choose **New Profile** and name it "Work". Keep settings in the new profile's own contents: a profile can take settings from the Default Profile instead, and then it wouldn't have settings of its own. An Empty Profile has no extensions, so install the Claude Code extension in it.
+3. **Add the setting to that profile's user settings** (**Preferences: Open User Settings (JSON)** with the profile active):
+
+   ```json
+   {
+     "claudeCode.environmentVariables": [
+       { "name": "CLAUDE_CONFIG_DIR", "value": "/Users/you/.claude-work" }
+     ]
+   }
+   ```
+
+   The shape, an array of objects with `name` and `value`, is the one in the extension's manifest (version 2.1.317 on Open VSX). Do the same in a "Personal" profile with that account's folder.
+4. **Open the project in that profile** with **File ▸ New Window with Profile**; VS Code associates the profile with the folder, so later you just open the folder.
+5. **Open the panel and check the account.** The manifest says these variables are set when Claude is launched, so if the panel was already open, run **Developer: Reload Window**. Type `/status` in the panel (v2.1.280 or later) for the version, account and model. If you signed the folder in from Terminal already, the panel may not ask you again.
+
+**Why not the project's settings?** The extension's manifest gives `claudeCode.environmentVariables` the `machine` scope, which VS Code configures "only in local and remote user settings", so a value in `.vscode/settings.json` is ignored, and a project's `.claude/settings.json` doesn't help either, because Claude Code ignores `CLAUDE_CONFIG_DIR` in project and local settings. The integrated terminal is different: `terminal.integrated.env.osx` has no `machine` scope, so a project's `.vscode/settings.json` can set `CLAUDE_CONFIG_DIR` there (trust the folder, since it's a restricted setting). After that `claude` started in that project's terminal uses the work folder, but it doesn't change the chat panel, and you need the standalone CLI, because the extension bundles a private copy and doesn't put `claude` on your PATH. If the file is committed, your home folder path goes with it.
+
+**If the panel ignores the folder.** In March 2026 a bug report, [anthropics/claude-code#30538](https://github.com/anthropics/claude-code/issues/30538), said the extension ignored `CLAUDE_CONFIG_DIR` even when set through `claudeCode.environmentVariables`; it was still open on 2 November 2026. Commenters report that the setting reached the process the extension starts but the session list, `settings.json` and `.claude.json` still came from `~/.claude`, and one set the variable in a wrapper script launched through `claudeCode.claudeProcessWrapper`. No comment says how 2.1.317 behaves, so check your own setup once: run `/status` in the panel and read the account line, send one message and look for a new session file under `projects` in your folder, open the list of past conversations (if it shows your `~/.claude` sessions you've hit the part of the bug that's still reported), and make sure the path is absolute and spelled as the folder is on disk. An `ANTHROPIC_API_KEY` can still decide the sign-in whatever folder the panel uses; Anthropic's page says VS Code may not inherit your shell environment, and suggests starting it from a terminal with `code .` when you want it to.
+
+A VS Code session counts for the profile whose folder it was written to in cl_audit's [usage history](/use-cases/claude-code-usage-history/), which counts VS Code as a surface next to Terminal; if the bug above sends files to `~/.claude`, they count for the profile that uses `~/.claude`. cl_audit doesn't change VS Code settings and has no VS Code button: you paste the folder path into the VS Code profile's settings yourself.
+
+## Claude Code login expired
+
+A Claude Code login expired message means Claude Code can no longer use the sign-in it saved, and it wants you to sign in again. Most of the time `/login` fixes it in a minute: run it at the prompt, or `claude auth login` from the shell, finish the sign-in in the browser, and press Enter at "Login successful". If that doesn't take, run `/logout`, close Claude Code, start `claude` again and sign in. In non-interactive mode there's no prompt, so run `claude` in the same environment, complete `/login`, then run your command again. These are from Anthropic's docs, read on 3 December 2026.
+
+Anthropic's error reference lists several messages that look alike:
+
+| Message | What it means |
+|---|---|
+| Login expired · Please run /login | The OAuth service rejected the stored refresh token, so Claude Code cleared the saved credentials |
+| Login reached its time limit · Please run /login | The login reached its end date. From v2.1.318, this wording replaces "Login expired" in that case |
+| Not logged in · Please run /login | No valid credential is available for this session |
+| OAuth token revoked · Please run /login | You signed out everywhere, or an admin removed access |
+| Please run /login · API Error: 401 OAuth access token has expired | The automatic refresh failed mid-session |
+| Please run /login · API Error: 401 Invalid authentication credentials | The account or organization behind the credential was rejected; Anthropic says an expired token isn't the cause |
+
+A claude.ai login has an end date, and using Claude Code doesn't extend it. On Claude Code v2.1.318 or later, `claude auth status --text` prints a line such as "Sign-in ends: between 2026-11-20 and 2026-11-23", and Anthropic says to sign in again before the earlier date. Claude Code also warns at startup ("Your login expires in 3 days · run /login to renew"), and `/status` shows a Login row reading "Expired — log in again" once it has run out. If Claude Code keeps logging you out, check, in this order: the system clock (token validation depends on correct timestamps); your version (before v2.1.211, waking the machine from sleep could make two sessions renew with the same token, which revoked the saved login); the macOS Keychain (when it refuses the write, Claude Code falls back to a plaintext `~/.claude/.credentials.json`; run `claude doctor`, unlock with `security unlock-keychain ~/Library/Keychains/login.keychain-db`, then `/logout` and `/login` to move the login back); and a credential that outranks your sign-in, as in the list above. A token from `claude setup-token` runs out after a year; generate a fresh one, or unset `CLAUDE_CODE_OAUTH_TOKEN` and run `/login`.
+
+Each folder set with `CLAUDE_CONFIG_DIR` has its own claude.ai login, so each can expire on its own day; parallel sessions on one folder share a login and take turns renewing it. With a few folders, an expired login is easy to miss until a session refuses to start. In cl_audit a profile whose sign-in has expired says so in red on its card instead of showing old numbers, with a **Sign in** key that opens Claude Code's own sign-in for that folder in Terminal; its opt-in **Renew sign-in by itself** only has Claude Code refresh its short-lived key, and cl_audit can't extend a login's end date or fix a sign-in Anthropic refuses. A signed-out profile's menu bar icon reads its label and "sign in" in amber ("WORK sign in"), and its menu says which case it is ("Terminal is signed out", "Terminal's sign-in has expired", "Terminal is signed in to another account"). A profile whose Terminal sign-in was working also tells you once when it is lost, with an alert such as "Claude Work's Terminal sign-in expired". [What the card says when it shows no numbers](/use-cases/switch-claude-accounts/#what-the-card-says-when-it-shows-no-numbers) lists each case.
+
 ## Gotchas with Claude Code multiple accounts
 
 Each of these comes from Anthropic's docs, cl_audit's README or a linked issue.
@@ -197,7 +302,7 @@ Each of these comes from Anthropic's docs, cl_audit's README or a linked issue.
 - **`ANTHROPIC_API_KEY` beats your subscription.** Anthropic's environment variable docs say that when it is set, the key is used instead of your Pro, Max, Ultra, Team or Enterprise subscription, even if you're signed in. A key exported in your shell profile reaches every alias, so every folder's session would use that key instead of its login. In interactive mode Claude Code asks you to approve the key once before it overrides your subscription; with `-p` the key is always used when present. Run `unset ANTHROPIC_API_KEY` to go back to the subscription. A commenter on #22872 describes the same trap and asks for `/status` to show the auth source.
 - **Console sign-ins aren't kept apart.** The authentication docs say separate directories don't keep two Claude Console sign-ins without an API key apart, because Claude Code stores that kind of sign-in outside the configuration directory.
 - **The Claude app is separate.** `CLAUDE_CONFIG_DIR` is for Claude Code. The Claude app signs in to one account at a time, and a feature request for switching accounts in it, [#18435](https://github.com/anthropics/claude-code/issues/18435), was still open with nearly 1,000 thumbs-up when this was written. The Code tab inside the Claude app has its own instructions for setting `CLAUDE_CONFIG_DIR` in Anthropic's desktop docs: set it where they say, then quit and reopen the app. cl_audit's Claude windows handle the app side with a separate Claude window per profile, as described for [running several Claude accounts side by side](/use-cases/multiple-claude-accounts/).
-- **VS Code doesn't use your aliases.** An alias only changes the `claude` you type in a terminal. The VS Code extension's panel can take the folder from its own `claudeCode.environmentVariables` setting instead, written as an absolute path, because the extension doesn't expand `~`. [Claude Code in VS Code with multiple accounts](/blog/claude-code-vscode-multiple-accounts/) has the steps, with one VS Code profile per account.
+- **VS Code doesn't use your aliases.** An alias only changes the `claude` you type in a terminal. The VS Code extension's panel can take the folder from its own `claudeCode.environmentVariables` setting instead, written as an absolute path, because the extension doesn't expand `~`. [Claude Code in VS Code with multiple accounts](#claude-code-in-vs-code-with-multiple-accounts) is covered below, with one VS Code profile per account.
 - **Some files have lived outside the folder.** Commenters on #20131 pointed to issues about `~/.claude.json` and config temp files in `~/`; both are now closed as completed. If two accounts seem to share something, check both folders before assuming.
 - **Updates can change things.** cl_audit relies on how Claude Code saves its login and on Anthropic's usage figures, which aren't public interfaces. Its README lists the Claude Code version each release was checked with, and says that if something stops working after a Claude update, you should update cl_audit.
 - **Deleting a folder deletes that account's history and settings.** In cl_audit, **Remove profile** keeps the folder unless you choose **Delete its folders too**, which signs the folder out first (its Keychain login goes) and never touches `~/.claude`.
