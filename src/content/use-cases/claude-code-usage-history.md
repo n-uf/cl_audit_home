@@ -63,6 +63,11 @@ sources:
     url: "https://code.claude.com/docs/en/commands"
     checked: 2026-11-30
     supports: "/cost and /stats are aliases for /usage; /context visualizes current context usage as a colored grid with optimization suggestions."
+  - title: "cl_audit source at v26.12.1, Sources/StatsView.swift (what the token total counts)"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/Sources/StatsView.swift#L143"
+    checked: 2026-12-19
+    supports: "The tokens chart counts input, cache writes and output, and leaves cache reads out."
+    quote: "input + cache writes + output · cache reads not counted"
 related:
   - /
   - /dashboard/

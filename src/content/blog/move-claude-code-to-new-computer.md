@@ -129,6 +129,16 @@ sources:
   - title: "Claude Code docs: Manage sessions (where transcripts are stored, resume by session ID)"
     url: "https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name"
     checked: 2026-11-08
+  - title: "Claude Code docs: CLI reference (--resume, --continue)"
+    url: "https://code.claude.com/docs/en/cli-reference"
+    checked: 2026-12-19
+    supports: "--resume takes a session ID or name, or the absolute path of a session's .jsonl transcript file; given an ID it searches the current project directory and its worktrees, then every other project on the machine; --continue loads the most recent conversation in the current directory."
+    quote: "Resume session by ID or name"
+  - title: "Claude Code docs: All settings (cleanupPeriodDays)"
+    url: "https://code.claude.com/docs/en/settings-reference#cleanupperioddays"
+    checked: 2026-11-08
+    supports: "cleanupPeriodDays: whole number, minimum 1, default 30, any settings file; the deletion is a background sweep after a session starts, with no message; 0 fails validation and 3650 is the suggested large value."
+    quote: "Setting `0` fails validation, so pick a large value such as `3650` for long retention."
   - title: "Claude Code docs: Commands (/export, /cd)"
     url: "https://code.claude.com/docs/en/commands"
     checked: 2026-11-30
@@ -292,7 +302,7 @@ cp -Rn /Volumes/Transfer/claude-setup/ ~/.claude/
 
 Then read `settings.json` once, because it points outside itself:
 
-- **Scripts.** A `hooks` entry runs a command, and the `statusLine` field points to a script, for example `~/.claude/statusline.sh`. Copy each script to the same path, and install the programs it calls (`jq`, Python, Node and so on) on the new Mac.
+- **Scripts.** A `hooks` entry runs a command (a [notification hook](/blog/claude-code-notification-when-done/) is the usual example), and the `statusLine` field points to a script, for example `~/.claude/statusline.sh` ([the status line guide](/blog/claude-code-status-line/) covers what such a script gets). Copy each script to the same path, and install the programs it calls (`jq`, Python, Node and so on) on the new Mac.
 - **Paths with the old user name.** A command written as `/Users/oldname/...` won't exist under a different user name. Our caution, not a rule from the docs.
 - **The `env` block.** Check which values are secrets and where you keep them. Don't paste them into chat or a repository.
 
@@ -362,7 +372,7 @@ Keep the old Mac as it is for a few days of real work. If something is missing, 
 Anthropic's sessions and settings pages say transcripts are JSONL files at `~/.claude/projects/<project>/<session-id>.jsonl`, and `<project>` is the working directory path with non-alphanumeric characters replaced by `-`. This uses an external disk and Finder: copy and paste, nothing replaced, nothing deleted. Copy only the project folders you mean to move.
 
 1. **Compare the project's path.** Run `pwd` in the project on both Macs, and clone the project to exactly the same path on the new one. If the path starts with `/Users/<name>` and your user name differs, see below.
-2. **Raise `cleanupPeriodDays` on both Macs** (`"cleanupPeriodDays": 365` in `settings.json`), because the docs don't say how a copied file's age is judged, so an old session you copy in could go in the next sweep.
+2. **Raise `cleanupPeriodDays` on both Macs** ([what the clean-up deletes](/blog/back-up-claude-code-sessions/#what-claude-code-deletes-and-when)) (`"cleanupPeriodDays": 365` in `settings.json`), because the docs don't say how a copied file's age is judged, so an old session you copy in could go in the next sweep.
 3. **Quit Claude Code on both Macs,** and the Claude app, so nothing writes to a transcript while you copy.
 4. **Copy and paste.** In Finder, Go ▸ Go to Folder (⇧⌘G), `~/.claude/projects`, copy the folder named after your project to the disk, and paste it into `~/.claude/projects` on the new Mac. If a folder with that name already exists there, open both and paste the files into the existing folder, choosing **Skip** or **Stop** if Finder says an item exists; never **Replace**, and not **Keep Both**, which leaves two copies of one session.
 5. **Resume.** `cd` into the project and run `claude --resume`. The session runs on whichever account Claude Code is signed in to on that Mac; `/status` shows which.
