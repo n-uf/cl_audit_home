@@ -6,7 +6,7 @@
 import { accounts, standby, offerOrder, clockAgo, oldSpan, updatedLine, NO_PLAN_WORDS, noPlanMenuLine, noReadingOf, noReadingWords, type AccountId, type CreditsOn } from "./demo";
 import { STATUS_WORDS } from "./claudeStatus";
 import { creditsBar, creditsColor, CREDITS_WORDS } from "./credits.mjs";
-import { backWords, countdownWords, fableShown, fullLimit, weekResetFor, numlineHTML } from "./panelView";
+import { backWords, countdownWords, fableShown, fullLimit, weekResetFor, numlineHTML, markAt, markHTML } from "./panelView";
 import { WEEK_RESET_WORDS } from "./weekReset.mjs";
 import { menuWaitingHTML } from "./waiting";
 import { addressRowHTML, escapeHTML, shortText } from "./emails";
@@ -119,8 +119,9 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
   // in the split the numbers are Terminal's account's (the sample figures), read through Terminal's sign-in
   const a = o.split ? { ...a0, five: 34, week: 61, fiveLeftMin: 192, weekLeftMin: 3 * 1440, credits: null, creditsOn: null } : a0;
   // a limit's line (MenuBarRow): its name, its bar, its share and when it resets, "in 1h 42m", or "back at 15:28" when full
-  const row = (n: string, p: number, minLeft: number) =>
-    `<div class="mbm-row${a0.oldMin != null ? " old" : ""}"><span>${n}</span><span class="mbm-bar"><i style="width:${Math.min(100, p)}%;background:${level(p)}"></i></span><b style="color:${level(p)}">${p}%</b>` +
+  // The bar carries the time-gone mark (TimeGoneMark, over a 5 pt bar) on the 5-hour, the week and Fable's alike; `win`: its window in minutes.
+  const row = (n: string, p: number, minLeft: number, win: number) =>
+    `<div class="mbm-row${a0.oldMin != null ? " old" : ""}"><span>${n}</span><span class="mbm-bw"><span class="mbm-bar"><i style="width:${Math.min(100, p)}%;background:${level(p)}"></i></span>${markHTML(markAt(p, Math.round((1 - minLeft / win) * 100), { old: a0.oldMin != null }), 5)}</span><b style="color:${level(p)}">${p}%</b>` +
     `<span class="mbm-when">${p >= 100 ? backWords(minLeft) : `in ${countdownWords(minLeft)}`}</span></div>`;   // words: SEO (the app's, TimeWords)
   // (DockMenuAccounts, 26.11.89: a row names its account by the address as it is; while addresses are hidden the
   // blurred stand-in, and the address only while the pointer is on the row (.arow))
@@ -166,9 +167,9 @@ export function menuHTML(id: AccountId, name: string, o: { open?: boolean; win?:
     (ended != null ? `<div class="mbm-sub">${noPlanMenuLine(ended)}</div>` :
       // no numbers: the card's heading says why ("Terminal is signed out"), in amber, else "No numbers yet" (MenuBarRow.signInWords)
       why ? (words ? `<div class="mbm-why">${words}</div>` : `<div class="mbm-sub">${NO_NUMBERS}</div>`) :
-      row("5-hour", a.five, a.fiveLeftMin) +
-      row("Week", a.week, a.weekLeftMin) +
-      (fableShown(id) ? row("Fable", a.fable!, a.fableLeftMin) : "") +
+      row("5-hour", a.five, a.fiveLeftMin, 300) +
+      row("Week", a.week, a.weekLeftMin, 10080) +
+      (fableShown(id) ? row("Fable", a.fable!, a.fableLeftMin, 10080) : "") +
       creditsRowHTML(a)) +
     // right under the bars: old numbers' amber line, then Claude's status (after 26.12.0: a lamp, the words, an arrow; html.claude-problem),
     // then, while credits are being spent (a limit is full), the Credits line (Credits.line)

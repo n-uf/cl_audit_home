@@ -2,19 +2,21 @@
 import { levelColor } from "./level";
 import AccIcon from "./AccIcon.astro";
 import { accounts } from "../data/demo";
-import { countdownWords } from "../data/panelView";
+import { countdownWords, markAt, markHTML } from "../data/panelView";
 interface Props { id?: string; icon: string; name: string; color: string; five: number; week: number; key: string; sel?: boolean; open?: boolean }
 const r = Astro.props;
 // while a limit is full, one red value on the name line: how long until it's back (as the app's launcher)
 const acc = accounts.find((a) => a.id === r.id);
 const full = acc && acc.five >= 100 ? countdownWords(acc.fiveLeftMin) : null;
+// the time-gone mark across each limit's bar (TimeGoneMark over the launcher's 5 pt bar): none for old numbers, a full limit or the window's first percent
+const lims: [string, number, string | null][] = [["5h", r.five, acc ? markHTML(markAt(r.five, Math.round((1 - acc.fiveLeftMin / 300) * 100), { old: acc.oldMin != null }), 5) : ""], ["wk", r.week, acc ? markHTML(markAt(r.week, Math.round((1 - acc.weekLeftMin / 10080) * 100), { old: acc.oldMin != null }), 5) : ""]];
 ---
 <div class:list={["row", { sel: r.sel }]} data-open-desktop={r.id} role={r.id ? "button" : undefined} tabindex={r.id ? 0 : undefined}>
   <AccIcon id={r.id!} src={r.icon} size={42} loading="lazy" />
   <div class="meta">
     <div class="nm"><i class="pled" style={`--c:${r.color}`} aria-hidden="true"></i>{r.name}<span class="badge" data-win-badge={r.id} hidden={!r.open}>open</span>{full && <span class="lfull" title="5-hour full">{full}</span>}</div>
-    {[["5h", r.five], ["wk", r.week]].map(([tag, p]) => (
-      <div class="mini"><span class="tag">{tag}</span><span class="track"><i style={`width:${p}%;background:${levelColor(p as number)};box-shadow:0 0 6px ${levelColor(p as number)}`} /></span><span class="p" style={`color:${levelColor(p as number)}`}>{p}%</span></div>
+    {lims.map(([tag, p, mark]) => (
+      <div class="mini"><span class="tag">{tag}</span><span class="tw"><span class="track"><i style={`width:${p}%;background:${levelColor(p)};box-shadow:0 0 6px ${levelColor(p)}`} /></span><Fragment set:html={mark} /></span><span class="p" style={`color:${levelColor(p)}`}>{p}%</span></div>
     ))}
   </div>
   <span class="kbd">{r.key}</span>

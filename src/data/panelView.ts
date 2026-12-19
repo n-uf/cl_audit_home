@@ -6,6 +6,7 @@ import { emailHTML, escapeHTML } from "./emails";
 import { TERMINAL, SPLIT_WORDS, twoNamesBadgeHTML, windowLineHTML } from "./split";
 import { creditsRow, creditsFill, creditsSegmentTone, creditsBreathing, CREDITS_NEAR_FROM, CREDITS_ROW_WORDS, CREDITS_ROW_COLORS } from "./credits.mjs";
 import { weekResetInMenu, weekResetAsKey, WEEK_RESET_WORDS } from "./weekReset.mjs";
+import { markAt, markOverhang } from "./timeGone.mjs";
 
 export type Design = "glow" | "rings" | "numbers" | "segments" | "pace";
 
@@ -18,8 +19,8 @@ const short = (min: number) => (min >= 1440 ? dayWords(min) : min >= 60 ? `${Mat
 // chip or marker (PanelDesigns.swift with a nil percent and no reset)
 type L = { name: string; title: string; p: number; left: number; elapsed: number; none?: boolean; old?: boolean; pace?: { projected: number; reachesMin?: number } };
 /** Time gone (after 26.12.0, TimeGone.swift): how a surface draws how much of a limit's window has gone, Mark (a white tick across
- *  the usage bar) or Bar (a thin bar above it). The dashboard cards and the widget choose it (Bar as built); the Dock panels
- *  keep the tick. `pace`: the card's Glow bars show where the limit is heading (the pace tick and its words). */
+ *  the usage bar) or Bar (a thin bar above it). The dashboard cards and the widget choose it (Mark as built); every other
+ *  limit bar carries the tick (`markAt`). `pace`: the card's Glow bars show where the limit is heading (the pace tick and its words). */
 export type TimeGone = "mark" | "bar";
 export type DrawOpts = { tg?: TimeGone; pace?: boolean };
 type Draw = (l: L, large: boolean, o: DrawOpts) => string;
@@ -39,6 +40,17 @@ export function paceWords(m: { projected: number; reachesMin?: number }, now = n
 }
 /** "31% of the window gone" (TimeGoneWords.gone). */
 export const goneWords = (e: number) => `${e}% of the window gone`;   // words: SEO (the app's, TimeGoneWords)
+/** The share of the window gone when a limit's bar carries the time-gone mark (TimeGoneMarkRule), else null: none for old numbers,
+ *  no number, a limit that is full, the window's first percent or a window that is over. One rule for every bar. */
+export { markAt };
+/** The time-gone mark across a bar `barH` px high (TimeGoneMark): white, 2.5 wide, kept inside the bar's ends, taller than the bar by
+ *  8 px (a thinner bar's by 1.5 times its height), so it is the tall tick beside the short pace tick. Unless the words under the
+ *  bar already say it (`label` false), it says "31% of the window gone" to a screen reader. */
+export function markHTML(e: number | null, barH: number, label = true) {
+  if (e == null) return "";
+  const ov = markOverhang(barH);
+  return `<b class="pn-mark" style="left:clamp(1.25px, ${e}%, calc(100% - 1.25px));top:-${ov}px;bottom:-${ov}px"${label ? ` role="img" aria-label="${goneWords(e)}"` : ""}></b>`;
+}
 /** The chip's verdict (PaceVerdict.of): none for a full limit or the window's first percent; ±10 points is on pace. */
 export function verdict(p: number, elapsed: number): [string, string] | null {
   if (p >= 100 || elapsed < 1) return null;
@@ -125,8 +137,8 @@ const crUnderHTML = (r: CRow, design: Design, large: boolean) => `<div class="pn
 const pct = (l: L, size: number) => l.none
   ? `<b class="pn-pct none" style="font-size:${size}px">–</b>`
   : `<b class="pn-pct" style="color:${level(l.p)};font-size:${size}px">${l.p}%</b>`;
-const bar = (l: L, h: number, glow = true, marker?: number) => `
-  <div class="pn-bar" style="height:${h}px"><i style="width:${l.none ? 0 : l.p}%;background:${level(l.p)};${glow && !l.none ? `box-shadow:0 0 8px ${level(l.p)}` : ""}"></i>${marker != null && !l.none ? `<b class="pn-mark" style="left:${marker}%"></b>` : ""}</div>`;
+const bar = (l: L, h: number, glow = true) => `
+  <div class="pn-bar" style="height:${h}px"><i style="width:${l.none ? 0 : l.p}%;background:${level(l.p)};${glow && !l.none ? `box-shadow:0 0 8px ${level(l.p)}` : ""}"></i>${markHTML(markAt(l.p, l.elapsed, l), h)}</div>`;
 const resets = (l: L, large: boolean) => `<div class="pn-sub">${l.none ? "&nbsp;" : `${large ? "Resets" : "resets"} in ${short(l.left)}`}</div>`;
 
 const glow: Draw = (l, large, o) => {
@@ -161,16 +173,17 @@ const segments: Draw = (l, large, o) => {
   }).join("");
   const h = large ? 11 : 9;
   // on the dashboard cards and the widget it shows time gone too (the surface's Time gone), laid out as Pace bars are
-  if (o.tg && !l.none) return timed(l, large, o.tg, (mark) => `<div class="pn-segs" style="height:${h}px">${segs}${mark}</div>`);
+  if (o.tg && !l.none) return timed(l, large, o.tg, h, (mark) => `<div class="pn-segs" style="height:${h}px">${segs}${mark}</div>`);
   return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${l.none ? "" : `<span class="pn-sub">· in ${short(l.left)}</span>`}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>
-    <div class="pn-segs" style="height:${h}px">${segs}</div></div>`;
+    <div class="pn-segs" style="height:${h}px">${segs}${markHTML(markAt(l.p, l.elapsed, l), h)}</div></div>`;
 };
 /** A limit that shows time gone (PanelDesigns.timed): its name, the chip and the percent, the bar with the time on it (a thin
  *  bar above it or the tick across it), and the words under. */
-function timed(l: L, large: boolean, style: TimeGone, bar: (mark: string) => string) {
+function timed(l: L, large: boolean, style: TimeGone, h: number, bar: (mark: string) => string) {
   // old numbers show no time bar, no mark and no chip (the bar's room stays, so cards side by side keep their rows level)
   const v = l.old ? null : verdict(l.p, l.elapsed), full = l.p >= 100, none = full || !!l.old;
-  const mark = style === "mark" && !none ? `<b class="pn-mark" style="left:${l.elapsed}%"></b>` : "";
+  // (the words under the bar say "31% of the window gone", so the mark carries no label of its own)
+  const mark = style === "mark" ? markHTML(markAt(l.p, l.elapsed, l), h, false) : "";
   const body = style === "bar" ? `<div class="tg-wrap">${none ? '<div class="tg-bar none"></div>' : tgBar(l.elapsed)}${bar("")}</div>` : `<div style="padding:4px 0">${bar(mark)}</div>`;
   const line = full ? `full · ${backWords(l.left)}` : l.old ? `resets in ${short(l.left)}` : `resets in ${short(l.left)} · ${goneWords(l.elapsed)}`;   // words: SEO (the app's, PanelDesigns.timeLine)
   return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span>${v ? `<span class="pn-chip ${v[1]}">${v[0]}</span>` : ""}<span class="spacer"></span>${pct(l, large ? 15 : 13)}</div>${body}<div class="pn-sub small">${line}</div></div>`;
@@ -178,7 +191,7 @@ function timed(l: L, large: boolean, style: TimeGone, bar: (mark: string) => str
 const pace: Draw = (l, large, o) => {
   if (l.none) return `<div class="pn-lim"><div class="pn-row"><span class="pn-name strong${large ? "" : " sm"}">${large ? l.title : l.name}</span><span class="spacer"></span>${pct(l, large ? 15 : 13)}</div><div style="padding:4px 0">${bar(l, large ? 10 : 8, true)}</div></div>`;
   const h = large ? 10 : 8;
-  return timed(l, large, o.tg ?? "mark", (mark) => `<div class="pn-bar" style="height:${h}px"><i style="width:${l.p}%;background:${level(l.p)};box-shadow:0 0 8px ${level(l.p)}"></i>${mark}</div>`);
+  return timed(l, large, o.tg ?? "mark", h, (mark) => `<div class="pn-bar" style="height:${h}px"><i style="width:${l.p}%;background:${level(l.p)};box-shadow:0 0 8px ${level(l.p)}"></i>${mark}</div>`);
 };
 
 /** The app's sample figures for the General settings preview: 34 % of the 5-hour limit, 61 % of the week. */
@@ -259,7 +272,7 @@ function fullHTML(id: AccountId, design: Design, row: CRow | null = null, large 
     const hot = l.p >= 100;
     const words = hot ? (l.name === f.name ? "full" : `full · resets ${whenWords(new Date(Date.now() + l.left * 60000))}`) : `in ${short(l.left)}`;
     const meter = design === "segments"
-      ? `<div class="pn-segs fl-segs">${Array.from({ length: 12 }, (_, i) => { const z = ((i + 1) / 12) * 100, c = z >= 95 ? "#eb445b" : z > 80 ? "#ef4444" : z > 50 ? "#f59e0b" : "#22c55e"; return i < segLit(l.p) ? `<i style="background:${c};box-shadow:0 0 5px ${c}80"></i>` : "<i></i>"; }).join("")}</div>`
+      ? `<div class="pn-segs fl-segs">${Array.from({ length: 12 }, (_, i) => { const z = ((i + 1) / 12) * 100, c = z >= 95 ? "#eb445b" : z > 80 ? "#ef4444" : z > 50 ? "#f59e0b" : "#22c55e"; return i < segLit(l.p) ? `<i style="background:${c};box-shadow:0 0 5px ${c}80"></i>` : "<i></i>"; }).join("")}${markHTML(markAt(l.p, l.elapsed, l), 7)}</div>`
       : bar(l, 6, true);
     return `<div class="fl-row"><div class="fl-name"><b>${l.name}</b><span class="${hot ? "fl-hot" : ""}">${words}</span></div>${meter}${pct(l, 12.5)}</div>`;
   }).join("");
@@ -272,9 +285,9 @@ function fullHTML(id: AccountId, design: Design, row: CRow | null = null, large 
 
 /** The profile's two limits as a dashboard card draws them: the small panel design, one for every card; while a
  *  limit is full, the limits on the left and the box saying when it's back on the right. Under them, while credits are
- *  on, the Credits row. The card's Time gone (`tg`, Bar as built) and, on Glow bars, the pace tick and its words. A standby
+ *  on, the Credits row. The card's Time gone (`tg`, Mark as built) and, on Glow bars, the pace tick and its words. A standby
  *  account is never read, so the card shows none. */
-export function cardLimitsHTML(id: AccountId, design: Design, tg: TimeGone = "bar") {
+export function cardLimitsHTML(id: AccountId, design: Design, tg: TimeGone = "mark") {
   // (under them: old numbers' amber line, Claude's status line and the week's jump line sit in the card's own slots, AccountCard.astro)
   return `<div class="card-limits" data-card-limits="${id}" data-design="${design}" role="group" aria-label="${cardLimitsLabel(id)}">${limitsHTML(id, design, false, false, { credits: true, tg, pace: true })}</div>`;
 }
