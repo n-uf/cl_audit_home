@@ -5,7 +5,7 @@ h1: "How to set up a Claude Code status line, with working examples"
 mainKeyword: "claude code status line"
 kind: how-to
 published: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-19
 draft: false
 author: n-uf
 takeaways:
@@ -26,6 +26,9 @@ faq:
   - q: "Why is my Claude Code status line blank?"
     a: "Usually the script isn't executable, exits with a non-zero code or prints nothing, or you haven't accepted the workspace trust dialog for that folder. Run claude --debug to see the script's stderr. On a managed machine, allowManagedHooksOnly or disableAllHooks can switch a custom status line off."
 sources:
+  - title: "What is the Ultra plan? (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
+    checked: 2026-11-20
   - title: "Claude Code docs: Customize your status line"
     url: "https://code.claude.com/docs/en/statusline"
     checked: 2026-11-05
@@ -234,6 +237,44 @@ printf '%b5h %s%%\033[0m\n' "$COLOR" "$FIVE"
 ```
 
 The docs' sample prints `5h 23%` in green. At 75% it turns yellow, at 96.4% it prints `5h 96%` in red, and before the first response it shows a plain `5h --`. The thresholds are ours; pick your own.
+
+### Show the time left until the reset
+
+A percentage doesn't say when the limit clears, and a clock time makes you do the sum. `resets_at` is in epoch seconds, so this script prints the time left in the form cl_audit uses in the Dock, such as "1h 42m":
+
+```bash
+#!/bin/bash
+# The 5-hour and weekly figures, each with the time left until it resets.
+jq -r '
+  def left:
+    ((. - now) / 60 | ceil) as $m
+    | if $m <= 0 then "now"
+      elif $m >= 1440 then "\($m / 1440 | floor)d \($m % 1440 / 60 | floor)h"
+      elif $m >= 60 then "\($m / 60 | floor)h \($m % 60)m"
+      else "\($m)m" end;
+  def part($label): "\($label) \(.used_percentage | floor)% · \(.resets_at | left)";
+  [ .model.display_name,
+    (.rate_limits.five_hour // empty | part("5h")),
+    (.rate_limits.seven_day // empty | part("7d")) ]
+  | join(" | ")'
+```
+
+We ran it with a 5-hour window 6,120 seconds from reset and a weekly one three days and fourteen hours away, and it printed `Opus | 5h 23% · 1h 42m | 7d 41% · 3d 14h`. With only the weekly window left, at 96% and 25 minutes out, it prints `Opus | 7d 96% · 25m`, and with no `rate_limits` just the model. A countdown needs a refresh: Claude Code re-runs the script on a new assistant message, after `/compact`, on a permission or vim mode change, and when a window reaches its `resets_at` time, so while the session is idle the minutes stand still. Set `refreshInterval` to `60` and the line re-runs every minute.
+
+### Why the limits are missing
+
+Most "my status line shows nothing" reports come down to one of these, per Anthropic's docs:
+
+| What you see | Why |
+|---|---|
+| No limits in a new session | `rate_limits` arrives only after the first API response in the session |
+| Nothing at all, with an API key | It's there only for claude.ai Pro, Max and Ultra subscribers, or behind a Claude apps gateway that sets a spend limit |
+| Only the weekly figure | Each window can be absent on its own; a verified Ultra account has no 5-hour limit, according to Anthropic's help page |
+| A window disappears at its reset time | Claude Code drops a window once its `resets_at` time has passed |
+| A Team or Enterprise seat shows nothing | The docs list Pro, Max and Ultra subscribers and gateway spend limits, and no other plan |
+| The whole line is blank | The workspace trust dialog isn't accepted, the script isn't executable, or it exits with an error |
+
+Behind a Claude apps gateway, `rate_limits` can also hold a `spend_limit` with `used_percentage`, `resets_at` and, in newer versions, `used_usd`, `limit_usd` and `period`. That's a different meter from the plan windows, and it's for gateway users, not for a normal subscription.
 
 ## More status line customization
 
