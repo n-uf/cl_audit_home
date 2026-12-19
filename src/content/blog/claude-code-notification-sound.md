@@ -47,7 +47,7 @@ sources:
 related:
   - /blog/claude-code-status-line/
   - /use-cases/claude-usage-limit-alerts/
-  - /blog/claude-code-usage-limits/
+  - /blog/claude-usage-limits/
 ---
 
 To get a Claude Code notification sound on a Mac, add a `Notification` hook to `~/.claude/settings.json` that runs `afplay` on one of the system sounds in `/System/Library/Sounds`. Claude Code runs the hook when it needs you, and `afplay` plays the file. If you'd rather not write a hook, set `preferredNotifChannel` to `terminal_bell` and Claude Code rings the terminal's bell; in Apple Terminal that stays silent until you turn on **Audible bell** in the profile.
@@ -183,7 +183,7 @@ For anything stubborn, start Claude Code with `claude --debug`: Anthropic's hook
 
 ## A sound for usage limits is another job
 
-Everything above fires when Claude Code finishes or asks for permission. None of it knows about [Claude Code usage limits](/blog/claude-code-usage-limits/): a full 5-hour window (what the [Claude usage limits](/blog/claude-usage-limits/) are, and [when each one resets](/blog/claude-limit-reset-time/)) doesn't fire a Notification hook, and `idle_prompt` stays silent while Claude waits for a limit to reset.
+Everything above fires when Claude Code finishes or asks for permission. None of it knows about usage limits: a full 5-hour window (what the [Claude usage limits](/blog/claude-usage-limits/) are, and [when each one resets](/blog/claude-limit-reset-time/)) doesn't fire a Notification hook, and `idle_prompt` stays silent while Claude waits for a limit to reset.
 
 cl_audit, our free [Claude usage tracker](/) for macOS, covers that side. Its background agent sends a macOS notification when a profile's limit reaches the level you set, when it's full, with the time it's back, and again when it resets ("Claude Work is back"). The settings are described on the page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/). Those alerts are about limits. For the other half, since 26.12.0 cl_audit has **Waiting on you**, which is off until you turn it on in Settings ▸ the profile. It notifies you when one of that profile's Claude Code sessions needs your OK or an answer (**Needs you**, the default) and, with **Finished too**, when a turn finishes, pauses or stops. The sound of those notifications can be turned off. To choose your own sound for each event, use the `afplay` hooks above. Turning it on asks first, because cl_audit adds a small helper to that profile's Claude Code settings; it needs Claude Code 2.1.326 or later.
 

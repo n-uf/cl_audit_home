@@ -63,10 +63,10 @@ sources:
     url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
     checked: 2026-11-30
 related:
-  - /blog/claude-console-vs-claude-ai/
+  - /blog/claude-team-and-personal-account/
   - /blog/check-claude-usage-mac/
   - /blog/ccusage-alternative/
-  - /blog/claude-spend-limit/
+  - /blog/claude-usage-credits/
 ---
 
 There is a Claude usage API, but only for organizations. Anthropic's Usage and Cost Analytics API returns token counts, request counts and cost in USD by model, workspace, API key and more, and it takes an Admin API key. A Claude Code Analytics API reports daily Claude Code metrics per user. For a single Pro or Max plan's session and weekly limits, the Anthropic pages we read describe no public API; those numbers are in Settings ▸ Usage and in `/usage` in Claude Code.
@@ -150,7 +150,7 @@ Three different things show up under this name, and each has its own fix.
 
 **A rate limit on the Messages API.** Anthropic's rate-limits page says limits are set by usage tier at the organization level, measured in requests, input tokens and output tokens per minute for each model class, and enforced with a token bucket. Exceed one and you get a 429 describing which limit. When there's a `retry-after` header, wait that many seconds. A sharp jump in usage can also cause 429s, because of ramp limits. The `anthropic-ratelimit-*` response headers show the limit, what remains and when it resets. The Console's Usage page charts rate-limit headroom, and the Rate Limits API reads the same limits from code.
 
-**The monthly spend cap.** Each of the Start, Build and Scale tiers has one. Reaching it returns a 429 with the error code `enforced_spend_limit_reached` and no `retry-after`, so retrying fails until access resumes at 00:00 UTC on the first of the month. [Which spend limit you hit](/blog/claude-spend-limit/) covers it in full, and [Claude usage credits](/blog/claude-usage-credits/) explains the plan-side spend that a limit caps.
+**The monthly spend cap.** Each of the Start, Build and Scale tiers has one. Reaching it returns a 429 with the error code `enforced_spend_limit_reached` and no `retry-after`, so retrying fails until access resumes at 00:00 UTC on the first of the month. [Claude usage credits](/blog/claude-usage-credits/) covers which spend limit you hit in full, and explains the plan-side spend that a limit caps.
 
 **"Rate limited until" in `/usage`.** This one isn't your work being limited. Anthropic's costs page says that a message such as `rate limited until 3:14am` in `/usage` means Claude Code can't fetch your plan limits again until then, not that your work with Claude is limited. Until then `/usage` can show the last usage bars it loaded within the past 60 minutes. Press `r` after the time shown.
 
@@ -158,4 +158,4 @@ The reporting APIs have limits of their own. Anthropic's Analytics APIs page say
 
 ## Which one do you need?
 
-If you run an API organization and want spend by key or workspace, use the Usage and Cost Analytics API, or the Console's Cost page. If you want what your developers did with Claude Code, use the Claude Code Analytics API. Which of these a Console account fits is a question about the account, and [Claude Console vs Claude AI](/blog/claude-console-vs-claude-ai/) sets that out. And if it's your own plan's limits you want, on a Mac, the answer is the status line or an app. [Download cl_audit](/install/) if you'd rather have them in the Dock; it needs Apple silicon, macOS 13 or later, and Claude Code signed in for each profile.
+If you run an API organization and want spend by key or workspace, use the Usage and Cost Analytics API, or the Console's Cost page. If you want what your developers did with Claude Code, use the Claude Code Analytics API. Which of these a Console account fits is a question about the account, and [Claude Console vs Claude AI](/blog/claude-team-and-personal-account/#claude-console-vs-claudeai) sets that out. And if it's your own plan's limits you want, on a Mac, the answer is the status line or an app. [Download cl_audit](/install/) if you'd rather have them in the Dock; it needs Apple silicon, macOS 13 or later, and Claude Code signed in for each profile.
