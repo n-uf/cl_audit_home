@@ -20,7 +20,7 @@ faq:
   - q: "How do I resume a Claude Code session after switching account?"
     a: "Open Terminal, cd into the project folder and run claude --resume to pick from the list. Press Ctrl+A in the picker to see sessions from every project on the Mac, or run claude --resume with a session ID from any directory. If the sessions lived in a Claude Code folder other than ~/.claude, set CLAUDE_CONFIG_DIR to that folder first."
   - q: "Can I move Claude Code sessions to another account's sidebar?"
-    a: "Anthropic's docs don't describe a way for sessions started in the Code tab, and a feature request was open on 7 November 2026. Back up, then run the community tool claude-transplant (dry run first, undo available), which moves the records. cl_audit does it as part of a switch, but that is experimental and can lose data, so we don't suggest it yet."
+    a: "Anthropic's docs don't describe a way for sessions started in the Code tab, and a feature request was open on 7 November 2026. Back up, then run the community tool claude-transplant (dry run first, undo available). cl_audit does it as part of a switch, but that is experimental and can lose data, so we don't suggest it yet."
   - q: "Does claude --resume work if I'm signed in to a different account?"
     a: "One user report says it does: a Desktop-created session resumed under either account, on Windows with Claude Code 2.1.201. Anthropic's docs tie a session to its project directory and don't mention the account. The resumed conversation runs on whichever account Claude Code in that folder is signed in to, which /status shows."
   - q: "What happens to a session Claude Code is running when I switch?"
