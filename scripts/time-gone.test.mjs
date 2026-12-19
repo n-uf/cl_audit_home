@@ -1,5 +1,5 @@
 // Tests for the time-gone Mark on every limit bar (src/data/timeGone.mjs, as cl_audit's TimeGoneMarkRule / TimeGoneMark / PaceTick),
-// and for what the demos pin: Mark is the default of every Time gone setting, the pace tick is the short one. Run: npm test.
+// and for what the demos pin: Mark is the default of every Time gone setting, the pace tick stays inside its bar. Run: npm test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,20 +25,27 @@ test("none for old numbers, a full limit, no number, a window under 1% gone or o
   assert.equal(markAt(38, 100), null);
 });
 
-test("the mark stands out 4 px over a bar of 5.3 px or more, 1.5 times a thinner bar's height", () => {
-  assert.equal(markOverhang(9), 4);
-  assert.equal(markOverhang(7), 4);
-  assert.equal(markOverhang(5), 3.75);
-  assert.equal(markOverhang(4), 3);
-  // (the app: the tick is the bar's height and 8 pt, so 17 over 9, 15 over 7, 10 over 4, 12.5 over 5)
-  for (const [bar, tick] of [[9, 17], [7, 15], [4, 10], [5, 12.5]]) assert.equal(bar + 2 * markOverhang(bar), tick);
+test("the mark stands out 2 px over a bar of 4 px or more, 1.5 px over a thinner one", () => {
+  assert.equal(markOverhang(9), 2);
+  assert.equal(markOverhang(7), 2);
+  assert.equal(markOverhang(5), 2);
+  assert.equal(markOverhang(4), 2);
+  assert.equal(markOverhang(3.9), 1.5);
+  assert.equal(markOverhang(3), 1.5);
+  // (the app, c32a15d5: the tick is the bar's height and 4 pt, or 3 pt for a bar under 4 pt: 13 over 9, 9 over 5, 6 over 3)
+  for (const [bar, tick] of [[9, 13], [7, 11], [5, 9], [4, 8], [3, 6]]) assert.equal(bar + 2 * markOverhang(bar), tick);
 });
 
-test("the pace tick is only just taller than its bar, so it is the short one beside the mark", () => {
-  assert.equal(PACE_TICK_OVERHANG, 1);
+test("the pace tick is the bar's own height and 2 wide, so it stays inside the bar beside the mark", () => {
+  assert.equal(PACE_TICK_OVERHANG, 0);
   assert.ok(PACE_TICK_OVERHANG < markOverhang(7));
   const css = read("src/styles/app.css");
-  assert.match(css, /\.pn-ptick \{[^}]*top: -1px; bottom: -1px;/);
+  assert.match(css, /\.pn-ptick \{[^}]*top: 0; bottom: 0; width: 2px;/);
+});
+
+test("the mark is a 1.5 px capsule, white at .9, with a .75 px shadow", () => {
+  const css = read("src/styles/app.css");
+  assert.match(css, /\.pn-mark \{[^}]*width: 1\.5px; margin-left: -\.75px; border-radius: 999px; background: rgba\(255,255,255,\.9\); box-shadow: 0 0 \.75px rgba\(0,0,0,\.35\);/);
 });
 
 test("Mark is the default of the dashboard cards' and the widget's Time gone", () => {

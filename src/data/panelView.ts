@@ -43,13 +43,13 @@ export const goneWords = (e: number) => `${e}% of the window gone`;   // words: 
 /** The share of the window gone when a limit's bar carries the time-gone mark (TimeGoneMarkRule), else null: none for old numbers,
  *  no number, a limit that is full, the window's first percent or a window that is over. One rule for every bar. */
 export { markAt };
-/** The time-gone mark across a bar `barH` px high (TimeGoneMark): white, 2.5 wide, kept inside the bar's ends, taller than the bar by
- *  8 px (a thinner bar's by 1.5 times its height), so it is the tall tick beside the short pace tick. Unless the words under the
+/** The time-gone mark across a bar `barH` px high (TimeGoneMark): a capsule 1.5 wide, white at .9, kept inside the bar's ends, standing 2 px
+ *  past the bar's top and bottom (1.5 px for a bar under 4 px), while the pace tick stays inside the bar. Unless the words under the
  *  bar already say it (`label` false), it says "31% of the window gone" to a screen reader. */
 export function markHTML(e: number | null, barH: number, label = true) {
   if (e == null) return "";
   const ov = markOverhang(barH);
-  return `<b class="pn-mark" style="left:clamp(1.25px, ${e}%, calc(100% - 1.25px));top:-${ov}px;bottom:-${ov}px"${label ? ` role="img" aria-label="${goneWords(e)}"` : ""}></b>`;
+  return `<b class="pn-mark" style="left:clamp(.75px, ${e}%, calc(100% - .75px));top:-${ov}px;bottom:-${ov}px"${label ? ` role="img" aria-label="${goneWords(e)}"` : ""}></b>`;
 }
 /** The chip's verdict (PaceVerdict.of): none for a full limit or the window's first percent; ±10 points is on pace. */
 export function verdict(p: number, elapsed: number): [string, string] | null {
