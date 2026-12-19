@@ -28,32 +28,32 @@ faq:
 sources:
   - title: "Claude pricing (claude.com)"
     url: "https://claude.com/pricing"
-    checked: 2026-12-11
+    checked: 2026-12-19
     supports: "Max $100 per month, 5x Pro usage every 5 hours and every week, Fable included up to half your weekly limit, $100 a month in API credits for the Claude Platform; Ultra $200 per month, everything in Max plus no 5-hour limit for verified accounts, 10x Pro usage every week and $200 a month in API credits, up from $100 on Max; taglines For all-day work (Max) and For your longest tasks (Ultra); prices exclude tax and may change."
   - title: "What is the Max plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
-    checked: 2026-12-11
-    supports: "Max is $100 per month, monthly only, for individuals; five times the Pro plan's usage every five hours and every week; five-hour limit, weekly limit across all models and a separate weekly limit for Fable; fixed weekly reset time; Max to Ultra is prorated, and claimed monthly API credits are prorated right away."
+    checked: 2026-12-19
+    supports: "Max is $100 per month, monthly only, for individuals; five times the Pro plan's usage every five hours and every week; five-hour limit, weekly limit across all models and a separate weekly limit for Fable; fixed weekly reset time; Max to Ultra is prorated, and claimed monthly API credits are prorated right away; benefits list includes priority access, Claude Code, longer tasks, monthly API credits and a Claude profile (beta)."
   - title: "What is the Ultra plan? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
-    checked: 2026-12-11
+    checked: 2026-12-19
     supports: "Ultra is $200 per month, monthly only, for individuals; 10 times the Pro plan's usage every week; no five-hour limit for verified accounts, a temporary limit until then, automatic verification, no Current session bar in Settings > Usage means verified; weekly limit across all models and a separate weekly limit for Fable; Max 20x was renamed Ultra at no price change."
     quote: "No five-hour limit for verified accounts"
   - title: "Claude Fable models on your plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
-    checked: 2026-12-11
+    checked: 2026-12-19
     supports: "On Max and Ultra, Fable models draw from the regular weekly limits and use them faster than other models; up to 50% of the weekly limit can go on Fable at no extra cost; at the Fable limit you can use usage credits or switch model."
   - title: "Use Claude Code with your Pro, Max, or Ultra plan (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
-    checked: 2026-12-11
+    checked: 2026-12-19
     supports: "Monthly API credits included with Max and Ultra can't be used in Claude Code or the Claude apps; limits are shared across Claude and Claude Code; the wrap-up allowance applies on Max each time a 5-hour limit is reached, not on verified Ultra, which has no five-hour limit; with a temporary limit on Ultra, the wrap-up allowance works as on Max until the limit is removed; Max users who consistently hit limits are told to consider Ultra."
   - title: "How do usage and length limits work? (Claude Help Center)"
     url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
-    checked: 2026-12-11
+    checked: 2026-12-19
     supports: "Settings > Usage shows the current session with time remaining and the next weekly reset; the weekly reset is at a fixed time assigned to the account; the page gives no numeric allowances."
-  - title: "cl_audit README at v26.12.0 (n-uf): The dashboard, Fable's weekly limit"
-    url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/README.md"
-    checked: 2026-12-11
+  - title: "cl_audit 26.12.1 README (n-uf): The dashboard, Fable's weekly limit"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/README.md"
+    checked: 2026-12-19
     supports: "A plan without a 5-hour limit (Ultra) shows the week alone on cl_audit's cards; Max and Ultra profiles show Fable's weekly limit as a third row."
 related:
   - /blog/claude-max-vs-pro/
@@ -62,7 +62,7 @@ related:
   - /blog/claude-fable-usage-limit/
 ---
 
-Claude Max vs Ultra comes down to usage and one limit. Anthropic's pricing page lists Max at $100 a month, with five times the Pro plan's usage every five hours and every week. Ultra is $200 a month, with ten times Pro's usage every week and no five-hour limit once your account is verified. Everything about the plans below comes from Anthropic's own pages, read on 11 December 2026; where we do the arithmetic, we say so. Prices exclude tax and can change.
+Claude Max vs Ultra comes down to usage and one limit. Anthropic's pricing page lists Max at $100 a month, with five times the Pro plan's usage every five hours and every week. Ultra is $200 a month, with ten times Pro's usage every week and no five-hour limit once your account is verified. Everything about the plans below comes from Anthropic's own pages, read on 19 December 2026; where we do the arithmetic, we say so. Prices exclude tax and can change.
 
 ## Claude Max vs Ultra at a glance
 
@@ -82,7 +82,7 @@ The prices are for web subscriptions; Anthropic says mobile pricing may differ b
 
 ## What Ultra adds to Max
 
-Anthropic's pricing page puts Ultra as "everything in Max, plus" three things: no 5-hour limit for verified accounts, ten times Pro's usage every week, and $200 a month in API credits, up from $100 on Max. Nothing else is listed as different there. The help pages name the same benefits for both plans: priority access to new models, features and products, Claude Code under one subscription, and longer background tasks. The Ultra page also lists a Claude profile (beta).
+Anthropic's pricing page puts Ultra as "everything in Max, plus" three things: no 5-hour limit for verified accounts, ten times Pro's usage every week, and $200 a month in API credits, up from $100 on Max. Nothing else is listed as different there. The help pages name the same benefits for both plans: priority access to new models, features and products, Claude Code under one subscription, longer background tasks, and a Claude profile (beta).
 
 ## Claude Ultra vs Max usage: five times or ten times Pro
 
