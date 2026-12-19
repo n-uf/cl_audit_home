@@ -192,7 +192,7 @@ What you can do:
 - If you don't, ask an admin. In Claude Code, `/usage-credits` sends that request to your admins for you.
 - If the message also names a plan reset time, Anthropic's costs page says you can wait until then instead.
 
-Anthropic's Team credits page says that once a spend limit is reached, use stays paused until the next billing period, or until the limit is adjusted. The other wordings, such as an individual limit or a team's shared budget, are in [which Claude spend limit you hit](/blog/claude-spend-limit/#which-claude-spend-limit-did-you-hit).
+Anthropic's Team credits page says that once a spend limit is reached, use stays paused until the next billing period, or until the limit is adjusted. The other wordings, such as an individual limit or a team's shared budget, are in [which Claude spend limit you hit](/blog/claude-usage-credits/#which-claude-spend-limit-did-you-hit).
 
 ## Org spend limit reached
 
