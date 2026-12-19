@@ -246,7 +246,7 @@ Claude Code adds a second layer. Anthropic's page on Claude Code with a Team pla
 
 If you only need the second account in a browser, a second browser profile with claude.ai costs nothing and is the lightest option. The [comparison of other ways to run a second account](/use-cases/multiple-claude-accounts/#other-ways-to-run-a-second-account) lists others, including paid ones.
 
-Two plans of the same kind raise a different question: can you hold two Claude Max accounts, and do their limits add up? Anthropic's Max page gives each Max plan five times Pro's usage every five hours and every week, and says nothing about holding more than one or about combining limits. cl_audit's Capacity card adds up what's left across both plans, and changes no limit. Our section on Claude Max multiple accounts, in the same guide, goes through what Anthropic's pages say and how to watch both plans on one Mac.
+Two plans of the same kind raise a different question: can you hold two Claude Max accounts, and do their limits add up? Anthropic's Max page gives each Max plan five times Pro's usage every five hours and every week, and says nothing about holding more than one or about combining limits. cl_audit's Capacity card adds up what's left across both plans, and changes no limit. The same multiple-accounts page has a section on Claude Max multiple accounts that goes through what Anthropic's pages say and how to watch both plans on one Mac.
 
 **With cl_audit:**
 
