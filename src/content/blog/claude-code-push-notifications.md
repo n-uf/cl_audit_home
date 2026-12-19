@@ -45,7 +45,7 @@ sources:
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
     checked: 2026-12-01
 related:
-  - /blog/claude-code-usage-limits/
+  - /blog/claude-usage-limits/
   - /use-cases/claude-usage-limit-alerts/
   - /blog/claude-code-status-line/
 ---
@@ -131,7 +131,7 @@ The hooks reference says you receive those hook events even with desktop notific
 
 ## Push for usage limits
 
-None of the pushes above is about [Claude Code usage limits](/blog/claude-code-usage-limits/). Anthropic's page describes pushes for finished tasks, decisions and permission prompts, and says nothing about a limit filling up or coming back.
+None of the pushes above is about [Claude usage limits](/blog/claude-usage-limits/). Anthropic's page describes pushes for finished tasks, decisions and permission prompts, and says nothing about a limit filling up or coming back.
 
 For limits, cl_audit, our free [Claude usage tracker](/) for macOS, sends notifications from the Mac. Its background agent alerts when a profile's 5-hour or weekly limit reaches the level you set, when it's full and when it will be back, and again when it resets. These go to the Mac, not to the phone, and they only run while the Mac is on. The setup is on the page about [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/). cl_audit needs Claude Code signed in for each profile.
 

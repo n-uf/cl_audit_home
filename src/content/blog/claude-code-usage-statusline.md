@@ -187,7 +187,7 @@ Behind a Claude apps gateway, `rate_limits` can also hold a `spend_limit` with `
 
 ## What a Claude Code usage statusline can't do
 
-**One session, one account.** The script gets that session's JSON, so a terminal signed in to your work seat shows that seat's numbers. A second account in another Claude Code folder is another setup. {{live:/blog/claude-code-token-usage/}}If what you want is the count of tokens rather than the share of a limit, [Claude Code token usage](/blog/claude-code-token-usage/) goes through where to read it.{{/live}}
+**One session, one account.** The script gets that session's JSON, so a terminal signed in to your work seat shows that seat's numbers. A second account in another Claude Code folder is another setup. {{live:/use-cases/claude-code-usage-history/}}If what you want is the count of tokens rather than the share of a limit, [Claude Code usage history](/use-cases/claude-code-usage-history/) goes through where to read it.{{/live}}
 
 **The terminal only.** Claude Code in a terminal runs the script. cl_audit's README notes that the Claude app's Code tab doesn't run status lines, so a session you run there shows no line.
 

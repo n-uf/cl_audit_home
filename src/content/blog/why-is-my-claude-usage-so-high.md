@@ -95,8 +95,7 @@ A session that has been open for hours can use far more than your activity sugge
 - **Agent teammates.** Each active teammate keeps consuming tokens until it exits.
 - **Compaction.** `/compact` reads the conversation it summarises, so compacting a large context is itself a large request. `/clear`, per the page, costs nothing.
 
-The page adds three smaller sources: cross-session messages delivered to an idle session, goal check-ins while background work keeps a goal waiting, and, under "Background token usage", session recap, idle compaction and prompt suggestions, which can all run while you're idle. {{live:/blog/claude-code-token-usage/}}[Claude Code token usage](/blog/claude-code-token-usage/) shows how to count what a prompt costs before you send it.{{/live}}
-
+The page adds three smaller sources: cross-session messages delivered to an idle session, goal check-ins while background work keeps a goal waiting, and, under "Background token usage", session recap, idle compaction and prompt suggestions, which can all run while you're idle.
 ## Why is my Claude usage going so fast on Fable?
 
 If you're on Max or Ultra, look at the model. Anthropic's Fable page says Fable models draw from your plan's regular weekly limits "and use them faster than other Claude models", with up to 50% of the weekly limit available for them at no extra cost. On Pro they aren't part of the plan's limits at all and run on usage credits. A week spent mostly on Fable can look very different from the same week on another model. Switching model with `/model` is the lever, where the work allows it.

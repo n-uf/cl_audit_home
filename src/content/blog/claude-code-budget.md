@@ -60,7 +60,6 @@ sources:
     url: "https://github.com/n-uf/cl_audit/blob/v26.12.0/CHANGELOG.md"
     checked: 2026-12-01
 related:
-  - /blog/claude-spend-limit/
   - /blog/claude-usage-credits/
   - /blog/claude-code-cost-tracker/
   - /use-cases/claude-usage-limit-alerts/
@@ -106,7 +105,7 @@ An interactive session has no such flag. Anthropic marks `--max-budget-usd` as p
 
 ## Set a monthly budget on Pro, Max and Ultra
 
-On a subscription, the plan itself isn't a dollar budget. The 5-hour and weekly limits are shares of an allowance, and Anthropic's costs page notes that for Pro, Max and Ultra subscribers the session cost shown in `/usage` isn't relevant for billing. [What the two limits are](/blog/claude-usage-limits/) is a separate question from what you spend, and [Claude Code usage limits](/blog/claude-code-usage-limits/) covers what happens at them.
+On a subscription, the plan itself isn't a dollar budget. The 5-hour and weekly limits are shares of an allowance, and Anthropic's costs page notes that for Pro, Max and Ultra subscribers the session cost shown in `/usage` isn't relevant for billing. [What the two limits are](/blog/claude-usage-limits/) is a separate question from what you spend, and that article also covers what happens at them.
 
 Dollars come in when you turn on usage credits: once an included limit is full, requests switch to pay-as-you-go pricing at standard API rates and continue until you reach a monthly spend limit, or your balance runs out with auto-reload off. That limit is your budget. Anthropic's help page gives the steps:
 
@@ -118,7 +117,7 @@ Anthropic's tip is to start with a conservative cap and adjust it once you've se
 
 In `/usage`, a usage-credits row appears once credits are on. It shows this month's spend against your limit, or `Unlimited` and no spend figure when you've set none. When you reach the limit with credits left, Claude Code offers to raise or remove it without leaving the CLI.
 
-A spend limit can be passed slightly. Anthropic's Team help page explains why: the limit is checked before a request and the tokens are counted after it, so one request can go over and the next ones are blocked. [The Claude spend limit](/blog/claude-spend-limit/) explains each message and who can change it, and [how usage credits work](/blog/claude-usage-credits/) covers when they start.
+A spend limit can be passed slightly. Anthropic's Team help page explains why: the limit is checked before a request and the tokens are counted after it, so one request can go over and the next ones are blocked. [How usage credits work](/blog/claude-usage-credits/) explains each message and who can change the limit, and covers when credits start.
 
 ## Set a budget for a team
 
@@ -155,7 +154,7 @@ Anthropic's error reference lists the spend-limit variants with their causes, an
 
 ## See what you're spending
 
-A budget is only as useful as the number next to it. In Claude Code, `/usage` shows plan limits, the session estimate and, with credits on, your month's spend. {{live:/blog/claude-code-cost-per-month/}}What each route costs per month is in [Claude Code cost per month](/blog/claude-code-cost-per-month/).{{/live}} For a running estimate by day and project from your own session files, [the Claude Code cost tracker article](/blog/claude-code-cost-tracker/) compares the options.
+A budget is only as useful as the number next to it. In Claude Code, `/usage` shows plan limits, the session estimate and, with credits on, your month's spend. For a running estimate by day and project from your own session files, [the Claude Code cost tracker article](/blog/claude-code-cost-tracker/) compares the options.
 
 cl_audit, our free [Claude usage tracker](/) for macOS, covers two parts of this. While usage credits (Anthropic also calls them extra usage) are on for an account, Credits is a row like the limits, drawn in the card's own look on the profile's card and in the Dock icon's panel, and a third bar in the menu bar menu. It reads “of $164” with this month's spend, grey while the plan still pays, amber once a limit is used up, red from 80% of the cap. With alerts on ([how those work](/use-cases/claude-usage-limit-alerts/)) you get a notification when credits start and when they run out. And its usage history, read from Claude Code's session files on your Mac, shows tokens by project and model with a cost estimate at API list prices, such as "≈ $123 at list prices". The README says it isn't your bill: use on a Pro, Max, Ultra or Team plan is paid for by the plan. The history is on the page about [Claude Code usage history](/use-cases/claude-code-usage-history/).
 
