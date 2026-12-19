@@ -127,12 +127,12 @@ export function saveCardStyle(d: Design) {
 
 /** General settings ▸ Time gone (after 26.12.0): how much of a limit's window has gone, as a surface draws it: Mark (a white tick
  *  across the usage bar) or Bar (a thin bar above it). Chosen for the dashboard cards and for the widget, each only while its
- *  look draws it (Pace or Segmented); Bar as built. */
+ *  look draws it (Pace or Segmented); Mark as built, and only a Bar picked here is kept (nothing is stored until a choice is made). */
 export type TimeGoneSurface = "card" | "widget";
 const TG_KEY = "cl_audit.timeGone";
 export function loadTimeGone(s: TimeGoneSurface): TimeGone {
   try { const v = JSON.parse(localStorage.getItem(TG_KEY) || "null")?.[s]; if (v === "mark" || v === "bar") return v; } catch {}
-  return "bar";
+  return "mark";
 }
 export function saveTimeGone(s: TimeGoneSurface, v: TimeGone) {
   try { const o = JSON.parse(localStorage.getItem(TG_KEY) || "null") ?? {}; localStorage.setItem(TG_KEY, JSON.stringify({ ...o, [s]: v })); } catch {}

@@ -577,7 +577,7 @@ const jsonLd = [
       const w = loadWidget();
       $$<HTMLElement>("[data-widget-design]").forEach((b) => b.classList.toggle("on", b.dataset.widgetDesign === w.design));
       $$<HTMLElement>("[data-widget-plate]").forEach((b) => b.classList.toggle("on", b.dataset.widgetPlate === w.plate));
-      // Time gone for the widget: only while its look draws it (Pace or Segmented), Bar as built
+      // Time gone for the widget: only while its look draws it (Pace or Segmented), Mark as built
       const tg = loadTimeGone("widget");
       $("[data-widget-tg-row]")!.hidden = !(w.design === "pace" || w.design === "segments");
       $$<HTMLElement>("[data-widget-tg]").forEach((b) => b.classList.toggle("on", b.dataset.widgetTg === tg));
@@ -651,7 +651,7 @@ const jsonLd = [
         // General ▸ Dashboard cards: the picked style and its preview (a look, so no note)
         const cs = loadCardStyle();
         $$<HTMLElement>("[data-card-style]").forEach((b) => b.classList.toggle("on", b.dataset.cardStyle === cs));
-        // Time gone: a row only while the card style draws it (Pace or Segmented), Bar as built
+        // Time gone: a row only while the card style draws it (Pace or Segmented), Mark as built
         const ctg = loadTimeGone("card");
         $("[data-card-tg-row]")!.hidden = !(cs === "pace" || cs === "segments");
         $$<HTMLElement>("[data-card-tg]").forEach((b) => b.classList.toggle("on", b.dataset.cardTg === ctg));
