@@ -4,8 +4,8 @@ description: "Set up Claude Code push notifications on your phone: Remote Contro
 h1: "How to get Claude Code push notifications on your phone"
 mainKeyword: "claude code push notifications"
 kind: how-to
-published: 2026-12-26
-updated: 2026-12-26
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:

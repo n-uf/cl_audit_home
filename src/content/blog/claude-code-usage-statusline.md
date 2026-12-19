@@ -4,8 +4,8 @@ description: "A Claude Code usage statusline for 5-hour and weekly limits: the r
 h1: "A Claude Code usage statusline: your 5-hour and weekly limits under the prompt"
 mainKeyword: "claude code usage statusline"
 kind: how-to
-published: 2026-12-28
-updated: 2026-12-28
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:

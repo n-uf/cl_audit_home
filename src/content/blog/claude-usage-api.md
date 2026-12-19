@@ -4,8 +4,8 @@ description: "Is there a Claude usage API? Anthropic's Usage and Cost Analytics 
 h1: "Claude usage API: what Anthropic offers and what it covers"
 mainKeyword: "claude usage api"
 kind: what-is
-published: 2026-12-19
-updated: 2026-12-19
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:

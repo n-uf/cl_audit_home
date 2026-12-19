@@ -4,8 +4,8 @@ description: "Set a Claude Code budget: --max-budget-usd for a single run, the m
 h1: "How to set a Claude Code budget: per run, per month and for a team"
 mainKeyword: "claude code budget"
 kind: how-to
-published: 2027-01-02
-updated: 2027-01-02
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:
