@@ -5,7 +5,7 @@ h1: "How to move Claude Code to a new computer: setup, plugins and MCP servers"
 mainKeyword: "move claude code to new computer"
 kind: how-to
 published: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-19
 author: n-uf
 draft: false
 takeaways:
@@ -23,8 +23,8 @@ faq:
     a: "Plugins mostly do: settings.json lists them, and Claude Code clones the marketplaces and downloads the plugins on the new machine. MCP servers in a project's .mcp.json come with the repository. Servers you added for yourself are stored in ~/.claude.json, so you add them again, and the programs they run need to be installed on the new Mac."
   - q: "Is there a built-in way to keep two computers in step?"
     a: "Not for the whole setup, in Anthropic's pages we read; only skills and plugins tied to your claude.ai account follow you. A user asked for one on Claude Code's issue tracker (#36693, closed as not planned on 30 April 2026), a user report, not Anthropic's statement. The usual workaround: a private git repository of files you wrote."
-  - q: "Does Move to another Mac in cl_audit carry my sign-in?"
-    a: "No. cl_audit's README says sign-ins never travel and an import never reads the Keychain. You sign in to each account again with Sign in with another account…, and scheduled tasks arrive paused. Your code doesn't travel: clone it before or after the import, and since 26.11.12 you can pick a folder for any moved session whose folder is missing."
+  - q: "Can I export a Claude Code conversation to Markdown?"
+    a: "Not directly. Anthropic's Commands page says /export writes the current conversation as plain text, to the clipboard or a file, and doesn't mention Markdown, so a .md name shouldn't change the format. For a script, Anthropic's docs point to claude -p --output-format json, or the transcript_path a hook receives."
 sources:
   - title: "Claude Code docs: Explore the .claude directory"
     url: "https://code.claude.com/docs/en/claude-directory"
@@ -126,6 +126,18 @@ sources:
     checked: 2026-11-09
     supports: "The native installer command (curl -fsSL https://claude.ai/install.sh | bash) and the Homebrew cask (brew install --cask claude-code), which doesn't auto-update; claude doctor prints read-only installation and settings diagnostics."
     quote: "Homebrew installations do not auto-update."
+  - title: "Claude Code docs: Manage sessions (where transcripts are stored, resume by session ID)"
+    url: "https://code.claude.com/docs/en/sessions#resume-by-session-id-or-name"
+    checked: 2026-11-08
+  - title: "Claude Code docs: Commands (/export, /cd)"
+    url: "https://code.claude.com/docs/en/commands"
+    checked: 2026-11-30
+  - title: "claude-code-migrate README (emreonal11)"
+    url: "https://github.com/emreonal11/claude-code-migrate"
+    checked: 2026-11-08
+  - title: "codex-claude-transfer README (ahmojo)"
+    url: "https://github.com/ahmojo/codex-claude-transfer"
+    checked: 2026-11-08
   - title: "Claude Code docs: Commands (/status, /mcp, /memory, /skills, /hooks, /plugin)"
     url: "https://code.claude.com/docs/en/commands"
     checked: 2026-11-09
@@ -212,15 +224,15 @@ sources:
     supports: "26.11.24: a file already there is built not to be replaced, whether the import comes from this Mac or another; Undo this import is meant to take back what it added, though it may not bring everything back."
     quote: "A file already there is built not to be replaced either way."
 related:
-  - /blog/export-claude-code-sessions/
   - /blog/back-up-claude-code-sessions/
+  - /blog/claude-sessions-lost-switching-accounts/
   - /settings/
   - /faq/
 ---
 
 To move Claude Code to a new computer, install it there, sign in again, and then copy the files you wrote: `CLAUDE.md`, `settings.json` with the scripts it runs, and the `skills`, `agents`, `commands` and `output-styles` folders from `~/.claude`, plus `keybindings.json`. Plugins reinstall from their marketplaces, MCP servers you added for yourself are added again, and a project's own `.claude` folder, `CLAUDE.md` and `.mcp.json` arrive with the repository. Your sessions are a separate copy, and your sign-in never goes with any of it.
 
-Anthropic's docs describe each of these files, though none walks through a migration to a new computer, and we haven't run this copy ourselves. Each step below is what the docs say. The old Mac stays untouched as your fallback until the new one has done real work. {{live:/blog/claude-code-session-handoff/}}This page covers one Mac's setup. For a busy workspace, with many sessions and unpushed branches in flight, see [Claude Code session handoff](/blog/claude-code-session-handoff/).{{/live}}
+Anthropic's docs describe each of these files, though none walks through a migration to a new computer, and we haven't run this copy ourselves. Each step below is what the docs say. The old Mac stays untouched as your fallback until the new one has done real work. This page covers one Mac's setup. For a busy workspace, with many sessions and unpushed branches in flight, see [claude-machine-transfer](https://n-uf.com/claude-machine-transfer), our Claude Code plugin for it.
 
 ## What to copy when you move Claude Code to a new computer
 
@@ -236,7 +248,7 @@ Anthropic's docs describe each of these files, though none walks through a migra
 | MCP servers, yours | `~/.claude.json` | Add them again with `claude mcp add` |
 | Claude app MCP servers | `claude_desktop_config.json` | Copy that one file, or re-enter them |
 | Auto memory | `~/.claude/projects/<project>/memory/` | Machine-local; comes only if you copy that folder |
-| Sessions | `~/.claude/projects/` | A separate job; see the sessions part below |
+| Sessions | `~/.claude/projects/` | A separate copy; see [copy your sessions by hand](#copy-your-sessions-to-the-new-mac-by-hand) below |
 | Sign-in | The macOS Keychain | Never copied; sign in again |
 
 If you set `CLAUDE_CONFIG_DIR` for a second account, such as `~/.claude-work`, read that folder wherever this page says `~/.claude`; [Claude Code with multiple accounts](/blog/claude-code-multiple-accounts/) explains the variable.
@@ -251,7 +263,7 @@ Copy; don't cut. Nothing below deletes a file on the old Mac, and none of it nee
 
 Install it the way the docs describe: the native installer, `curl -fsSL https://claude.ai/install.sh | bash`, or Homebrew with `brew install --cask claude-code`. Homebrew installs don't update themselves.
 
-Run `claude` once and sign in when the browser opens. On a Mac, Claude Code keeps the login in the Keychain, with `~/.claude/.credentials.json` as a fallback if the Keychain refuses the write. Don't copy the Keychain entry or `.credentials.json` from the old Mac to skip this step; [switching the account in Claude Code](/blog/claude-code-switch-account/) covers signing in with a different account. Claude Code makes a fresh `~/.claude.json` there when you start a session, so the old one stays where it is.
+Run `claude` once and sign in when the browser opens. On a Mac, Claude Code keeps the login in the Keychain, with `~/.claude/.credentials.json` as a fallback if the Keychain refuses the write. Don't copy the Keychain entry or `.credentials.json` from the old Mac to skip this step; [switching the account in Claude Code](/blog/claude-code-multiple-accounts/#switch-account-in-claude-code-with-logout-and-login) covers signing in with a different account. Claude Code makes a fresh `~/.claude.json` there when you start a session, so the old one stays where it is.
 
 ## Step 2: copy what you wrote from `~/.claude`
 
@@ -314,7 +326,7 @@ Three things the add doesn't cover:
 - **Sign-ins to remote servers.** Their tokens are stored by Claude Code, not in the config. Run `/mcp` and authenticate each one again.
 - **claude.ai connectors.** Connectors you added in claude.ai are available in Claude Code when you're signed in with that account, so there's nothing to copy.
 
-{{live:/blog/claude-code-mcp-config-location/}}Where each of these files sits, scope by scope, is in [Claude Code MCP config file location](/blog/claude-code-mcp-config-location/).{{/live}}
+The user and local scopes share `~/.claude.json`, which sits in your home folder next to the `~/.claude` folder, not inside it. `claude mcp list` and `/mcp` show what Claude Code loaded without opening either file.
 
 ### The Claude app has its own MCP file
 
@@ -330,7 +342,7 @@ Clone your repositories on the new Mac, ideally to the same paths as before; ses
 
 What you didn't commit doesn't. The docs describe `CLAUDE.local.md` as your private preferences for a project, and `.claude/settings.local.json` as personal overrides that Claude Code keeps out of git, so neither is in the clone. The approvals you gave with "Yes, and don't ask again" live in that second file. Give them again as they come up, or read the file and copy it over yourself.
 
-The docs say auto memory, Claude's notes to itself under `~/.claude/projects/<project>/memory/`, is machine-local, so it reaches the new Mac only if you copy that project's folder with its sessions. [How to export Claude Code sessions](/blog/export-claude-code-sessions/) covers that copy, and [how to back up Claude Code sessions](/blog/back-up-claude-code-sessions/) covers what the clean-up deletes.
+The docs say auto memory, Claude's notes to itself under `~/.claude/projects/<project>/memory/`, is machine-local, so it reaches the new Mac only if you copy that project's folder with its sessions. [The sessions copy above](#copy-your-sessions-to-the-new-mac-by-hand) covers that copy, and [how to back up Claude Code sessions](/blog/back-up-claude-code-sessions/) covers what the clean-up deletes.
 
 The Claude app's Code tab keeps a session list of its own, so copied transcripts show up in Terminal, not in the tab; [Claude Code sessions lost after switching accounts](/blog/claude-sessions-lost-switching-accounts/) covers that list, which a copy by hand doesn't move.
 
@@ -344,6 +356,26 @@ From a project folder:
 4. If you copied sessions, `claude --resume` opens the picker, and a session from the old Mac should be in it.
 
 Keep the old Mac as it is for a few days of real work. If something is missing, the file is still there.
+
+## Copy your sessions to the new Mac by hand
+
+Anthropic's sessions and settings pages say transcripts are JSONL files at `~/.claude/projects/<project>/<session-id>.jsonl`, and `<project>` is the working directory path with non-alphanumeric characters replaced by `-`. This uses an external disk and Finder: copy and paste, nothing replaced, nothing deleted. Copy only the project folders you mean to move.
+
+1. **Compare the project's path.** Run `pwd` in the project on both Macs, and clone the project to exactly the same path on the new one. If the path starts with `/Users/<name>` and your user name differs, see below.
+2. **Raise `cleanupPeriodDays` on both Macs** (`"cleanupPeriodDays": 365` in `settings.json`), because the docs don't say how a copied file's age is judged, so an old session you copy in could go in the next sweep.
+3. **Quit Claude Code on both Macs,** and the Claude app, so nothing writes to a transcript while you copy.
+4. **Copy and paste.** In Finder, Go ▸ Go to Folder (⇧⌘G), `~/.claude/projects`, copy the folder named after your project to the disk, and paste it into `~/.claude/projects` on the new Mac. If a folder with that name already exists there, open both and paste the files into the existing folder, choosing **Skip** or **Stop** if Finder says an item exists; never **Replace**, and not **Keep Both**, which leaves two copies of one session.
+5. **Resume.** `cd` into the project and run `claude --resume`. The session runs on whichever account Claude Code is signed in to on that Mac; `/status` shows which.
+
+Afterwards, don't copy files back over the old Mac's copy, because a session grows where you carry it on, and don't make a spare copy of a session inside `projects`: the docs say a hand-copied duplicate makes a resume by ID report not-found. The copy on the disk is plaintext, so keep that disk to yourself. If the picker is empty, check that `ls ~/.claude/projects` shows a folder named exactly as the `pwd` path converts, that `CLAUDE_CONFIG_DIR` points at the folder you copied into, and that `Ctrl+A` in the picker lists every project on the Mac.
+
+**If the path or user name is different.** The docs say `claude --resume <session-id>` works from any directory, and also accepts the absolute path of a session's `.jsonl` file; after `Ctrl+A` in the picker, a session from a project whose directory no longer exists resumes in your current directory; and `/cd <path>` moves a session to a new working directory, keeping the conversation. They don't say how any of this behaves for a session copied from another Mac, or whether paths recorded inside the transcript still point at the old user's folder. We haven't tried it: resume one session, check which directory it's working in, and only then let it change files. Third-party tools script this (claude-code-migrate, codex-claude-transfer); we haven't tested either, and the first copies `~/.claude.json` across before you sign in again, which this page doesn't advise.
+
+## Export a Claude Code conversation to Markdown
+
+Inside a session, `/export` writes the current conversation as plain text, to your clipboard or a file: a copy to read or share, which `claude --resume` can't open. Give it a filename, as in `/export shop-checkout.txt`, and it skips the menu and writes straight to that file. It exports the conversation you're in, so for an older one open it with `claude --resume` first. Tool outputs are in the export, and the docs say a `.env` file that a tool read, or a credential that a command printed, ends up in the transcript.
+
+Claude Code has no Markdown export. Anthropic's Commands page says `/export` writes plain text, and neither it nor the sessions page mentions Markdown; nothing says a name ending in `.md` changes the format, so expect the same plain text under that name and look at one short export before you build anything on it. From Claude Code v2.1.327, `/export` refuses a filename that already exists, so pick a new name each time. For data a script can turn into Markdown, Anthropic's docs point to `claude -p --output-format json`, or the `transcript_path` a hook receives; the `.jsonl` files are an internal format that changes between versions, so a converter that parses them directly can break on any release.
 
 ## Keep two Macs in step
 

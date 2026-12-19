@@ -6,7 +6,7 @@ h1: "Claude Code sessions lost switching accounts? They're likely still on disk"
 mainKeyword: "claude code sessions lost switching accounts"
 kind: how-to
 published: 2026-11-26
-updated: 2026-12-15
+updated: 2026-12-19
 author: n-uf
 takeaways:
   - "Claude Code keeps each session's transcript as a file under ~/.claude/projects, tied to a project folder. User reports say switching accounts in the Claude app leaves those files where they are."
@@ -20,7 +20,7 @@ faq:
   - q: "How do I resume a Claude Code session after switching account?"
     a: "Open Terminal, cd into the project folder and run claude --resume to pick from the list. Press Ctrl+A in the picker to see sessions from every project on the Mac, or run claude --resume with a session ID from any directory. If the sessions lived in a Claude Code folder other than ~/.claude, set CLAUDE_CONFIG_DIR to that folder first."
   - q: "Can I move Claude Code sessions to another account's sidebar?"
-    a: "Anthropic's docs don't describe a way for sessions started in the Code tab, and a feature request was open on 7 November 2026. The community tool claude-transplant moves the records. cl_audit does it as part of a switch, which is experimental and can lose data: after a backup, Code-tab sessions and scheduled tasks move to the new account."
+    a: "Anthropic's docs don't describe a way for sessions started in the Code tab, and a feature request was open on 7 November 2026. Back up, then run the community tool claude-transplant (dry run first, undo available), which moves the records. cl_audit does it as part of a switch, but that is experimental and can lose data, so we don't suggest it yet."
   - q: "Does claude --resume work if I'm signed in to a different account?"
     a: "One user report says it does: a Desktop-created session resumed under either account, on Windows with Claude Code 2.1.201. Anthropic's docs tie a session to its project directory and don't mention the account. The resumed conversation runs on whichever account Claude Code in that folder is signed in to, which /status shows."
   - q: "What happens to a session Claude Code is running when I switch?"
@@ -101,6 +101,15 @@ sources:
     checked: 2026-11-07
     supports: "A user's report, not an Anthropic statement: switching organization on one account empties the Code tab's sidebar and drops a running session, and switching back restores the sidebar; it describes Code-tab records at ~/Library/Application Support/Claude/claude-code-sessions/<accountUuid>/<orgUuid>/local_<sessionId>.json and transcripts in a flat ~/.claude/projects."
     quote: "Session records are keyed by account and organization"
+  - title: "claude-transplant README at v4.2.2 (commands, what moves, undo, --cloud)"
+    url: "https://github.com/vitaliyhayda/claude-transplant/blob/v4.2.2/README.md"
+    checked: 2026-11-28
+  - title: "Consumer Terms of Service (Anthropic)"
+    url: "https://www.anthropic.com/legal/consumer-terms"
+    checked: 2026-11-28
+  - title: "Anthropic help: Move your personal Claude account to a Team or Enterprise organization"
+    url: "https://support.claude.com/en/articles/9267400-move-your-personal-claude-account-to-a-team-or-enterprise-organization"
+    checked: 2026-11-28
   - title: "claude-transplant README (vitaliyhayda/claude-transplant)"
     url: "https://github.com/vitaliyhayda/claude-transplant"
     checked: 2026-11-07
@@ -153,7 +162,7 @@ sources:
     quote: "they can lose data, so use them for testing only"
 related:
   - /use-cases/switch-claude-accounts/
-  - /blog/claude-code-switch-account/
+  - /blog/claude-code-multiple-accounts/
   - /use-cases/claude-code-usage-history/
   - /install/
 ---
@@ -199,11 +208,11 @@ Anthropic's docs tie a session to its project directory and don't mention the ac
 3. To skip the picker, run `claude --continue` for the most recent session in this directory, or `claude --resume <session-id>` from any directory. The ID is the transcript's file name without `.jsonl`. Sessions started with `claude -p`, the Agent SDK or a first `/loop` prompt never show in the picker, but the ID still opens them.
 4. If the sessions lived in a Claude Code folder other than `~/.claude`, start Claude Code with that folder: `CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude --resume`. The basics of that variable are in the [Claude Code multiple accounts](/blog/claude-code-multiple-accounts/) guide. A wrong folder would also explain a picker that looks empty.
 
-A resumed session continues the conversation with its saved history. It runs on whichever account Claude Code in that folder is signed in to, and `/status` shows which. If that's the wrong one, [switching the account in Claude Code](/blog/claude-code-switch-account/) is a separate step.
+A resumed session continues the conversation with its saved history. It runs on whichever account Claude Code in that folder is signed in to, and `/status` shows which. If that's the wrong one, [switching the account in Claude Code](/blog/claude-code-multiple-accounts/#switch-account-in-claude-code-with-logout-and-login) is a separate step.
 
 Anthropic's docs warn that resuming the same session in two terminals mixes their messages into one transcript. If the Claude app still has that session open, close it there first, or add `--fork-session` to work on a copy.
 
-This won't put the session back in the sidebar. The reporter in #74662 says a resumed session never shows in the other account's list. Anthropic documents ways into Desktop for sessions started in a terminal: `/desktop` inside a CLI session, `claude --desktop --resume <session-id>` from the shell (Claude Code v2.1.285 or later), and `/resume` in Desktop's prompt box, which lists sessions you started from the CLI. The docs don't say how any of them treats a session that began in the Code tab under another account. Comments on #74662 disagree: one user found the link behind `claude --desktop --resume` brought sessions across, and another, with two accounts, found it worked for sessions started in a terminal but not for ones started in Desktop. We haven't tried it. {{live:/blog/move-claude-code-session-to-another-account/}}To get Code-tab sessions into the new account's sidebar, see [how to move a Claude Code session to another account](/blog/move-claude-code-session-to-another-account/).{{/live}}
+This won't put the session back in the sidebar. The reporter in #74662 says a resumed session never shows in the other account's list. Anthropic documents ways into Desktop for sessions started in a terminal: `/desktop` inside a CLI session, `claude --desktop --resume <session-id>` from the shell (Claude Code v2.1.285 or later), and `/resume` in Desktop's prompt box, which lists sessions you started from the CLI. The docs don't say how any of them treats a session that began in the Code tab under another account. Comments on #74662 disagree: one user found the link behind `claude --desktop --resume` brought sessions across, and another, with two accounts, found it worked for sessions started in a terminal but not for ones started in Desktop. We haven't tried it. To get Code-tab sessions into the new account's sidebar, see [move the sessions with claude-transplant](#move-the-sessions-with-claude-transplant) below.
 
 ## Claude can't use thinking from another organization
 
@@ -234,6 +243,33 @@ cl_audit, our free Mac app (independent, not affiliated with Anthropic), keeps a
 ## Move Claude Code sessions to another account
 
 The sidebar is the part a hand-resume can't mend. The community tool claude-transplant moves the Code-tab records to another account. Its README says sessions keep their ids, transcripts stay on disk, `--dry-run` only plans and `undo` reverses the move. It needs macOS 13 or newer and Node 22 or newer, is MIT-licensed and unofficial, and notes that personal history moved into a Team or Enterprise organization becomes that organization's data. What Anthropic says about moving personal content into a Team organization is in the article on [a Team seat next to a personal account](/blog/claude-team-and-personal-account/).
+
+### Move the sessions with claude-transplant
+
+This is the route we suggest for now. The commands below are from the [claude-transplant README at v4.2.2](https://github.com/vitaliyhayda/claude-transplant/blob/v4.2.2/README.md), its latest release when we checked (28 November 2026); if you run a newer one, read its README first. You need macOS 13 or newer with the Claude app, and Node 22 or newer. Why a session stays with its account: the README says the Claude app keeps one record per session under `~/Library/Application Support/Claude/claude-code-sessions/<account>/<organization>` and lists only the folder of the account you're signed in to, while the transcripts in `~/.claude/projects` are shared by every account.
+
+Whose data it is matters first. If the sessions come from a work or Team account, check your organization's rules before moving them to a personal one: a transcript is plain text, and Anthropic's docs say anything that passes through a tool ends up in it, file contents and command output included. The README says personal history moved into a Team or Enterprise organization becomes that organization's data, and that the next message in a moved session sends the whole conversation to that organization. Anthropic's Consumer Terms bar sharing your login, and its Usage Policy bars creating multiple accounts to get around guardrails; neither mentions moving sessions, and this move isn't a way to get more usage.
+
+1. **Back up first.** Quit the Claude app and every other Claude window, then copy `~/.claude` and `~/Library/Application Support/Claude` to a folder outside both, and your `CLAUDE_CONFIG_DIR` folder too if you use one. The tool keeps originals in a quarantine folder and writes a receipt, but a copy also covers a move that goes wrong in a way undo can't reverse.
+2. **List your accounts:** `npx claude-transplant@4.2.2 accounts`.
+3. **Plan the move without writing anything:** `npx claude-transplant@4.2.2 --dry-run`.
+4. **Run it:** `npx claude-transplant@4.2.2`. Pick the account or accounts to take sessions from, then the one to land in. It prints the inventory, the move, a verify line and the path of a receipt. `--from <match> --to <match>` skips the picker, matching on email, organization name or uuid prefix.
+5. **Approve a restart if it asks.** A session that a running Claude worker owns is held; the tool prints a plan naming what it will close, and `--restart-approved <token>` quits and reopens the Claude app around the move.
+6. **Sign the Claude app in to the destination account** to see the moved history.
+
+Leave `--cloud` off. The README says the menu bar app's Move button always passes it, and that it reads the Claude app's claude.ai sign-in from the Keychain to archive Remote Control copies on claude.ai; Anthropic's Consumer Terms bar accessing its services through automated means except with an API key or where Anthropic explicitly permits it. Without the flag, the README says nothing is read from the Keychain or uploaded.
+
+| Moves | Stays, or isn't handled |
+|---|---|
+| The Code-tab session records, under the new account and organization | The transcripts: they stay in `~/.claude/projects`, and nothing is copied |
+| Scheduled task registries | Remote Control ownership: re-enable it per session in the new account |
+| | Artifact ownership, versions, comments and share links stay with the original account |
+| | Claude chats and Projects: they live on claude.ai per organization and aren't touched |
+| | The VS Code extension's own session index: untested and not handled |
+
+Moved sessions keep their ids, and the README says the move itself uses no tokens. A move is a move, not a copy: `npx claude-transplant@4.2.2 undo` restores the last move from its receipt, and is refused if a moved session changed or is still open, if a new fork needs its parent, or if a source can't be restored. Going back to the first account later means running it the other way. Open the Code tab in the new account and check a few sessions before you delete the quarantine folder in `~/Library/Application Support/claude-transplant`. Anthropic's help pages say they don't support migrating data between personal accounts, and describe a different move, from a personal claude.ai account into a Team or Enterprise organization, that can't be reversed and doesn't take Claude Code cloud sessions along. We used the tool to move our own sessions between two accounts and it worked well; that's our two accounts, not a test of yours. The README says file layouts and endpoints are undocumented and may change.
+
+### cl_audit can run the same move, but we don't suggest it yet
 
 cl_audit, our app, makes the same move part of a switch you start yourself. It's a free macOS app that shows each Claude profile's 5-hour and weekly limits. Its move is adapted from claude-transplant, and cl_audit's README credits it. In cl_audit a profile is one Claude Code folder, signed in to one account at a time; your other accounts wait on standby, signed out. Switching a profile signs Claude Code in again on that same folder, and before it does, the Claude window's Code sessions move to the new account. cl_audit is an independent tool, not affiliated with Anthropic.
 
