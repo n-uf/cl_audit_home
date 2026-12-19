@@ -5,7 +5,7 @@ h1: "How to save Claude usage: make the 5-hour and weekly limits last"
 mainKeyword: "how to save claude usage"
 kind: how-to
 published: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-19
 draft: false
 author: n-uf
 takeaways:
@@ -13,7 +13,7 @@ takeaways:
   - "In claude.ai and Claude Desktop: start a new chat for a new topic, use a lower-priced model and a lower effort level for routine work, and turn off web search and connectors you don't need."
   - "In Claude Code: run /clear between tasks, choose the model and effort once at the start of a session, keep CLAUDE.md under roughly 200 lines and disable MCP servers you aren't using."
   - "In Claude Code, /usage breaks down what counts against your plan limits and recommends changes, each with its share of your recent usage."
-  - "cl_audit shows each profile's 5-hour and weekly limits in the Dock and alerts at a level you set. It doesn't change any limit and isn't affiliated with Anthropic."
+  - "When usage runs high, work from the week down: which day, which project, which model, which surface. Long sessions, cache misses after a break, scheduled work and Fable are the usual causes."
 faq:
   - q: "How can I make my Claude usage last longer?"
     a: "Carry less context and send fewer messages. Start a new chat for a new topic, put related questions in one message, use a lower-priced model and a lower effort level for routine work, and turn off web search and connectors you don't need. In Claude Code, run /clear between tasks. Settings > Usage shows the effect."
@@ -23,8 +23,8 @@ faq:
     a: "For routine work, yes. Anthropic says higher-priced models use your limits faster on Pro, Max, Ultra and Team plans, and that in Claude Code Opus costs several times more per turn than Sonnet. A stronger model can also finish with less work. In Claude Code, pick the model at the start: a switch rereads the conversation uncached."
   - q: "Is /clear or /compact better for saving Claude usage?"
     a: "/clear is cheaper: it starts a new conversation with empty context and costs nothing. /compact summarizes the conversation, and that summary is itself a request that reads all of it. Use /clear for an unrelated task and /compact to carry on with a long one. Compacting while the cache is warm costs far less than after a long break."
-  - q: "Do web search and connectors use more Claude usage?"
-    a: "Yes. Anthropic's help pages call tools and connectors token-intensive, and they list tool use such as Research and web search among the things that count toward your limits. Turn off connected apps a conversation doesn't need, and tell Claude not to search the web when you don't need current information."
+  - q: "Why is my Claude usage so high?"
+    a: "Usually a long conversation: Claude Code sends the whole history with every request, so a session left open for hours keeps paying for it. Other usual causes are a cache miss after a break, scheduled tasks, background check-ins, subagents and Fable. Claude Code's /usage breakdown names the biggest ones on your machine."
 sources:
   - title: "Usage limit best practices (Claude Help Center)"
     url: "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
@@ -70,21 +70,15 @@ sources:
     url: "https://code.claude.com/docs/en/model-config"
     checked: 2026-11-28
     supports: "Lower effort is faster and cheaper for straightforward tasks; the sonnet, opus and haiku aliases."
-  - title: "cl_audit README at tag v26.11.88 (The dashboard; When a limit is full; Widget; A profile's Dock icon; Profile settings, Alerts and Menu bar)"
-    url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/README.md"
-    checked: 2026-11-28
-    supports: "26.11.88: each profile's 5-hour and weekly limits show on its Dock icon, its optional menu bar icon (off by default), the dashboard and the Claude usage widget (macOS 14 or later); alerts fire at a level you set, and Notify when back is on by default; the Dock icon becomes a countdown while a limit is full; usage history comes from Claude Code's session files on this Mac, by project, model and surface, over 24 hours, 7 days or 30 days."
-    quote: "Notify when back (on by default) sends one"
-  - title: "cl_audit CHANGELOG, 26.11.88"
-    url: "https://github.com/n-uf/cl_audit/blob/v26.11.88/CHANGELOG.md"
-    checked: 2026-11-28
-    supports: "26.11.88 (23 November 2026) is the newest release at the time of writing; this article describes cl_audit as of that version."
-    quote: "## 26.11.88 — 2026-11-23"
-  - title: "cl_audit README at v26.11.89 (n-uf): In the menu bar"
-    url: "https://github.com/n-uf/cl_audit/blob/v26.11.89/README.md"
-    checked: 2026-11-29
-    supports: "26.11.89: In the menu bar is on for a profile made with New profile, and off for the first profile and the default profile."
-    quote: "off for the first profile and the default profile"
+  - title: "Claude Fable models on your plan (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+    checked: 2026-12-11
+  - title: "Run prompts on a schedule (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/scheduled-tasks"
+    checked: 2026-12-11
+  - title: "cl_audit README at v26.12.1 (n-uf/cl_audit): Usage history"
+    url: "https://github.com/n-uf/cl_audit/blob/v26.12.1/README.md#fables-weekly-limit-and-usage-credits"
+    checked: 2026-12-19
 related:
   - /blog/claude-usage-limits/
   - /blog/check-claude-usage-mac/
@@ -116,8 +110,7 @@ These apply to chats in claude.ai and in Claude Desktop.
 
 ### Start a new chat when the topic changes
 
-Anthropic's help page says to try starting a new conversation if you're nearing your usage limit in a longer chat. A new chat doesn't mean starting from nothing: on paid plans Claude can search your past chats and use memory and project summaries. {{live:/blog/claude-conversation-length-limit/}}A chat that grows past Claude's context window is a different limit, covered in [the conversation length limit](/blog/claude-conversation-length-limit/).{{/live}}
-
+Anthropic's help page says to try starting a new conversation if you're nearing your usage limit in a longer chat. A new chat doesn't mean starting from nothing: on paid plans Claude can search your past chats and use memory and project summaries.
 ### Use the lowest model that fits the job
 
 Anthropic's model guide says that on Pro, Max, Ultra and Team plans, higher-priced models use your limits faster. It describes Haiku as the one for short, narrowly scoped tasks like quick lookups, Sonnet as faster and cheaper than Opus for well-scoped tasks with a clear brief, and Opus as the one for research and finished documents that need judgment. It also notes that Sonnet at the higher effort levels costs closer to Opus per task.
@@ -188,18 +181,22 @@ On a Pro, Max, Ultra, Team or Enterprise plan, `/usage` includes a breakdown of 
 
 From Claude Code v2.1.305, when the footer shows a hint such as `f to fix 2 of 3`, pressing `f` has Claude Code act on the recommendations it can, and Claude shows you each change before making it. [How to check Claude usage](/blog/check-claude-usage-mac/) goes through `/usage` and the other places to look.
 
-## See your usage before it runs out
+## Why is my Claude usage so high? Find what used your week
 
-Habits work better when you can see the numbers move. Anthropic's own views, Settings > Usage and `/usage`, show them when you open them, and Claude Code warns you as you near a limit.
+Habits work better once you know which one to apply. Work from the top down and stop when you find something big.
 
-cl_audit is our tool: a free, source-available Mac app that reads each profile's 5-hour and weekly limits from Anthropic, with that profile's Claude Code sign-in. A profile is one Claude setup in cl_audit. It shows the numbers on a Dock icon, in a dashboard and in a "Claude usage" widget (macOS 14 or later), and each profile can also have its own icon in the menu bar, off for the first profile and on for each one you add. The page on a [Claude usage menu bar icon](/use-cases/claude-usage-menu-bar-mac/) has the styles.
+1. **The week.** Settings > Usage in Claude shows your current session with the time remaining and your next weekly reset. That tells you how much is gone, not where it went.
+2. **The breakdown.** In Claude Code, `/usage` attributes recent usage to skills, subagents, plugins and MCP servers, as the shares described above. It's computed from local session history on one machine, so usage from other devices or claude.ai isn't in it. If the breakdown looks too small for the week, the rest is probably elsewhere: claude.ai chats, Claude Desktop and Claude Code on a second computer draw on the same limit.
+3. **The model.** Anthropic's Fable page says Fable models draw from your plan's regular weekly limits "and use them faster than other Claude models", with up to 50% of the weekly limit available for them at no extra cost on Max and Ultra. On Pro they aren't part of the plan's limits and run on usage credits. A week spent mostly on Fable can look very different from the same week on another model, and `/model` is the lever where the work allows it.
+4. **A sudden jump.** It's usually one of three things. Something started working without you: a scheduled task, a background command being checked on, a subagent run. Or you hit a cache miss on a very large context, often the first message after lunch. Or the usage came from somewhere you weren't looking. Anthropic's help page also says it may adjust usage limits at its discretion to manage capacity, so a week that looks different with the same habits may be a change on Anthropic's side; its pages don't say when one happens.
 
-The alerts tell you before a limit runs out. In a profile's settings, Alerts sends a Mac notification when a limit reaches a level you set, once per limit and reset. At 100% it says when the limit is back (for example "5-hour limit full · Back at 15:28, in 1h 42m"), and Notify when back, on by default, sends another when it resets. While a limit is full, the Dock icon turns into a countdown.
-The usage history shows where tokens go. It reads the session files Claude Code writes on your Mac and charts tokens per day by project, model and surface, over 24 hours, 7 days or 30 days. If one project or one model takes most of the week, that's the place to apply the habits above. Usage from claude.ai chats and other computers isn't in it, nothing is uploaded, and the cost estimate at API list prices is not your bill.
+A session-scoped scheduled task fires on its interval even while the session sits idle, sending your full context each time (Anthropic's scheduled-tasks and costs pages). On some accounts Claude also checks on a background command that has stopped producing output while you're away, and each check-in is a turn that sends the full context. Ask Claude to cancel a scheduled task you no longer need, and stop a background command from `/tasks`.
+
+For the same usage laid out day by day, cl_audit, our free Mac app, has a usage history: it reads the session files Claude Code writes on your Mac and charts tokens per day for each profile and where they go by project, model and surface, over 24 hours, 7 days or 30 days. Only the time, model, token counts, project folder and surface of each reply are read, and nothing is uploaded. If one project or one model takes most of the week, that's the place to apply the habits above. It has the same blind spot as `/usage`: usage from claude.ai chats, other computers and cloud sessions isn't there, and its cost estimate at API list prices is not your bill. [Claude Code usage history](/use-cases/claude-code-usage-history/) goes through it, and [how to check Claude usage on a Mac](/blog/check-claude-usage-mac/) compares it with the other ways.
 
 ![cl_audit usage history: tokens per day by project](/img/guides/usage-history.webp "The history panel: tokens per day, and where they go by project, model and surface. Sample data.")
 
-cl_audit only shows usage. It doesn't change a limit or make Claude use less, and it's an independent tool, not affiliated with Anthropic. It needs a Mac with Apple silicon, macOS 13 or later, and Claude Code signed in. If you only want a number under the prompt, [a status line](/blog/claude-code-status-line/) does that in Terminal. To try cl_audit, [download cl_audit](/install/).
+cl_audit only shows usage. It doesn't change a limit or make Claude use less, and it's an independent tool, not affiliated with Anthropic. If you only want a number under the prompt, [a status line](/blog/claude-code-status-line/) does that in Terminal.
 
 ## If you still run short
 
@@ -209,4 +206,4 @@ Habits only go so far. These are the routes Anthropic's own pages give:
 - **Turn on usage credits.** On Pro, Max and Ultra you can switch them on in Settings > Usage and buy credits there. They're charged separately from the subscription at standard API rates, and you can set a monthly spending cap. [Claude usage credits](/blog/claude-usage-credits/) covers how they work.
 - **Move up a plan.** Anthropic suggests Max if you consistently hit limits on Pro, and Ultra from Max, and says a new plan's limits apply right away. [Claude Max vs Pro](/blog/claude-max-vs-pro/) compares them.
 
-Which one fits depends on how often you reach the limit: an occasional wait is a different problem from a limit that stops you every week. {{live:/blog/claude-spend-limit/}}A spending cap on usage credits is a limit of its own, covered in [the Claude spend limit](/blog/claude-spend-limit/).{{/live}} {{live:/blog/claude-code-usage-limits/}}How Claude Code's limits differ by plan is in [Claude Code usage limits](/blog/claude-code-usage-limits/).{{/live}}
+Which one fits depends on how often you reach the limit: an occasional wait is a different problem from a limit that stops you every week. A spending cap on usage credits is a limit of its own, covered in [the Claude spend limit](/blog/claude-usage-credits/#the-claude-spend-limit). How Claude Code's limits differ by plan is in [Claude usage limits](/blog/claude-usage-limits/#claude-code-limits-per-developer-on-team-and-the-api).
