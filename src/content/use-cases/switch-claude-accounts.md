@@ -210,7 +210,6 @@ sources:
 related:
   - /use-cases/multiple-claude-accounts/
   - /use-cases/claude-usage-limit-alerts/
-  - /blog/claude-profile-switchers-mac/
   - /install/
 ---
 
@@ -377,7 +376,7 @@ Other switchers do a related job for Claude Code alone. By their READMEs, checke
 | claude-swap | The account-specific Claude sign-in for Claude Code, in the CLI and the VS Code extension. It has an optional automatic mode and an optional macOS menu bar app | You work in the terminal, on macOS, Linux or Windows, and want a command to swap sign-ins |
 | CCSwitcher | A menu bar app (macOS 14 or later) that keeps a backup of each Claude Code account's credentials and swaps the Keychain entry and `~/.claude.json` | You want a small menu bar switcher for Claude Code alone |
 
-The two READMEs don't mention the Claude app's Code tab or sidebar. For a wider comparison of tools that keep several Claude setups apart, see [Claude profile switchers for Mac](/blog/claude-profile-switchers-mac/).
+The two READMEs don't mention the Claude app's Code tab or sidebar. For a wider comparison of tools that keep several Claude setups apart, see [other ways to run a second Claude account](/use-cases/multiple-claude-accounts/#other-ways-to-run-a-second-account).
 
 ## Who needs a Claude account switcher
 

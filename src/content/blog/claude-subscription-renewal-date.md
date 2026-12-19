@@ -131,7 +131,7 @@ We haven't checked this page for an annual plan, a Team plan, a plan bought in t
 
 If you can't open the page, search your inbox for "Your receipt from Anthropic". Anthropic emails an invoice after each renewal, so the latest one for your plan shows when you were last charged. Usage credits you buy come with receipts of their own, so check which kind you're looking at.
 
-If you pay for more than one account, look at Billing in each. [Claude Max multiple accounts](/blog/claude-max-multiple-accounts/) is about running more than one.
+If you pay for more than one account, look at Billing in each. [Claude Max multiple accounts](/use-cases/multiple-claude-accounts/#claude-max-multiple-accounts-what-anthropic-allows) is about running more than one.
 
 ## What moves the date
 
