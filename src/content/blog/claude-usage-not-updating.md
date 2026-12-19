@@ -98,11 +98,11 @@ There are three places, and they read the same plan usage:
 - **`/usage`** in Claude Code. For subscribers, Anthropic's costs page says it shows plan usage bars, activity stats and a breakdown of usage. Claude Code runs it immediately, without interrupting a response.
 - **The usage ring** in the desktop app, in the row under the prompt box. Anthropic says clicking it shows your plan usage, which is shared across all your Claude Code surfaces.
 
-Anthropic also says claude.ai, Claude Code and Claude Desktop count toward the same limit. So if one of these moves and another doesn't, check the account first.
+Anthropic also says claude.ai, Claude Code and Claude Desktop count toward the same limit ([Claude usage limits](/blog/claude-usage-limits/) explains how the limits work). So if one of these moves and another doesn't, check the account first.
 
 ## 1. Claude usage not updating? Check the account
 
-Claude Code keeps its own sign-in. It can be on a different account than the Claude app, for example a personal plan in one and a Team seat in the other, and then the two show different usage, each correct for its own account.
+Claude Code keeps its own sign-in. It can be on a different account than the Claude app, for example a personal plan in one and a [Team seat](/blog/claude-team-and-personal-account/) in the other, and then the two show different usage, each correct for its own account.
 
 Run `/status` in Claude Code to see the account it uses, and compare it with the account in the Claude app's Settings. If you use more than one Claude Code folder through `CLAUDE_CONFIG_DIR`, each folder has its own sign-in too. [Using more than one account in Claude Code](/blog/claude-code-multiple-accounts/) covers how to change it.
 
@@ -164,7 +164,7 @@ Anthropic's pages don't describe a known delay or a fix for usage that doesn't u
 
 ## What cl_audit does when a read fails
 
-If more than one account is the reason, it helps to see them side by side; [how to check Claude usage on a Mac](/blog/check-claude-usage-mac/) compares the ways. cl_audit, our free Mac app, reads each profile's 5-hour and weekly limits from Anthropic with that profile's own Claude Code sign-in, and it can't fix a usage figure that's wrong at the source. Its README at v26.12.1 describes how it behaves when Anthropic's usage service is busy:
+If more than one account is the reason, it helps to see them side by side ([running several accounts on one Mac](/use-cases/multiple-claude-accounts/) shows how); [how to check Claude usage on a Mac](/blog/check-claude-usage-mac/) compares the ways. cl_audit, our free Mac app, reads each profile's 5-hour and weekly limits from Anthropic with that profile's own Claude Code sign-in, and it can't fix a usage figure that's wrong at the source. Its README at v26.12.1 describes how it behaves when Anthropic's usage service is busy:
 
 - **A failed read goes to Claude Code.** When a read fails (the usage service turns it away because it is busy, answers with a server error or something cl_audit can't read, or the connection fails or times out), cl_audit asks Claude Code, signed in to the same profile, for the same numbers right away. The Refresh key's tip in the Dock icon's panel says "numbers from Claude Code" when they came this way. Only if Claude Code has nothing either does the failure stand.
 - **A busy answer (429) backs off.** The next try waits the profile's Refresh every plus 2 minutes, doubling each time, at most 10 minutes in all. After any other failure the next try comes at the next read.
@@ -172,4 +172,4 @@ If more than one account is the reason, it helps to see them side by side; [how 
 - **Old numbers are said plainly.** Once a profile's numbers are older than three of its reads (and at least 30 minutes), their bars are hatched and the percents dimmed, with an amber line saying when they're from and why. The menu bar icon swaps its bars for a warning triangle and the age, such as "WORK ⚠ 48m".
 - **When Claude has a problem,** and Claude Code, claude.ai or the Claude API has an open incident on status.claude.com, a small amber dot (red for an outage) sits on each profile's menu bar icon and card, with one line saying what it is. Settings ▸ General ▸ Privacy ▸ Show Claude's status problems turns it off.
 
-**Refresh now** in a profile's menu reads again at once, and Settings ▸ General shows Last read. cl_audit is an independent tool, not affiliated with Anthropic.
+**Refresh now** in a profile's menu reads again at once, and Settings ▸ General shows Last read. The alerts it sends about a limit come from the same reads, and [Claude usage limit notifications](/use-cases/claude-usage-limit-alerts/) lists them. cl_audit is an independent tool, not affiliated with Anthropic.
