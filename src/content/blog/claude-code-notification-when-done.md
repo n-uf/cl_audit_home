@@ -5,7 +5,7 @@ h1: "Claude Code notification when done or waiting, on Mac"
 mainKeyword: "claude code notification when done"
 kind: how-to
 published: 2026-12-06
-updated: 2026-12-15
+updated: 2026-12-19
 draft: false
 author: n-uf
 takeaways:
@@ -24,8 +24,17 @@ faq:
   - q: "Does Claude Code notify me without a hook?"
     a: "In Ghostty, Kitty and iTerm2, yes: by default it sends a desktop notification, and iTerm2 shows it only after you turn on its alert settings. In Apple Terminal it rings the bell character only when Audible bell is off, and in other terminals it does nothing unless you set preferredNotifChannel."
   - q: "Does cl_audit notify me when Claude Code finishes?"
-    a: "Since 26.12.0 it can. Turn on Waiting on you for the profile in Settings (it's off by default) and set its Notify when to Finished too. The default, Needs you, notifies only when a session needs your OK or an answer. Its other alerts are for limits: a level you set, a limit full with the time it's back, and back."
+    a: "Since 26.12.0 it can. Turn on Waiting on you for the profile in Settings (it's off by default) and set its Notify when to Finished too. The default, Needs you, notifies only when a session needs your OK or an answer. Its other alerts are for limits."
 sources:
+  - title: "Agent view (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/agent-view"
+    checked: 2026-12-03
+  - title: "Common workflows, run parallel sessions with worktrees (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/common-workflows"
+    checked: 2026-12-03
+  - title: "Manage sessions (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/sessions"
+    checked: 2026-12-03
   - title: "Automate actions with hooks, Get notified when Claude needs input (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/hooks-guide"
     checked: 2026-11-30
@@ -191,9 +200,37 @@ Three terminals running Claude Code will all show the same banner, "Claude Code 
 
 The other trap is where the hook lives. Anthropic's `.claude` directory page says that if you set `CLAUDE_CONFIG_DIR`, every `~/.claude` path lives under that directory instead. A second Claude Code setup, say a work folder next to your personal one, has its own `settings.json`. A hook in `~/.claude/settings.json` fires for the first and not the second. Put the same block in each folder's file if you want both to ping. How that setup works is in [our guide to running Claude Code with multiple accounts](/blog/claude-code-multiple-accounts/).
 
-cl_audit calls each of those setups a profile: a Claude Code folder, its sign-in, and optionally a Dock icon and a Claude window, which is how it keeps [several Claude accounts on one Mac](/use-cases/multiple-claude-accounts/) apart. With several profiles running, a banner that doesn't name its folder doesn't tell you whose turn it is. {{live:/blog/run-multiple-claude-code-sessions/}}How to [run multiple Claude Code sessions](/blog/run-multiple-claude-code-sessions/) and see which one waits has its own guide.{{/live}}
+cl_audit calls each of those setups a profile: a Claude Code folder, its sign-in, and optionally a Dock icon and a Claude window, which is how it keeps [several Claude accounts on one Mac](/use-cases/multiple-claude-accounts/) apart. With several profiles running, a banner that doesn't name its folder doesn't tell you whose turn it is.
 
-{{live:/blog/claude-code-notification-sound/}}If a sound suits you better than a banner, [playing a sound when Claude Code is done](/blog/claude-code-notification-sound/) has the `afplay` hook.{{/live}} {{live:/blog/claude-code-push-notifications/}}And to be pinged on your phone instead of your Mac, see [Claude Code push notifications](/blog/claude-code-push-notifications/).{{/live}}
+## Run multiple Claude Code sessions: which one needs you?
+
+You can run multiple Claude Code sessions at once: `claude` in several terminals (name them with `claude -n auth-refactor` or `/rename`), a worktree each with `claude --worktree feature-auth` so two sessions don't change the same files, background sessions watched from one screen with `claude agents`, or several in the desktop app. Anthropic's sessions page warns against resuming one session in two terminals at once, since both write to one transcript and messages can go missing; add `--fork-session` to keep both. Every session on an account draws on the same 5-hour and weekly limits, and Anthropic's agent view page says each session uses your subscription quota independently (Anthropic's pages, read on 3 December 2026). The catch is that a permission prompt in one of them can sit unanswered for an hour. Three ways to find the one that's waiting:
+
+- **Agent view.** For background sessions it groups them into Needs input, Working, Completed and Ready for review; Needs input means Claude is waiting on something only you can provide, such as an answer or a permission decision. A regular session's footer shows a hint like `← 2 agents`, and the terminal tab title reads `2 awaiting input · claude agents`. Anthropic says that while agent view is open, Claude Code also sends a notification when a background session needs input, finishes or fails; none fires with agent view closed.
+- **A `Notification` hook,** as above, for sessions in separate terminals: `permission_prompt` for a waiting permission prompt, `idle_prompt` for a session that finished a while ago, and `agent_needs_input` for a background session that needs input while agent view is open. The hook input carries the `session_id` and the working folder, so a script can say which session is calling.
+- **cl_audit's Waiting on you,** a list of a profile's Claude Code sessions on this Mac that need your OK or an answer, shown under that profile's usage. It's off until you turn it on in Settings ▸ the profile, and needs Claude Code 2.1.326 or later; [Claude Code waiting on you](/use-cases/claude-usage-limit-alerts/#claude-code-waiting-on-you) describes what it shows.
+
+Agent view is built in and covers background sessions, but its notifications need it open, and it's still a research preview. A hook needs some setup and fires per event, and you write it yourself. Waiting on you helps most when you run [several Claude accounts as profiles](/use-cases/multiple-claude-accounts/). Using more than one is fine.
+
+## A Claude Code notification sound instead of a banner
+
+For a sound, run this in Terminal first: `afplay /System/Library/Sounds/Glass.aiff`. If you hear nothing, the problem is the Mac's volume or output device, and no Claude Code setting will fix it. Then use Anthropic's own example from its terminal configuration page, a `Notification` hook that runs `afplay` in place of `osascript`:
+
+```json
+{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [{ "type": "command", "command": "afplay /System/Library/Sounds/Glass.aiff" }]
+      }
+    ]
+  }
+}
+```
+
+Add it as a sibling of the events already under `hooks`, as above, and type `/hooks` to check it is listed. Anthropic's page adds that hooks run alongside the built-in notification, they don't replace it, so in iTerm2, Ghostty or Kitty you can get the desktop banner and the sound together. The same matchers decide when it plays: `permission_prompt`, `idle_prompt` or a `Stop` hook for every reply.
+
+`afplay` plays any audio file, and the system ones live in one folder. On the Mac we used, `ls /System/Library/Sounds` lists fourteen, each an `.aiff` file: Basso, Blow, Bottle, Frog, Funk, Glass, Hero, Morse, Ping, Pop, Purr, Sosumi, Submarine and Tink. Play one until you find one you can tell apart from your usual alerts; `afplay -h` lists the options, with `-v 0.5` for quieter and `-t 1` to stop after one second. A sound only says that Claude wants you, not which session. With three terminals open, a different sound per project is the cheap fix: the hook's JSON on standard input includes the session's working directory, so a small script can pick a sound by it, though a desktop banner with the project name says more. To ring the terminal's bell with no hook, set `preferredNotifChannel` to `terminal_bell`; in Apple Terminal it stays silent until you turn on **Audible bell** in the profile.
 
 ## Limit alerts and Waiting on you in cl_audit
 
