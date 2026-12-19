@@ -26,6 +26,11 @@ faq:
   - q: "Does cl_audit notify me when Claude Code finishes?"
     a: "Since 26.12.0 it can. Turn on Waiting on you for the profile in Settings (it's off by default) and set its Notify when to Finished too. The default, Needs you, notifies only when a session needs your OK or an answer. Its other alerts are for limits."
 sources:
+  - title: "How do usage and length limits work? (Claude Help Center)"
+    url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work"
+    checked: 2026-12-19
+    supports: "claude.ai, Claude Code and Claude Desktop count toward the same usage limit, so every session on an account draws on the same 5-hour and weekly limits."
+    quote: "counts towards the same usage limit"
   - title: "Agent view (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/agent-view"
     checked: 2026-12-03

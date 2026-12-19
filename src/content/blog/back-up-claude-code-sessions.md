@@ -26,6 +26,11 @@ faq:
   - q: "How do I search Claude Code session history?"
     a: "Open the picker with /resume and type to filter the list of sessions. To search the text of conversations, run grep -l -F with a phrase over ~/.claude/projects/*/*.jsonl, then claude --resume with the session ID, which is the file name without .jsonl. Search a word, not a whole sentence, because quotes inside the JSON are escaped."
 sources:
+  - title: "Commands, /resume and /export (Claude Code Docs)"
+    url: "https://code.claude.com/docs/en/commands"
+    checked: 2026-12-19
+    supports: "/resume switches to a different session from inside a running one or opens the session picker; /export writes the current conversation as plain text."
+    quote: "Resume a conversation by ID or name, or open the session picker."
   - title: "Interactive mode, Reverse search with Ctrl+R (Claude Code Docs)"
     url: "https://code.claude.com/docs/en/interactive-mode"
     checked: 2026-11-30
@@ -231,7 +236,7 @@ The exceptions:
 
 Anthropic's sessions page puts the transcripts at `~/.claude/projects/<project>/<session-id>.jsonl`. The `<project>` part is the working directory's path with every character that isn't a letter or digit replaced by `-`. Anthropic warns that the entry format inside is internal and changes between versions, so copy the files; don't build on their contents.
 
-If you set `CLAUDE_CONFIG_DIR`, all of this lives under that folder instead, for example `~/.claude-work` (each cl_audit profile after the first has one). What follows applies to whichever folder you use.
+If you set `CLAUDE_CONFIG_DIR` ([one folder per account](/blog/claude-code-multiple-accounts/#one-folder-per-account-with-claude_config_dir) is how people run two), all of this lives under that folder instead, for example `~/.claude-work` (each cl_audit profile after the first has one). What follows applies to whichever folder you use.
 
 | Under `~/.claude/` | What it holds | Swept after `cleanupPeriodDays`? |
 |---|---|---|

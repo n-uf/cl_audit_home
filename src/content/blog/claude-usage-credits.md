@@ -148,7 +148,7 @@ A charge for usage credits (extra usage, as Anthropic's commands page shows they
 
 Where to check: Anthropic's Claude Code costs page says Settings ▸ Usage, which `/usage-credits` opens, is where you check your credit balance, this month's spend and your monthly spend limit. Its help page adds that you can monitor month-to-date costs and past use, and that credits appear on your bill as additional charges, separate from the subscription. In Claude Code, `/usage` shows a usage-credits row with this month's spend while credits are on; Anthropic's costs page says the session cost figure in `/usage` is an estimate for API users and not relevant for billing. On Team and Enterprise, admins see each member's spend in the MTD Spend column.
 
-To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and [what resets it](#claude-spending-cap-reached-what-resets-it), is further down.
+To stop it happening again, turn usage credits off in Settings ▸ Usage, or keep them on with a monthly spend limit. In Claude Code, `/model` switches away from a Fable or `[1m]` model, and `CLAUDE_CODE_DISABLE_1M_CONTEXT=1` removes the 1M variants from the picker. Anthropic's help page says purchases are non-refundable and credits already used are never refunded. What the spend limit caps, and [what resets it](#claude-spending-cap-reached-what-resets-it), is further down. [Claude Code's cost tracking](/blog/claude-code-cost-tracker/) covers the per-session numbers.
 
 ## What Claude usage credits cost
 
@@ -186,7 +186,7 @@ To switch them off, go back to Settings ▸ Usage. You can disable them at any t
 
 ## Claude Code usage credits
 
-Credits cover Claude Code in the terminal as well as chats in Claude, and both draw on the same plan limits. In Claude Code, `/usage-credits` is the shortcut: on Pro, Max and Ultra it opens Settings ▸ Usage in your browser, or prints the address when no browser can open, over SSH for example. It only works when you're signed in with your claude.ai subscription, not with an API key.
+Credits cover Claude Code in the terminal as well as chats in Claude, and both draw on the same plan limits ([how those limits are set](/blog/claude-usage-limits/) is in its own article). In Claude Code, `/usage-credits` is the shortcut: on Pro, Max and Ultra it opens Settings ▸ Usage in your browser, or prints the address when no browser can open, over SSH for example. It only works when you're signed in with your claude.ai subscription, not with an API key.
 
 How do you know Claude Code is now using usage credits? While credits are on, `/usage` shows a usage-credits row with this month's spend against your monthly spend limit, or "Unlimited" if you set none. When your plan bills Fable to credits, Claude Code asks whether to continue on Fable using usage credits or switch to your default model. If nobody answers that prompt, for example in a background session, the turn ends with a message that names your session's Fable model, such as "Fable 5.2 now uses usage credits", and nothing is sent.
 
@@ -194,7 +194,7 @@ When a limit stops Claude Code, `/rate-limit-options` offers adding usage credit
 
 ## Claude Team usage credits: who turns them on
 
-On Team, credits are the organization's decision. An Owner or Primary Owner opens Organization settings ▸ Usage, switches on **Turn on usage credits**, pays for credits, can set auto-reload, sets a monthly spend limit for the whole organization and picks which members, or everyone, can use them. Anthropic's Team page says this works for members on all seat types.
+On Team, credits are the organization's decision (a seat on a work account next to your own plan is covered in [a Claude Team account next to a personal one](/blog/claude-team-and-personal-account/)). An Owner or Primary Owner opens Organization settings ▸ Usage, switches on **Turn on usage credits**, pays for credits, can set auto-reload, sets a monthly spend limit for the whole organization and picks which members, or everyone, can use them. Anthropic's Team page says this works for members on all seat types.
 
 Seat-based Enterprise differs in two ways. Credits are billed at the end of each month for what was used, not prepaid. And spend limits can be set for the organization, by seat tier (Standard or Premium), or per member. Usage-based Enterprise plans are billed at API rates from the first token, so usage credits don't apply to them.
 
@@ -287,7 +287,7 @@ A rule of thumb of ours, not Anthropic's: if your monthly credit spend stays wel
 
 ## See the limit coming before credits start
 
-Credits start when a limit is full, so the useful warning comes before that. Claude shows "Approaching session limit" or "Approaching weekly limit", and Settings ▸ Usage and `/usage` show how far along you are.
+Credits start when a limit is full, so the useful warning comes before that. Claude shows "Approaching session limit" or "Approaching weekly limit", and Settings ▸ Usage and `/usage` show how far along you are. [Checking Claude usage on a Mac](/blog/check-claude-usage-mac/) lists the other places to look, and [how to save Claude usage](/blog/how-to-save-claude-usage/) covers using less of it.
 
 If you keep several Claude setups on one Mac, cl_audit, our free [Claude usage tracker](/) for macOS, shows each profile's 5-hour and weekly limits in the Dock. In a profile's settings, under Alerts, Notify at sends a Mac notification when a limit reaches a level you pick, and Notify when back, on by default, sends one when a full limit resets.
 
