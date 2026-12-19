@@ -4,8 +4,8 @@ description: "Move a Claude Code session to your phone with Remote Control: how 
 h1: "How to move a Claude Code session to your phone"
 mainKeyword: "move claude code session to phone"
 kind: how-to
-published: 2026-12-23
-updated: 2026-12-23
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:

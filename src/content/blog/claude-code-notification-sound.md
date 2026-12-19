@@ -4,8 +4,8 @@ description: "Set a Claude Code notification sound on a Mac: a system sound from
 h1: "Claude Code notification sound: play a sound when it's done or waiting"
 mainKeyword: "claude code notification sound"
 kind: how-to
-published: 2026-12-21
-updated: 2026-12-21
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:

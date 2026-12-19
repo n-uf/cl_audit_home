@@ -4,8 +4,8 @@ description: "Why is my Claude usage so high or going so fast? What counts towar
 h1: "Why is my Claude usage so high? How to find what used your week"
 mainKeyword: "why is my claude usage so high"
 kind: how-to
-published: 2026-12-22
-updated: 2026-12-22
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:
