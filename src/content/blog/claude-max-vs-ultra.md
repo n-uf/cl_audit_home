@@ -6,7 +6,7 @@ mainKeyword: "claude max vs ultra"
 kind: comparison
 published: 2026-12-20
 updated: 2026-12-20
-draft: true
+draft: false
 author: n-uf
 takeaways:
   - "Anthropic's pricing page lists Max at $100 a month with 5x Pro usage every 5 hours and every week, and Ultra at $200 a month with 10x Pro usage every week."
