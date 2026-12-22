@@ -332,8 +332,9 @@ const URL_STATES: Record<string, CardStateKey> = {
   "old-numbers": "old", "week-jumped": "jump", "claude-problem": "problem", "credits-in-use": "creditsfull", "plan-ended": "ended",
 };
 export function applyUrlState() {
-  const key = URL_STATES[new URLSearchParams(location.search).get("state") ?? ""];
-  if (!key || !document.querySelector("[data-card-demo]")) return;
+  const want = new URLSearchParams(location.search).get("state") ?? "";
+  if (!Object.hasOwn(URL_STATES, want) || !document.querySelector("[data-card-demo]")) return;
+  const key = URL_STATES[want];
   shown[demoProfile] = key;
   renderCards();
 }

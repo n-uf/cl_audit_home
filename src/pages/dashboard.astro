@@ -335,8 +335,9 @@ const jsonLd = [
       dash.querySelector('[data-chart="limit"]')?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
     document.addEventListener("cl:open-limit", (e) => openLimit((e as CustomEvent).detail.id));
-    const want = new URLSearchParams(location.search).get("limit");
-    if (want) openLimit(want);
+    // ?limit= counts only when it names a profile: anything else leaves the page as without it
+    const want = new URLSearchParams(location.search).get("limit") as AccountId | null;
+    if (want && allIds.includes(want)) openLimit(want);
     // ?state=old-numbers | week-jumped | claude-problem | credits-in-use: the home card in that demo state (for guide images)
     applyUrlState();
     // the Capacity card, where Settings put it; a click on its short form or its top panel opens the whole card
