@@ -217,7 +217,7 @@ export function numlineHTML(id: AccountId | "sample") {
 /** A plan that ended (NoPlanWords): the Dock icon's tile drawn as the profile's label over "ended", laid over its picture (`size`:
  *  the picture's width, which the tile's type follows); the demo's Plan ended state, data/cardState.ts. */
 export const endedTileHTML = (a: { id: string; label: string }, size: number) =>
-  `<span class="ico-ended" aria-hidden="true" style="--s:${size}px;color:var(--acc-${a.id})">${a.label}<i>${NO_PLAN_WORDS.ended}</i></span>`;
+  `<span class="ico-ended" aria-hidden="true" style="--s:${size}px;color:var(--acc-${a.id})">${escapeHTML(a.label)}<i>${NO_PLAN_WORDS.ended}</i></span>`;
 
 export const designs: [Design, string][] = [["glow", "Glow"], ["rings", "Rings"], ["numbers", "Numbers"], ["segments", "Segments"], ["pace", "Pace"]];
 
