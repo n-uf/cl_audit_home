@@ -185,6 +185,10 @@ export function loadPrefs(): Record<AccountId, Prefs> {
     delete (out[a.id] as any).click;
     delete out[a.id].windowFollows; delete out[a.id].opensFromDock; delete (out[a.id] as any).click;
     if (!refreshChoices.includes(out[a.id].refresh)) out[a.id].refresh = "2 min";   // earlier versions offered 1 min
+    // a colour or panel design that isn't one on offer: the profile's own colour (it goes into CSS), the Segments panel
+    const color = out[a.id].color;
+    if (typeof color !== "string" || !Object.hasOwn(colors, color)) out[a.id].color = defaults[a.id].color;
+    if (!cardDesigns.includes(out[a.id].panel)) out[a.id].panel = "segments";
   }
   return out;
 }
@@ -237,7 +241,7 @@ export function applyPrefs(p = loadPrefs()) {
   document.querySelectorAll<HTMLImageElement>("[data-front-app] img").forEach((img) => (img.src = appIconSrc(loadAppIcon())));
   for (const a of accounts) {
     const pr = p[a.id];
-    const c = colors[pr.color] ?? pr.color;
+    const c = Object.hasOwn(colors, pr.color) ? colors[pr.color] : defaultColor(a.id);
     root.style.setProperty(`--acc-${a.id}`, c);
     // the same colour as "r, g, b", for the keys' lit LED (.pill.tint): the card's Show window and the panel's Claude
     // key take the profile's own colour (26.11.85, ProfileLED.keyTint)
