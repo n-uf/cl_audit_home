@@ -52,6 +52,24 @@ test("typed names are escaped: the address helpers", () => {
   for (const t of [`Claude ${NAME}`, `Claude ${ADDRESS}`]) assert.ok(!emails.emailsHTML(t).includes("<b>&"), `emailsHTML: ${t}`);
 });
 
+test("typed names are escaped: a sentence with an address in it", () => {
+  // the address has to be one emailsHTML really picks out, so that its own path through emailHTML runs
+  const html = emails.emailsHTML(`${NAME}a.b+c@x.co <b>&`);
+  assert.equal(html, `" data-x="1&lt;b&gt;&amp;${emails.emailHTML("a.b+c@x.co")} &lt;b&gt;&amp;`);
+  assert.ok(html.includes(`<span class="email">a.b+c@x.co</span>`), "the address is drawn by emailHTML");
+});
+
+test("typed names are escaped: New profile's own escaper", () => {
+  // the one the New profile page's script declares, run as it is written there
+  const page = readFileSync(new URL("../src/components/NewProfile.astro", import.meta.url), "utf8");
+  const body = page.match(/const esc = \(s: string\) => (s\..*);\n/)?.[1];
+  assert.ok(body, "NewProfile.astro declares esc");
+  const esc = new Function("s", `return ${body}`);
+  // it is used in text and in double-quoted values
+  escaped("NewProfile's esc", `<input value="${esc(NAME)}">`);
+  escaped("NewProfile's esc, an address", `<span>${esc(ADDRESS)}</span>`);
+});
+
 test("typed names are escaped: the Dock panels, the menu bar icon and its menu", () => {
   for (const name of [NAME, ADDRESS]) {
     escaped("panelHTML", panel.panelHTML("home", "segments", { name }));
@@ -109,5 +127,7 @@ test("typed names are escaped: the pages' own scripts and the parts that draw in
   // New profile: the typed name in the steps and the typed address back in its field
   has("src/components/NewProfile.astro", /cl_audit \$\{esc\(nm \|\| "…"\)\}/);
   has("src/components/NewProfile.astro", /value="\$\{esc\(s\.email\)\}"/);
+  has("src/components/NewProfile.astro", /\$\{esc\(r\.title\)/);
+  has("src/components/NewProfile.astro", /\$\{esc\(emailText\(s\.signedIn\)\)\}/);
   has("src/components/NewProfile.astro", /signedAs = \(email: string\) => `<span class="addr">\$\{emailHTML\(email\)\}<\/span>`/);
 });
