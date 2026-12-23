@@ -4,8 +4,8 @@ description: "Your Claude subscription renewal date is in Settings ▸ Billing, 
 h1: "Claude subscription renewal date: where to look and how renewal works"
 mainKeyword: "claude subscription renewal date"
 kind: how-to
-published: 2026-12-29
-updated: 2026-12-29
+published: 2027-03-01
+updated: 2027-03-01
 draft: true
 author: n-uf
 takeaways:
