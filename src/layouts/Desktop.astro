@@ -10,7 +10,7 @@ import ExtLink from "site_kit/content/ExtLink.astro";
 import { repo, download, version } from "../data/site";
 import { hasBlog } from "../data/content";
 
-export type Page = "overview" | "dashboard" | "settings" | "install" | "faq" | "usecases" | "blog" | "none";
+export type Page = "overview" | "dashboard" | "settings" | "install" | "faq" | "usecases" | "blog" | "about" | "none";
 // headline: the page title, shown lit in the top display window (it is the page's h1)
 interface Props { title: string; description: string; page: Page; headline?: string; jsonLd?: object[]; ogImage?: string; noindex?: boolean }
 const { title, description, page, headline, jsonLd, ogImage, noindex } = Astro.props;
@@ -21,7 +21,8 @@ const nav: [Page, string, string][] = [
   ["install", "Install", "/install/"], ["faq", "FAQ", "/faq/"], ["usecases", "Use cases", "/use-cases/"],
   ...((await hasBlog()) ? [["blog", "Blog", "/blog/"] as [Page, string, string]] : []),
 ];
-const current = nav.find(([id]) => id === page)?.[1];
+// (About has no key among the pages: the footer links it)
+const current = page === "about" ? "About" : nav.find(([id]) => id === page)?.[1];
 // the title's part after " · " is secondary: shown in a quieter style in the display
 const [headMain, ...headRest] = (headline ?? "").split(" · ");
 ---
@@ -85,6 +86,8 @@ const [headMain, ...headRest] = (headline ?? "").split(" · ");
       </script>
       <main class="content" transition:animate="fade">
         <slot />
+        {/* the foot of every page; the Overview has its own longer line, which carries the same link */}
+        {page !== "overview" && <p class="legal site-foot"><a href="/about/" aria-current={page === "about" ? "page" : undefined}>About cl_audit</a></p>}
       </main>
       <!-- "What this does now" (Settings): an overlay that takes no layout space, bottom centre of the window -->
       <div class="whatnow" aria-live="polite" aria-atomic="true">

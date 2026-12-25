@@ -652,6 +652,7 @@ body { overflow: hidden; }
 .guides .list span { max-width: 100ch; }
 .legal { color: var(--faint); font-size: 12px; text-align: center; padding: 4px 0 2px; }
 .legal a { color: inherit; }
+.site-foot { margin: 14px 0 0; }   /* the foot line of the inner pages, a little apart from the last card */
 /* numbered steps: each number in a small display window */
 .steps { counter-reset: s; display: grid; gap: 0; }
 .steps > div { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(0,0,0,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
@@ -2302,6 +2303,7 @@ button.pn-close { flex: none; padding: 0; border: 0; cursor: pointer; font: inhe
   .more { display: inline-flex; align-items: center; margin-top: 0; font-size: 16px; }
   .stab { height: 44px; font-size: 14px; }
   .faq-list details summary { min-height: 44px; }
+  .site-foot a { display: inline-flex; align-items: center; min-height: 44px; }
   .guides .list a, .home-faq .list a { display: block; padding: 10px 0; min-height: 44px; }
   .more-btn { min-width: 44px; }
   .disp.trustlike { min-height: 44px; }
