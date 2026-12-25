@@ -1,0 +1,53 @@
+---
+import Desktop from "../layouts/Desktop.astro";
+import "site_kit/look/reader.css";
+import "../styles/reader.css";
+import ExtLink from "site_kit/content/ExtLink.astro";
+import { repo, changelog } from "../data/site";
+import { orgNode, webPage, breadcrumbs } from "../data/schema";
+
+const title = "About cl_audit: who makes it and where facts come from";
+const description =
+  "cl_audit is a Mac app by n-uf that shows your Claude accounts' usage limits. Who makes it, where our facts come from and how to reach us.";
+const jsonLd = [
+  { ...webPage({ path: "/about/", name: title, description }), "@type": "AboutPage" },
+  breadcrumbs([{ name: "Home", path: "/" }, { name: "About", path: "/about/" }]),
+  orgNode,
+];
+---
+<Desktop title={title} description={description} page="about" headline="About cl_audit" jsonLd={jsonLd}>
+  <div class="content-inner reader">
+    <div class="main-col about-col">
+      <div class="card prose">
+        <p>cl_audit is a Mac app that shows how much of the 5-hour and weekly limits is used on each Claude account signed in on your Mac. It's made by Denis Metelin and published under the name n-uf.</p>
+
+        <h2>Why it exists</h2>
+        <p>If you use Claude with more than one account, each has its own limits. cl_audit puts them side by side on one Mac. You set up a profile for each account you keep signed in. Each profile can have its own Dock icon and menu bar icon, and one dashboard shows them all. cl_audit can also alert you as a limit fills up.</p>
+
+        <h2>Where our facts come from</h2>
+        <p>What we say about cl_audit comes from the app itself, its README and its changelog. What we say about Claude's plans, prices and limits comes from Anthropic's own pages. Articles list those pages at the end, with the day we last read them.</p>
+        <p>Where we tested something ourselves, the page says so. If a figure in cl_audit and one in Claude disagree, go by Claude: check its Settings ▸ Usage page, or type <code>/usage</code> in Claude Code.</p>
+
+        <h2>What to know before you install it</h2>
+        <ul>
+          <li><strong>It's still changing.</strong> Any release may change its settings or what it stores, so read the <ExtLink href={changelog}>changelog</ExtLink> before you upgrade.</li>
+          <li><strong>Some features are experimental</strong> and can lose data: switching accounts, importing, exporting, restoring a backup, moving to another Mac and making the default profile. Use them for testing only, and keep your own copy of anything you need.</li>
+          <li><strong>It isn't signed with an Apple Developer ID yet.</strong> macOS asks you to allow it once. The <a href="/install/">install page</a> shows how.</li>
+          <li><strong>It never sees your Claude password.</strong> You sign in on Claude's own screens. cl_audit reads the login Claude Code saved, never changes it, and sends it only to Anthropic. The README explains <ExtLink href={`${repo}#security-how-cl_audit-handles-the-claude-login`}>how it handles the login</ExtLink>.</li>
+        </ul>
+
+        <h2>Licence</h2>
+        <p>The source code is public, so you can read it or build the app yourself. cl_audit is source-available under the <ExtLink href={`${repo}/blob/main/LICENSE`}>PolyForm Perimeter License 1.0.1</ExtLink>.</p>
+
+        <h2>Reach us</h2>
+        <p>Found a bug, or a mistake on this site? <ExtLink href={`${repo}/issues`}>Open an issue</ExtLink> on GitHub. Our other projects are at <ExtLink href="https://github.com/n-uf">github.com/n-uf</ExtLink>, including <ExtLink href="https://cl-quick.n-uf.com/">cl_quick</ExtLink>, a floating Claude chat for the Mac.</p>
+        <p>cl_audit is an independent app. It isn't affiliated with Anthropic.</p>
+      </div>
+    </div>
+  </div>
+</Desktop>
+
+<style>
+  /* the article's column, in the middle of the window (there is no table of contents beside it) */
+  .about-col { width: 100%; margin: 0 auto; }
+</style>

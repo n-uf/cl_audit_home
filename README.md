@@ -19,6 +19,7 @@ window's top-bar switch is the site navigation, and each page is its own address
 | Settings | `/settings` | the app's Settings page, working: General (with Billing, the Capacity display choices that move the Dashboard card, the launcher's block and the item in the menu bar, and the Capacity widget in three sizes beside the usage widget) and each profile's settings (Profile, Claude Code, Claude window, Alerts and Sessions, then Dock icon and Menu bar), with a note saying what a changed setting now does |
 | Install | `/install` | build steps, the latest version, requirements, adding a profile, update and uninstall |
 | FAQ | `/faq` | questions and answers (also as FAQPage data) |
+| About | `/about` | who makes cl_audit, where the site's facts come from and how to report a problem; linked from the foot of every page |
 
 A **profile** is one Claude setup in cl_audit (Claude Code folder and sign-in, Claude window, Dock icon);
 an **account** is only the claude.ai account a profile is signed in to. The site uses the app's words:

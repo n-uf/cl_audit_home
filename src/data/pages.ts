@@ -8,4 +8,5 @@ export const pages: PageInfo[] = [
   { path: "/settings/", title: "Settings: usage alerts and Dock icons", description: "Set each Claude profile's usage alerts, refresh interval, Claude Code folder, Claude window and Dock icon, with 13 icon styles and 5 panel designs." },
   { path: "/install/", title: "Install cl_audit", description: "Download cl_audit for Apple silicon Macs (macOS 13 or later), allow it once, and add a profile for each Claude account. It's free and needs Claude Code." },
   { path: "/faq/", title: "FAQ: Claude accounts, usage limits, privacy", description: "Can you use two Claude accounts on one Mac? When is a full limit back? Answers on cl_audit's profiles, usage figures, alerts, privacy and plans." },
+  { path: "/about/", title: "About cl_audit: who makes it and where facts come from", description: "cl_audit is a Mac app by n-uf that shows your Claude accounts' usage limits. Who makes it, where our facts come from and how to reach us." },
 ];
