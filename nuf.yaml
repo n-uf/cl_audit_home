@@ -1,16 +1,35 @@
 # `full` mirrors .github/workflows/ci.yml: install, tests, production build with drafts hidden (check-links runs in it).
 # No `runtime` block: it needs pnpm and this site uses npm, so the `tools` step brings Node (scripts/nuf-node.sh).
 # Every dependency is public on npmjs.org. No secrets, no live-site requests.
+# `sweep` builds the site as it will be on each publishing day and checks every page in a browser
+# (packages/site_kit/tools/site-sweep.mjs, settings in scripts/site-sweep.json). `sweep-1` and `sweep-2` share the days.
 version: 1
 base_branch: main
-ceilings: { total: 12m }
+ceilings: { total: 19m }
 env:
   CI: "1"
   ASTRO_TELEMETRY_DISABLED: "1"
   PATH: /tmp/nuf-node/bin:/usr/bin:/bin
+  PLAYWRIGHT_BROWSERS_PATH: /tmp/nuf-pw
+  SWEEP_PLAYWRIGHT: /tmp/nuf-sweep-tools/node_modules/playwright-core
 checks:
   full:
     - { name: tools, run: [sh, scripts/nuf-node.sh], timeout: 2m, proving: false }
     - { name: install, run: [npm, ci], timeout: 3m, proving: false }
     - { name: test, run: [npm, test], timeout: 3m, proving: true }
     - { name: build, run: [npm, run, build], timeout: 4m, proving: true }
+  sweep:
+    - tools
+    - install
+    - { name: browser, run: [sh, -c, "npm install --prefix /tmp/nuf-sweep-tools --no-audit --no-fund playwright-core@1.58.2 && node /tmp/nuf-sweep-tools/node_modules/playwright-core/cli.js install chromium-headless-shell"], timeout: 3m, proving: false }
+    - { name: sweep, run: [node, packages/site_kit/tools/site-sweep.mjs], timeout: 11m, proving: true }
+  sweep-1:
+    - tools
+    - install
+    - browser
+    - { name: sweep-1, run: [node, packages/site_kit/tools/site-sweep.mjs, --split, days, --part, 1/2], timeout: 11m, proving: true }
+  sweep-2:
+    - tools
+    - install
+    - browser
+    - { name: sweep-2, run: [node, packages/site_kit/tools/site-sweep.mjs, --split, days, --part, 2/2], timeout: 11m, proving: true }
