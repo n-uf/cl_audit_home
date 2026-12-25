@@ -650,7 +650,7 @@ body { overflow: hidden; }
 .guides .list a { color: var(--text); text-decoration: none; }
 .guides .list a:hover b { text-decoration: underline; text-underline-offset: 2px; }
 .guides .list span { max-width: 100ch; }
-.legal { color: var(--faint); font-size: 12px; text-align: center; padding: 4px 0 2px; }
+.legal { color: var(--muted); font-size: 12px; text-align: center; padding: 4px 0 2px; }
 .legal a { color: inherit; }
 .site-foot { margin: 14px 0 0; }   /* the foot line of the inner pages, a little apart from the last card */
 /* numbered steps: each number in a small display window */
