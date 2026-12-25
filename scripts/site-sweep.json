@@ -1,0 +1,11 @@
+{
+  "origin": "https://cl-audit.n-uf.com",
+  "build": ["npm", "run", "build"],
+  "publish": "scripts/publish-due.mjs",
+  "content": "src/content",
+  "canonicalSlash": true,
+  "stub": ["/_vercel/"],
+  "scroller": ".content",
+  "ignoreAnchors": ["^/settings/#(move-to-another-mac|import-a-move)$"],
+  "faqQuestions": [".faq-list summary", ".faq-card summary", ".home-faq h3"]
+}
