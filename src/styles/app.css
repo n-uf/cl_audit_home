@@ -668,7 +668,7 @@ body { overflow: hidden; }
 /* FAQ: each question a module with a small + / − key */
 .faq-list details[open] summary::after { content: "−"; transform: translateY(1px); background: var(--alu-down); box-shadow: var(--key-down); }
 .faq-list details summary:focus-visible { outline: 2px solid rgba(var(--led), .8); outline-offset: 4px; border-radius: 4px; }
-.faq-list details p { color: var(--soft); font-size: 14.5px; margin-top: 10px; max-width: 90ch; }
+.faq-list details p { color: var(--soft); font-size: 14.5px; margin-top: 10px; max-width: 90ch; overflow-wrap: anywhere; /* a long path must break, or it widens the page on a phone */ }
 .page-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .page-head h1 { font-size: 24px; }
 .page-head p { color: var(--muted); }
@@ -686,6 +686,7 @@ body { overflow: hidden; }
   .plate.pages > .lbl, .plate.pages > .divider { display: none; }
   .plate.pages .key { flex: 1 1 auto; min-width: 0; height: 30px; padding: 0 6px; gap: 5px; font-size: 9.5px; letter-spacing: .06em; }
   .content { padding: 12px; }
+  .card h4 { white-space: normal; }   /* a long card heading wraps instead of running off a phone */
   .cols3, .cols2 { grid-template-columns: 1fr; }
   .intro { flex-direction: column; align-items: flex-start; padding: 16px; }
   .dock-bar { bottom: 6px; }
